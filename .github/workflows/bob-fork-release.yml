@@ -79,7 +79,7 @@ jobs:
         run: |
           version="$(sed -n 's/^let marketingVersion = "\(.*\)"/\1/p' src/tvosApp/Project.swift)"
           source_sha="$(git -C src rev-parse HEAD)"
-          fork_hash="$(cat bob-patches/*.patch bob-patches/BASE branding/* .github/workflows/bob-fork-release.yml | sha256sum | cut -c1-7)"
+          fork_hash="$(cat bob-patches/*.patch bob-patches/BASE $(find branding -type f | sort) .github/workflows/bob-fork-release.yml | sha256sum | cut -c1-7)"
           tag="tvos-bob-v${version}-fork.$(git -C src rev-parse --short=7 HEAD).${fork_hash}"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "source_sha=${source_sha}" >> "$GITHUB_OUTPUT"
