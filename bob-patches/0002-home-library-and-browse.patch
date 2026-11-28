@@ -2922,6 +2922,112 @@ index 00000000..a1d905fe
 +        UserDefaults.standard.set(latest, forKey: seenKey)
 +    }
 +}
+diff --git a/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift b/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
+index 9b52a2c2..8068d41f 100644
+--- a/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
++++ b/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
+@@ -5967,6 +5967,14 @@ enum CollectionTileShape: String, CaseIterable, Identifiable, Hashable, Codable
+         }
+     }
+ 
++    /// Fork: build fix. Upstream 8df549a0 (Jellyfin BoxSets on Home) calls this but never
++    /// committed it. The nearest of the three shapes to a width / height ratio; none is a poster.
++    /// Drop this once upstream ships its own.
++    static func fromAspectRatio(_ ratio: Double?) -> CollectionTileShape {
++        guard let ratio, ratio.isFinite, ratio > 0 else { return .poster }
++        return allCases.min { abs(log($0.aspectRatio / ratio)) < abs(log($1.aspectRatio / ratio)) } ?? .poster
++    }
++
+     static func fromStored(_ value: String?, fallback: CollectionTileShape = .poster) -> CollectionTileShape {
+         guard let value else { return fallback }
+         switch value.uppercased() {
+@@ -6014,6 +6022,40 @@ struct NuvioCollectionFolder: Decodable, Identifiable, Equatable {
+         case presentation_style
+     }
+ 
++    /// Fork: build fix. A folder built in code (Jellyfin BoxSets on Home, upstream 8df549a0,
++    /// which uses this init but never committed it). Drop this once upstream ships its own.
++    init(
++        id: String,
++        title: String,
++        coverImageUrl: String? = nil,
++        coverEmoji: String? = nil,
++        focusGifUrl: String? = nil,
++        focusGifEnabled: Bool = true,
++        hideTitle: Bool = false,
++        heroBackdropUrl: String? = nil,
++        heroVideoUrl: String? = nil,
++        titleLogoUrl: String? = nil,
++        presentationStyle: String? = nil,
++        tileShape: CollectionTileShape = .square,
++        sources: [NuvioCollectionSource] = [],
++        catalogSources: [NuvioCollectionCatalogSource] = []
++    ) {
++        self.id = id
++        self.title = title
++        self.coverImageUrl = coverImageUrl
++        self.coverEmoji = coverEmoji
++        self.focusGifUrl = focusGifUrl
++        self.focusGifEnabled = focusGifEnabled
++        self.hideTitle = hideTitle
++        self.heroBackdropUrl = heroBackdropUrl
++        self.heroVideoUrl = heroVideoUrl
++        self.titleLogoUrl = titleLogoUrl
++        self.presentationStyle = presentationStyle
++        self.tileShape = tileShape
++        self.sources = sources
++        self.catalogSources = catalogSources
++    }
++
+     init(from decoder: Decoder) throws {
+         let c = try decoder.container(keyedBy: CodingKeys.self)
+         id = try c.decode(String.self, forKey: .id)
+@@ -6117,8 +6159,13 @@ struct NuvioCollectionSource: Decodable, Hashable {
+     var sortBy: String?
+     var sortHow: String?
+     var filters: NuvioTmdbCollectionFilters?
++    /// Fork: build fix. A Jellyfin BoxSet source (upstream 8df549a0 sets these but never
++    /// committed them). Drop these once upstream ships its own.
++    var jellyfinServerID: String?
++    var jellyfinItemID: String?
+ 
+     enum CodingKeys: String, CodingKey {
++        case jellyfinServerID, jellyfinItemID
+         case provider, addonId, type, catalogId, genre, tmdbSourceType, title
+         case tmdbId, traktListId, mdblistId, mdblistSlug, mdblistUrl
+         case mediaType, sortBy, sortHow, filters
+@@ -6143,8 +6190,12 @@ struct NuvioCollectionSource: Decodable, Hashable {
+         mediaType: String? = nil,
+         sortBy: String? = nil,
+         sortHow: String? = nil,
+-        filters: NuvioTmdbCollectionFilters? = nil
++        filters: NuvioTmdbCollectionFilters? = nil,
++        jellyfinServerID: String? = nil,
++        jellyfinItemID: String? = nil
+     ) {
++        self.jellyfinServerID = jellyfinServerID
++        self.jellyfinItemID = jellyfinItemID
+         self.provider = provider
+         self.addonId = addonId
+         self.type = type
+@@ -6192,6 +6243,8 @@ struct NuvioCollectionSource: Decodable, Hashable {
+         sortHow = try c.decodeIfPresent(String.self, forKey: .sortHow)
+             ?? c.decodeIfPresent(String.self, forKey: .sort_how)
+         filters = try c.decodeIfPresent(NuvioTmdbCollectionFilters.self, forKey: .filters)
++        jellyfinServerID = try c.decodeIfPresent(String.self, forKey: .jellyfinServerID)
++        jellyfinItemID = try c.decodeIfPresent(String.self, forKey: .jellyfinItemID)
+     }
+ 
+     var normalizedProvider: String {
+@@ -6208,6 +6261,8 @@ struct NuvioCollectionSource: Decodable, Hashable {
+         case "mdblist":
+             let listIdentifier = mdblistId.map(String.init) ?? mdblistSlug ?? mdblistUrl ?? catalogId ?? ""
+             return "mdblist_\(listIdentifier)_\(mediaType ?? "")_\(sortBy ?? "")_\(sortHow ?? "")"
++        case "jellyfin":
++            return "jellyfin_\(jellyfinServerID ?? "")_\(jellyfinItemID ?? "")"
+         default:
+             return "addon_\(addonId ?? "")_\(type ?? "")_\(catalogId ?? "")_\(genre ?? "")"
+         }
 diff --git a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 index 6e49641f..d5ee37f5 100644
 --- a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
