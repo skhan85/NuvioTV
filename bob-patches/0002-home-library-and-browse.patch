@@ -403,10 +403,10 @@ index 00000000..3effecf3
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
 new file mode 100644
-index 00000000..a0f07fe7
+index 00000000..c59b68e1
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
-@@ -0,0 +1,502 @@
+@@ -0,0 +1,489 @@
 +import SwiftUI
 +
 +// MARK: - Fork: Top 10 numerals
@@ -894,19 +894,6 @@ index 00000000..a0f07fe7
 +
 +    nonisolated private static func daysBetween(_ from: Date, _ to: Date) -> Int {
 +        Int((to.timeIntervalSince(from) / 86_400).rounded())
-+    }
-+}
-+
-+// MARK: - Fork: build fix for upstream 8df549a0
-+
-+/// Fork: upstream's "browse BoxSets from home collections" (8df549a0) calls
-+/// `CollectionTileShape.fromAspectRatio` but never added it, so its tip does not compile.
-+/// The nearest of the three folder shapes to a Jellyfin `PrimaryImageAspectRatio`
-+/// (width / height); no ratio stays a poster. Delete this once upstream ships its own.
-+extension CollectionTileShape {
-+    static func fromAspectRatio(_ ratio: Double?) -> CollectionTileShape {
-+        guard let ratio, ratio.isFinite, ratio > 0 else { return .poster }
-+        return allCases.min { abs(log($0.aspectRatio / ratio)) < abs(log($1.aspectRatio / ratio)) } ?? .poster
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift b/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift
