@@ -3029,7 +3029,7 @@ index 9b52a2c2..8068d41f 100644
              return "addon_\(addonId ?? "")_\(type ?? "")_\(catalogId ?? "")_\(genre ?? "")"
          }
 diff --git a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
-index 6e49641f..d5ee37f5 100644
+index 6e49641f..1340e109 100644
 --- a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 +++ b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 @@ -9,6 +9,7 @@ import SwiftUI
@@ -3132,271 +3132,18 @@ index 6e49641f..d5ee37f5 100644
          // The card settings, read once here for every card below (inside the
          // profile store that follows).
          .modifier(CardAppearanceProvider())
-@@ -1026,134 +1086,144 @@ struct ContentView: View {
+@@ -1026,6 +1086,10 @@ struct ContentView: View {
          // Deep links, and "Find on AniList / MyAnimeList" from a card's long-press menu, in one
          // modifier: one more step in this chain is more than the type checker manages in time.
          .modifier(AnimeFindOpening(openURL: handleDeepLink, open: openFoundAnimeTitle))
--        .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
--            watchPartyOwner.suspendForInactivity()
--        }
--        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
--            watchPartyOwner.resumeAfterForeground()
--        }
--        .onAppear {
--            Task { await releaseUpdateService.checkIfNeeded() }
--            Task { await announcementService.checkIfNeeded() }
--            startAIOStreamsAndPlugins()
--            if WatchPartyConfiguration.isEnabled {
--                watchPartyOwner.attach(authManager: authManager, profiles: profileViewModel)
--            }
--            syncManager.attach(authManager: authManager, profileViewModel: profileViewModel)
--            ICloudSettingsSyncManager.shared.startForAppLaunch()
--            setupPictureInPicture()
--            guard !resolvedInitialScreen else { return }
--            resolvedInitialScreen = true
--            // Skip the login gate if a session was restored or the user has
--            // previously chosen to continue without an account.
--            if !authManager.shouldShowLoginGate {
--                // Auto-select-last-profile (Settings → Profile) skips the
--                // who's-watching stop on launch; navigation is otherwise
--                // driven only by an explicit pick via `profileChosen`.
--                // Choose Profile on Return keeps the stop: tvOS often closes
--                // Nuvio while it is in the background, so coming back is
--                // often a fresh launch.
--                // Asked before Remember Last Profile is read, so a launch
--                // always uses up the return an external player left.
--                let asksOnReturn = Self.asksWhoIsWatchingOnReturn()
--                let autoSelectLast = Self.remembersLastProfile && !asksOnReturn
--                // Signed in with the startup pull still running, so real
--                // profiles are expected to land shortly and the local
--                // placeholder must not be mistaken for the account.
--                let awaitingRealProfiles = authManager.isAuthenticated
--                    && AuthConfig.isConfigured
--                    && syncManager.isPullingAccountProfiles
--                if awaitingRealProfiles, hasOnlyLocalGuestPlaceholder {
--                    // Nothing real to show or enter yet — a restored Keychain
--                    // session can outlive missing/corrupt local profile data.
--                    // Gate that startup pull exactly like a fresh login instead
--                    // of auto-entering the local Guest.
--                    awaitingPostLoginSync = true
--                    enterMainAfterPostLoginSync = autoSelectLast
--                    activeScreen = .profileSelection
--                } else if autoSelectLast,
--                          let activeProfile = profileViewModel.activeProfile,
--                          !activeProfile.isPinProtected,
--                          !(awaitingRealProfiles && isGuestPlaceholder(activeProfile)) {
--                    beginProfileGate()
--                    activeScreen = .main
--                    resumePendingDeepLinkIfPossible()
--                } else {
--                    // Profiles are already on disk, so the picker can be shown
--                    // right away and refreshes itself when the pull lands. This
--                    // is the ordinary cold launch: waiting behind the sync
--                    // screen every time taught nothing the picker didn't
--                    // already know.
--                    activeScreen = .profileSelection
--                }
 +    }
 +
 +    var body: some View {
 +        rootBaseContent
-+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
-+                watchPartyOwner.suspendForInactivity()
-             }
--        }
--        .onReceive(authManager.$authState.receive(on: RunLoop.main)) { state in
--            let wasAuthenticated = previousAuthState?.isAuthenticated == true
--            previousAuthState = state
--            syncManager.authStateChanged(state)
--            if wasAuthenticated, state == .signedOut, profileViewModel.activeProfile?.id != "guest" {
--                profileViewModel.resetForSignedOut()
-+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
-+                watchPartyOwner.resumeAfterForeground()
-             }
--        }
--        .onReceive(syncManager.$isPullingAccountProfiles.receive(on: RunLoop.main)) { pulling in
--            if !pulling, awaitingPostLoginSync {
--                let shouldEnterMain = enterMainAfterPostLoginSync
--                    && authManager.isAuthenticated
--                    && syncManager.profileSyncError == nil
--                    && profileViewModel.activeProfile?.id != "guest"
--                    && profileViewModel.activeProfile?.isPinProtected != true
--                withAnimation(.easeInOut(duration: 0.28)) {
--                    awaitingPostLoginSync = false
--                    enterMainAfterPostLoginSync = false
--                    if shouldEnterMain {
--                        beginProfileGate()
--                        activeScreen = .main
--                        resumePendingDeepLinkIfPossible()
-+            .onAppear { handleRootAppear() }
-+            .onReceive(authManager.$authState.receive(on: RunLoop.main)) { state in
-+                let wasAuthenticated = previousAuthState?.isAuthenticated == true
-+                previousAuthState = state
-+                syncManager.authStateChanged(state)
-+                if wasAuthenticated, state == .signedOut, profileViewModel.activeProfile?.id != "guest" {
-+                    profileViewModel.resetForSignedOut()
-+                }
-+            }
-+            .onReceive(syncManager.$isPullingAccountProfiles.receive(on: RunLoop.main)) { pulling in
-+                if !pulling, awaitingPostLoginSync {
-+                    let shouldEnterMain = enterMainAfterPostLoginSync
-+                        && authManager.isAuthenticated
-+                        && syncManager.profileSyncError == nil
-+                        && profileViewModel.activeProfile?.id != "guest"
-+                        && profileViewModel.activeProfile?.isPinProtected != true
-+                    withAnimation(.easeInOut(duration: 0.28)) {
-+                        awaitingPostLoginSync = false
-+                        enterMainAfterPostLoginSync = false
-+                        if shouldEnterMain {
-+                            beginProfileGate()
-+                            activeScreen = .main
-+                            resumePendingDeepLinkIfPossible()
-+                        }
-                     }
-                 }
-             }
--        }
--        .onReceive(profileViewModel.$activeProfile.receive(on: RunLoop.main)) { profile in
--            syncManager.activeProfileChanged(profile)
--            guard profile != nil else { return }
--            SMBServerStore.shared.reload()
--            JellyfinServerStore.shared.reload()
--            PlexServerStore.shared.reload()
--            PlexLibraryIndex.shared.reload()
--            Task(priority: .utility) {
--                await SMBSessionManager.shared.connectAll()
--                await JellyfinSessionManager.shared.connectAll()
--                await PlexSessionManager.shared.connectAll()
-+            .onReceive(profileViewModel.$activeProfile.receive(on: RunLoop.main)) { profile in
-+                syncManager.activeProfileChanged(profile)
-+                guard profile != nil else { return }
-+                SMBServerStore.shared.reload()
-+                JellyfinServerStore.shared.reload()
-+                PlexServerStore.shared.reload()
-+                PlexLibraryIndex.shared.reload()
-+                Task(priority: .utility) {
-+                    await SMBSessionManager.shared.connectAll()
-+                    await JellyfinSessionManager.shared.connectAll()
-+                    await PlexSessionManager.shared.connectAll()
-+                }
-+            }
-+            .onChange(of: scenePhase) { _, phase in
-+                handleRootScenePhaseChange(phase)
-+            }
-+    }
-+
-+    private func handleRootAppear() {
-+        Task { await releaseUpdateService.checkIfNeeded() }
-+        Task { await announcementService.checkIfNeeded() }
-+        startAIOStreamsAndPlugins()
-+        if WatchPartyConfiguration.isEnabled {
-+            watchPartyOwner.attach(authManager: authManager, profiles: profileViewModel)
-+        }
-+        syncManager.attach(authManager: authManager, profileViewModel: profileViewModel)
-+        ICloudSettingsSyncManager.shared.startForAppLaunch()
-+        setupPictureInPicture()
-+        guard !resolvedInitialScreen else { return }
-+        resolvedInitialScreen = true
-+        // Skip the login gate if a session was restored or the user has
-+        // previously chosen to continue without an account.
-+        if !authManager.shouldShowLoginGate {
-+            // Auto-select-last-profile (Settings → Profile) skips the
-+            // who's-watching stop on launch; navigation is otherwise
-+            // driven only by an explicit pick via `profileChosen`.
-+            // Choose Profile on Return keeps the stop: tvOS often closes
-+            // Nuvio while it is in the background, so coming back is
-+            // often a fresh launch.
-+            // Asked before Remember Last Profile is read, so a launch
-+            // always uses up the return an external player left.
-+            let asksOnReturn = Self.asksWhoIsWatchingOnReturn()
-+            let autoSelectLast = Self.remembersLastProfile && !asksOnReturn
-+            // Signed in with the startup pull still running, so real
-+            // profiles are expected to land shortly and the local
-+            // placeholder must not be mistaken for the account.
-+            let awaitingRealProfiles = authManager.isAuthenticated
-+                && AuthConfig.isConfigured
-+                && syncManager.isPullingAccountProfiles
-+            if awaitingRealProfiles, hasOnlyLocalGuestPlaceholder {
-+                // Nothing real to show or enter yet — a restored Keychain
-+                // session can outlive missing/corrupt local profile data.
-+                // Gate that startup pull exactly like a fresh login instead
-+                // of auto-entering the local Guest.
-+                awaitingPostLoginSync = true
-+                enterMainAfterPostLoginSync = autoSelectLast
-+                activeScreen = .profileSelection
-+            } else if autoSelectLast,
-+                      let activeProfile = profileViewModel.activeProfile,
-+                      !activeProfile.isPinProtected,
-+                      !(awaitingRealProfiles && isGuestPlaceholder(activeProfile)) {
-+                beginProfileGate()
-+                activeScreen = .main
-+                resumePendingDeepLinkIfPossible()
-+            } else {
-+                // Profiles are already on disk, so the picker can be shown
-+                // right away and refreshes itself when the pull lands. This
-+                // is the ordinary cold launch: waiting behind the sync
-+                // screen every time taught nothing the picker didn't
-+                // already know.
-+                activeScreen = .profileSelection
-             }
+         .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
+             watchPartyOwner.suspendForInactivity()
          }
--        .onChange(of: scenePhase) { _, phase in
--            switch phase {
--            case .background:
--                watchPartyOwner.suspendForInactivity()
--                backgroundedAt = Date()
--                syncManager.flushPendingPushes()
--                TopShelfLibraryFeed.write()
--                TopShelfBackgroundRefresh.schedule()
--            case .active:
--                TopShelfLibraryFeed.prefetchRemoteLibraryIfNeeded()
--                if backgroundedAt != nil {
--                    releaseUpdateService.beginForegroundSession()
--                    announcementService.beginForegroundSession()
--                    Task(priority: .utility) {
--                        await JellyfinSessionManager.shared.handleForegroundSession()
--                        await PlexSessionManager.shared.handleForegroundSession()
--                    }
--                    pluginsBecameActive()
-+    }
-+
-+    private func handleRootScenePhaseChange(_ phase: ScenePhase) {
-+        switch phase {
-+        case .background:
-+            watchPartyOwner.suspendForInactivity()
-+            backgroundedAt = Date()
-+            syncManager.flushPendingPushes()
-+            TopShelfLibraryFeed.write()
-+            TopShelfBackgroundRefresh.schedule()
-+        case .active:
-+            TopShelfLibraryFeed.prefetchRemoteLibraryIfNeeded()
-+            if backgroundedAt != nil {
-+                releaseUpdateService.beginForegroundSession()
-+                announcementService.beginForegroundSession()
-+                Task(priority: .utility) {
-+                    await JellyfinSessionManager.shared.handleForegroundSession()
-+                    await PlexSessionManager.shared.handleForegroundSession()
-                 }
--                Task { await releaseUpdateService.checkIfNeeded() }
--                Task { await announcementService.checkIfNeeded() }
--                syncManager.refreshAccountIfIdle()
--                presentProfileSelectionAfterBackgroundIfNeeded()
--                watchPartyOwner.resumeAfterForeground()
--            default:
--                break
-+                pluginsBecameActive()
-             }
-+            Task { await releaseUpdateService.checkIfNeeded() }
-+            Task { await announcementService.checkIfNeeded() }
-+            syncManager.refreshAccountIfIdle()
-+            presentProfileSelectionAfterBackgroundIfNeeded()
-+            watchPartyOwner.resumeAfterForeground()
-+        default:
-+            break
-         }
-     }
- 
-@@ -1639,6 +1709,15 @@ struct ContentView: View {
+@@ -1639,6 +1703,15 @@ struct ContentView: View {
      }
  
      private func handleExternalPlaybackCallback(_ callback: ExternalPlaybackCallback) {
@@ -3412,7 +3159,7 @@ index 6e49641f..d5ee37f5 100644
          let profileID = profileViewModel.activeProfile?.id ?? WatchedStore.activeProfileId
          guard let session = ExternalPlaybackSessionStore.consume(id: callback.id, profileID: profileID) else {
              return
-@@ -1647,12 +1726,44 @@ struct ContentView: View {
+@@ -1647,12 +1720,44 @@ struct ContentView: View {
          // session still makes retries/idempotent duplicate callbacks harmless.
          guard !callback.isError else { return }
  
@@ -3459,7 +3206,7 @@ index 6e49641f..d5ee37f5 100644
          // Plex hears about built-in playback while it plays, and nothing while
          // another app plays. Tell it where that app stopped, so its resume
          // point and watched state match. A player closed before anything
-@@ -1747,6 +1858,10 @@ struct ContentView: View {
+@@ -1747,6 +1852,10 @@ struct ContentView: View {
              return
          }
  
@@ -3470,7 +3217,7 @@ index 6e49641f..d5ee37f5 100644
          if progress >= callbackCompletionCutoff(WatchProgressLedger.completionFraction) {
              if let duration {
                  ContinueWatchingStore.markPlaybackCompleted(
-@@ -1777,6 +1892,129 @@ struct ContentView: View {
+@@ -1777,6 +1886,129 @@ struct ContentView: View {
          }
      }
  
@@ -3600,7 +3347,7 @@ index 6e49641f..d5ee37f5 100644
      /// `stremio://…/manifest.json` installs the add-on (same as pasting the URL).
      private func handleStremioInstallDeepLink(_ url: URL) {
          switch activeScreen {
-@@ -1833,6 +2071,7 @@ struct ContentView: View {
+@@ -1833,6 +2065,7 @@ struct ContentView: View {
          profileGateReadiness = .waiting(hasFocusableContent: false, targetSignature: nil)
          isPreparingProfile = true
          profileGateStartedAt = Date()
@@ -3608,7 +3355,7 @@ index 6e49641f..d5ee37f5 100644
          let generation = profileGateGeneration
          TVHomeDebugTrace.log("profileGate.begin gen=\(generation) timeout=\(Self.profileGateTimeout)s minDuration=\(Self.profileGateMinimumDuration)s")
          libraryViewModel.loadLibrary()
-@@ -1950,6 +2189,7 @@ struct ContentView: View {
+@@ -1950,6 +2183,7 @@ struct ContentView: View {
              return
          }
          TVHomeDebugTrace.log("profileGate.lift executing (isPreparingProfile was \(isPreparingProfile), gen=\(generation.map { String($0) } ?? "nil"))")
@@ -3616,7 +3363,7 @@ index 6e49641f..d5ee37f5 100644
          profileGateTask?.cancel()
          profileGateTask = nil
          profileGateLiftTask?.cancel()
-@@ -2297,6 +2537,15 @@ struct ContentView: View {
+@@ -2297,6 +2531,15 @@ struct ContentView: View {
          }
      }
  
@@ -3632,7 +3379,7 @@ index 6e49641f..d5ee37f5 100644
      private func presentPlayback(
          url: URL,
          meta: NuvioMeta,
-@@ -2314,7 +2563,8 @@ struct ContentView: View {
+@@ -2314,7 +2557,8 @@ struct ContentView: View {
          sourceID: String? = nil,
          collectionContext: CollectionPlaybackContext? = nil,
          isActionPlaybackSession: Bool = false,
@@ -3642,7 +3389,7 @@ index 6e49641f..d5ee37f5 100644
      ) {
          // Usenet streams arrive as nuvio-usenet:// URLs: start the local
          // engine first, then play its 127.0.0.1 URL like any other stream.
-@@ -2357,13 +2607,47 @@ struct ContentView: View {
+@@ -2357,13 +2601,47 @@ struct ContentView: View {
          let store = ProfileSettings.store(for: profileViewModel.activeProfile?.id)
          let defaultPlayer = ExternalPlayer.from(store.string(forKey: SettingsKey.externalPlayer))
          let player = customPlayer ?? defaultPlayer
@@ -3692,7 +3439,7 @@ index 6e49641f..d5ee37f5 100644
                ).compactMap { URL(string: $0.url) }
              : []
  
-@@ -2414,7 +2698,13 @@ struct ContentView: View {
+@@ -2414,7 +2692,13 @@ struct ContentView: View {
          // (`canOpenURL` needs its scheme in LSApplicationQueriesSchemes); if it
          // isn't, fall through to the built-in player instead of a dead launch.
          let episodeTitle = isActionPlaybackSession ? nil : (playbackCurrentEpisode?.title ?? (meta.isSeries ? subtitle : nil))
@@ -3707,7 +3454,7 @@ index 6e49641f..d5ee37f5 100644
              meta: meta,
              season: meta.isSeries ? numbers?.season : nil,
              episode: meta.isSeries ? numbers?.episode : nil,
-@@ -2438,9 +2728,27 @@ struct ContentView: View {
+@@ -2438,9 +2722,27 @@ struct ContentView: View {
                 errorURL: errorCallback
             ),
             UIApplication.shared.canOpenURL(launchURL) {
@@ -3735,7 +3482,7 @@ index 6e49641f..d5ee37f5 100644
              }
              ExternalPlayerReturn.markOpened()
              UIApplication.shared.open(launchURL, options: [:]) { opened in
-@@ -6202,7 +6510,13 @@ private struct TVMainTabView: View {
+@@ -6202,7 +6504,13 @@ private struct TVMainTabView: View {
                  avatar: profileTabAvatar.image,
                  avatarSymbol: ProfileAvatarCatalog.symbolName(for: displayedProfile?.avatarId),
                  needsReauth: sessionNeedsReauthentication,
@@ -3750,7 +3497,7 @@ index 6e49641f..d5ee37f5 100644
              )
          )
          .background(NativeTopBarClock(enabled: useTopNavigation))
-@@ -6767,6 +7081,8 @@ enum TVHomePrefetchPlanner {
+@@ -6767,6 +7075,8 @@ enum TVHomePrefetchPlanner {
  
  private final class TVHomeFocusWork {
      struct VisibleSectionsSignature: Equatable {
@@ -3759,7 +3506,7 @@ index 6e49641f..d5ee37f5 100644
          let cwVisible: Bool
          let cwPlaceholder: Bool
          let cwCount: Int
-@@ -6781,6 +7097,15 @@ private final class TVHomeFocusWork {
+@@ -6781,6 +7091,15 @@ private final class TVHomeFocusWork {
          let cwLandscape: Bool
          let landscapePosters: Bool
          let calendarToday: [NuvioMeta]
@@ -3775,7 +3522,7 @@ index 6e49641f..d5ee37f5 100644
      }
      struct CachedVisibleSections {
          let signature: VisibleSectionsSignature
-@@ -7489,7 +7814,7 @@ private struct TVHomeSettingsSnapshot: Equatable {
+@@ -7489,7 +7808,7 @@ private struct TVHomeSettingsSnapshot: Equatable {
              smbLocalRowEnabled: bool(SettingsKey.smbLocalRowEnabled, true),
              jellyfinLocalRowEnabled: bool(SettingsKey.jellyfinLocalRowEnabled, true),
              plexLocalRowEnabled: bool(SettingsKey.plexLocalRowEnabled, true),
@@ -3784,7 +3531,7 @@ index 6e49641f..d5ee37f5 100644
          )
      }
  }
-@@ -7541,7 +7866,7 @@ private struct TVHomeSettingsObserver: View {
+@@ -7541,7 +7860,7 @@ private struct TVHomeSettingsObserver: View {
      @AppStorage(SettingsKey.smbLocalRowEnabled) private var smbLocalRowEnabled = true
      @AppStorage(SettingsKey.jellyfinLocalRowEnabled) private var jellyfinLocalRowEnabled = true
      @AppStorage(SettingsKey.plexLocalRowEnabled) private var plexLocalRowEnabled = true
@@ -3793,7 +3540,7 @@ index 6e49641f..d5ee37f5 100644
  
      private var snapshot: TVHomeSettingsSnapshot {
          TVHomeSettingsSnapshot(
-@@ -7638,6 +7963,19 @@ struct TVHomeView: View {
+@@ -7638,6 +7957,19 @@ struct TVHomeView: View {
      @State private var homeSettingsReadThrough = TVHomeSettingsReadThrough()
      @AppStorage(SettingsKey.ambientMode) private var ambientModeEnabled = false
      @State private var ambientSlides: [AmbientModeOverlay.Slide] = []
@@ -3813,7 +3560,7 @@ index 6e49641f..d5ee37f5 100644
      @Environment(\.scenePhase) private var scenePhase
  
      private var settingsProfileID: String? {
-@@ -7726,6 +8064,21 @@ struct TVHomeView: View {
+@@ -7726,6 +8058,21 @@ struct TVHomeView: View {
      @State private var didRemoteContinueWatchingAnswer = false
      @State private var appliedContinueWatchingSort: String?
      @State private var continueWatching: [ContinueWatchingItem] = []
@@ -3835,7 +3582,7 @@ index 6e49641f..d5ee37f5 100644
      @State private var upcomingItems: [ContinueWatchingItem] = []
      @State private var calendarToday = CalendarHomeToday()
      /// Derived once when Continue Watching changes. Recomputing these from the
-@@ -7951,6 +8304,51 @@ struct TVHomeView: View {
+@@ -7951,6 +8298,51 @@ struct TVHomeView: View {
      // views, same modifiers, same order, just a `some View` boundary in the middle.
      @ViewBuilder private var homeBodyFirstHalf: some View {
          ZStack(alignment: .topLeading) {
@@ -3887,7 +3634,7 @@ index 6e49641f..d5ee37f5 100644
              // Keep TVHomeView mounted in TabView across tab switches so that
              // tab transitions are instantaneous (0ms) and focus/scroll state is preserved.
              // 1. Bottom Layer: Crossfading Backdrop
-@@ -7966,6 +8364,7 @@ struct TVHomeView: View {
+@@ -7966,6 +8358,7 @@ struct TVHomeView: View {
                      )
                      .equatable()
                      .frame(width: proxy.size.width, height: proxy.size.height)
@@ -3895,7 +3642,7 @@ index 6e49641f..d5ee37f5 100644
                      .clipped()
                  } else {
                      let backdropWidth = proxy.size.width * 0.65
-@@ -7981,6 +8380,7 @@ struct TVHomeView: View {
+@@ -7981,6 +8374,7 @@ struct TVHomeView: View {
                          )
                          .equatable()
                          .frame(width: backdropWidth, height: backdropHeight, alignment: .topTrailing)
@@ -3903,7 +3650,7 @@ index 6e49641f..d5ee37f5 100644
                          .mask(
                              LinearGradient(
                                  stops: [
-@@ -8091,7 +8491,8 @@ struct TVHomeView: View {
+@@ -8091,7 +8485,8 @@ struct TVHomeView: View {
                                  continueIsNextEpisodeSpoilerRevealable:
                                      (focusedSectionId == TVHomeSection.continueWatchingId
                                          || focusedSectionId == TVHomeSection.upcomingId)
@@ -3913,7 +3660,7 @@ index 6e49641f..d5ee37f5 100644
                              ) {
                                  navigateToDetailsFromHome(id: heroMeta.id, type: heroMeta.type)
                              }
-@@ -8153,6 +8554,11 @@ struct TVHomeView: View {
+@@ -8153,6 +8548,11 @@ struct TVHomeView: View {
                                              .padding(.horizontal, horizontalEdgeInset)
                                          }
  
@@ -3925,7 +3672,7 @@ index 6e49641f..d5ee37f5 100644
                                          ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
                                              // A row this run built stays until focus rests (see
                                              // `rowsBuiltDuringRun`); the eight-row bound keeps a long run
-@@ -8215,11 +8621,31 @@ struct TVHomeView: View {
+@@ -8215,11 +8615,31 @@ struct TVHomeView: View {
                                              }
                                          }
                                      }
@@ -3958,7 +3705,7 @@ index 6e49641f..d5ee37f5 100644
                                      #endif
                                      .onAppear {
                                          prepareInitialFocusViewport(
-@@ -8955,6 +9381,17 @@ struct TVHomeView: View {
+@@ -8955,6 +9375,17 @@ struct TVHomeView: View {
                      .defaultAppStorage(ProfileSettings.store(for: settingsProfileID))
                      .id(settingsProfileID ?? "none")
              )
@@ -3976,7 +3723,7 @@ index 6e49641f..d5ee37f5 100644
      }
  
      /// Settings > Layout > Ambient Mode: backdrops from the rows on Home after a
-@@ -9224,7 +9661,7 @@ struct TVHomeView: View {
+@@ -9224,7 +9655,7 @@ struct TVHomeView: View {
                              TVCatalogRow(
                                  id: section.id,
                                  customPosterScreen: isCalendarToday ? .home : .continueWatching,
@@ -3985,7 +3732,7 @@ index 6e49641f..d5ee37f5 100644
                                  addonName: section.addonName,
                                  showAddonName: catalogAddonNames,
                                  showsSectionTitle: true,
-@@ -9378,7 +9815,7 @@ struct TVHomeView: View {
+@@ -9378,7 +9809,7 @@ struct TVHomeView: View {
                      heroEnabled && !heroItems.isEmpty ? 0 : TVHomeLayout.rowsTopPadding
                  )
                  .padding(.bottom, 80)
@@ -3994,7 +3741,7 @@ index 6e49641f..d5ee37f5 100644
                  .onAppear {
                      prepareInitialFocusViewport(
                          for: sections,
-@@ -10626,7 +11063,7 @@ struct TVHomeView: View {
+@@ -10626,7 +11057,7 @@ struct TVHomeView: View {
          if section.isLoadingPlaceholder {
              TVLoadingCatalogRow(
                  id: section.id,
@@ -4003,7 +3750,7 @@ index 6e49641f..d5ee37f5 100644
                  tileShape: effectiveTileShape(for: section),
                  requestsFocus: false,
                  addonName: section.addonName,
-@@ -10772,7 +11209,7 @@ struct TVHomeView: View {
+@@ -10772,7 +11203,7 @@ struct TVHomeView: View {
              TVCatalogRow(
                  id: section.id,
                  customPosterScreen: collectionHome == nil ? .home : .collections,
@@ -4012,7 +3759,7 @@ index 6e49641f..d5ee37f5 100644
                  addonName: section.addonName,
                  showAddonName: catalogAddonNames,
                  showsSectionTitle: true,
-@@ -10919,7 +11356,11 @@ struct TVHomeView: View {
+@@ -10919,7 +11350,11 @@ struct TVHomeView: View {
                      onStartContinueWatchingFromBeginning?(item)
                  },
                  onRemoveFromContinueWatching: onRemoveFromContinueWatching,
@@ -4025,7 +3772,7 @@ index 6e49641f..d5ee37f5 100644
              )
              .equatable()
              // Outside the row: while focus is put back on a card in another row, this row
-@@ -11169,6 +11610,23 @@ struct TVHomeView: View {
+@@ -11169,6 +11604,23 @@ struct TVHomeView: View {
              : estimatedCollectionRowHeight(for: section)
      }
  
@@ -4049,7 +3796,7 @@ index 6e49641f..d5ee37f5 100644
      private func prepareForOverlayPresentation(restoreCardID: String? = nil) {
          focusWork.defersOverlayPreparation = true
          focusWork.pendingOverlayRestoreCardID = restoreCardID
-@@ -11238,6 +11696,15 @@ struct TVHomeView: View {
+@@ -11238,6 +11690,15 @@ struct TVHomeView: View {
          return section.tileShape
      }
  
@@ -4065,7 +3812,7 @@ index 6e49641f..d5ee37f5 100644
      private var visibleSections: [TVHomeSection] {
  #if NUVIO_SIDEBAR_WATCHDOG
          let operation = TVHomeDebugTrace.beginHomeOperation("home.sections.visible")
-@@ -11257,6 +11724,8 @@ struct TVHomeView: View {
+@@ -11257,6 +11718,8 @@ struct TVHomeView: View {
              }
              : []
          let signature = TVHomeFocusWork.VisibleSectionsSignature(
@@ -4074,7 +3821,7 @@ index 6e49641f..d5ee37f5 100644
              cwVisible: continueWatchingVisible,
              cwPlaceholder: showsResumePlaceholder,
              cwCount: continueWatchingVisible ? continueWatchingMetas.count : 0,
-@@ -11270,7 +11739,12 @@ struct TVHomeView: View {
+@@ -11270,7 +11733,12 @@ struct TVHomeView: View {
              hideUnreleased: hideUnreleased,
              cwLandscape: continueWatchingLandscape,
              landscapePosters: landscapePosters,
@@ -4088,7 +3835,7 @@ index 6e49641f..d5ee37f5 100644
          )
  
          if let cached = focusWork.cachedVisibleSections, cached.signature == signature {
-@@ -11279,7 +11753,9 @@ struct TVHomeView: View {
+@@ -11279,7 +11747,9 @@ struct TVHomeView: View {
  
          let resumeSection = TVHomeSection(
              id: TVHomeSection.continueWatchingId,
@@ -4099,7 +3846,7 @@ index 6e49641f..d5ee37f5 100644
              items: continueWatchingMetas,
              posterShape: continueWatchingLandscape ? "landscape" : "poster",
              isLoadingPlaceholder: showsResumePlaceholder
-@@ -11303,7 +11779,18 @@ struct TVHomeView: View {
+@@ -11303,7 +11773,18 @@ struct TVHomeView: View {
              + [localTitlesSection].compactMap { $0 }
              + jellyfinSections
              + plexSections
@@ -4119,7 +3866,7 @@ index 6e49641f..d5ee37f5 100644
  
          let result: [TVHomeSection]
          if !hideUnreleased {
-@@ -11315,6 +11802,7 @@ struct TVHomeView: View {
+@@ -11315,6 +11796,7 @@ struct TVHomeView: View {
                  if !section.collectionFolders.isEmpty
                      || section.id == TVHomeSection.localTitlesId
                      || section.id == TVHomeSection.jellyfinId
@@ -4127,7 +3874,7 @@ index 6e49641f..d5ee37f5 100644
                      || section.id.hasPrefix(TVHomeSection.jellyfinLibraryIdPrefix)
                      || section.id.hasPrefix(TVHomeSection.plexLibraryIdPrefix) {
                      return section
-@@ -11322,12 +11810,34 @@ struct TVHomeView: View {
+@@ -11322,12 +11804,34 @@ struct TVHomeView: View {
                  var copy = section
                  copy.setPreFilteredUniqueItems(section.items.filter {
                      !ContentReleasePolicy.isUnreleased($0, today: today)
@@ -4163,7 +3910,7 @@ index 6e49641f..d5ee37f5 100644
          focusWork.cachedVisibleSections = TVHomeFocusWork.CachedVisibleSections(
              signature: signature,
              sections: contentSections
-@@ -11393,11 +11903,53 @@ struct TVHomeView: View {
+@@ -11393,11 +11897,53 @@ struct TVHomeView: View {
      }
  
  
@@ -4217,7 +3964,7 @@ index 6e49641f..d5ee37f5 100644
      /// Featured titles for Grid View's automatic hero. Start with one item from
      /// each catalog for variety, then fill any remaining carousel slots from
      /// the catalog order without duplicates.
-@@ -16840,6 +17392,7 @@ final class TVHomeStore: ObservableObject {
+@@ -16840,6 +17386,7 @@ final class TVHomeStore: ObservableObject {
          collectionSections: [TVHomeSection],
          resetFocusIfEmpty: Bool
      ) async {
@@ -4225,7 +3972,7 @@ index 6e49641f..d5ee37f5 100644
          pendingDeferredPublicationTask?.cancel()
          pendingDeferredPublicationTask = nil
          pendingMainPublicationTask?.cancel()
-@@ -17219,6 +17772,7 @@ private struct TVCollectionFolderHeroView: View, Equatable {
+@@ -17219,6 +17766,7 @@ private struct TVCollectionFolderHeroView: View, Equatable {
  }
  
  private struct TVHeroView: View {
@@ -4233,7 +3980,7 @@ index 6e49641f..d5ee37f5 100644
      let meta: NuvioMeta
      /// Continue Watching entry for this title, when one exists. Lets the hero
      /// say which episode is in progress, how much is left, and show the
-@@ -17227,6 +17781,8 @@ private struct TVHeroView: View {
+@@ -17227,6 +17775,8 @@ private struct TVHeroView: View {
      /// Home supplies this only for a matched Continue Watching / Upcoming item.
      /// Calendar cards intentionally do not carry spoiler reveal evidence.
      var continueIsNextEpisodeSpoilerRevealable: Bool = false
@@ -4242,7 +3989,7 @@ index 6e49641f..d5ee37f5 100644
      let onSelect: () -> Void
      @AppStorage(SettingsKey.homeLayout) private var homeLayout = "Modern"
      @AppStorage(SettingsKey.hideUnwatchedEpisodeDescriptions) private var hideUnwatchedEpisodeDescriptions = false
-@@ -17275,6 +17831,11 @@ private struct TVHeroView: View {
+@@ -17275,6 +17825,11 @@ private struct TVHeroView: View {
          // up a line, so the name never has to be cut short in the hero's fixed height.
          let nameBelow = meta.logoUrl == nil ? nil : AniListMetaBuilder.nameUnderLogo(meta)
          VStack(alignment: .leading, spacing: 18) {
@@ -4254,7 +4001,7 @@ index 6e49641f..d5ee37f5 100644
              if let logoUrl = meta.logoUrl {
                  CachedHeroLogo(url: logoUrl, title: meta.name, nameBelow: nameBelow, logoMaxHeight: nameBelow == nil ? 136 : 100)
                      .layoutPriority(nameBelow == nil ? 0 : 1)
-@@ -17285,6 +17846,14 @@ private struct TVHeroView: View {
+@@ -17285,6 +17840,14 @@ private struct TVHeroView: View {
                      .foregroundColor(.white)
              }
  
@@ -4269,7 +4016,7 @@ index 6e49641f..d5ee37f5 100644
              TVHeroMetaLine(meta: meta, episodeLine: episodeLine, continueItem: continueItem)
  
              if let continueItem {
-@@ -17303,6 +17872,8 @@ private struct TVHeroView: View {
+@@ -17303,6 +17866,8 @@ private struct TVHeroView: View {
                          .lineLimit(nameBelow == nil ? 4 : 3)
                          .frame(maxWidth: 900, alignment: .leading)
                          .padding(.top, 4)
@@ -4278,7 +4025,7 @@ index 6e49641f..d5ee37f5 100644
                  } else {
                      Text(description.wrappedEveryNWords(9))
                          .font(.appFont(size: 24, weight: .regular))
-@@ -17311,6 +17882,8 @@ private struct TVHeroView: View {
+@@ -17311,6 +17876,8 @@ private struct TVHeroView: View {
                          .lineLimit(nameBelow == nil ? 4 : 3)
                          .frame(maxWidth: 900, alignment: .leading)
                          .padding(.top, 4)
@@ -4287,7 +4034,7 @@ index 6e49641f..d5ee37f5 100644
                  }
              }
          }
-@@ -17366,6 +17939,7 @@ extension TVHeroView: Equatable {
+@@ -17366,6 +17933,7 @@ extension TVHeroView: Equatable {
              && lhs.revealNextEpisodeSpoilers == rhs.revealNextEpisodeSpoilers
              && lhs.hideUnwatchedEpisodeDescriptions == rhs.hideUnwatchedEpisodeDescriptions
              && lhs.hideUnwatchedEpisodeTitles == rhs.hideUnwatchedEpisodeTitles
@@ -4295,7 +4042,7 @@ index 6e49641f..d5ee37f5 100644
      }
  }
  
-@@ -18820,12 +19394,21 @@ private struct TVHeroMetaLine: View {
+@@ -18820,12 +19388,21 @@ private struct TVHeroMetaLine: View {
      }
  
      var body: some View {
@@ -4323,7 +4070,7 @@ index 6e49641f..d5ee37f5 100644
  
          let badge = meta.statusBadgeLabel
          let isEpisodeMode = episodeRatingsIdentifier != nil
-@@ -18871,7 +19454,7 @@ private struct TVHeroMetaLine: View {
+@@ -18871,7 +19448,7 @@ private struct TVHeroMetaLine: View {
              if hasPrimary || showSecondLine {
                  VStack(alignment: .leading, spacing: 10) {
                      if hasPrimary {
