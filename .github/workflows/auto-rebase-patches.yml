@@ -1,0 +1,61 @@
+name: Auto-Rebase Patches
+
+# Refreshes bob-patches/BASE and bob-patches/*.patch against bobsupra/NuvioTVOS main
+# cleanly (including auto-resolving safe diff3 additive/indentation conflicts) so patch
+# drift stays near zero and releases don't stall on mechanical conflicts.
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "15 5,17 * * *"
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: auto-rebase-patches-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  rebase:
+    name: Refresh bob-patches onto upstream
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      UPSTREAM_URL: https://github.com/bobsupra/NuvioTVOS.git
+      UPSTREAM_BRANCH: main
+    steps:
+      - name: Check out fork
+        uses: actions/checkout@v6
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Test patch rebaser
+        run: python3 scripts/test_rebase_patches.py -v
+
+      - name: Refresh bob-patches onto upstream HEAD
+        id: refresh
+        run: |
+          set -euo pipefail
+          python3 scripts/rebase_patches.py refresh \
+            --upstream-url "${UPSTREAM_URL}" \
+            --upstream-branch "${UPSTREAM_BRANCH}" \
+            --patches bob-patches
+
+      - name: Commit, push, and trigger release build if updated
+        run: |
+          set -euo pipefail
+          if [[ -z "$(git status --porcelain bob-patches/)" ]]; then
+            echo "bob-patches are already up to date with upstream."
+            exit 0
+          fi
+          new_base="$(cut -c1-7 bob-patches/BASE)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add bob-patches/
+          git commit -m "Auto-rebase bob-patches onto upstream ${new_base}"
+          git push origin HEAD:main
+          # Pushes using GITHUB_TOKEN do not start other workflows automatically.
+          gh workflow run bob-fork-release.yml --ref main

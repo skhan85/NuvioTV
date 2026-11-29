@@ -417,7 +417,7 @@ index afc9092e..94bb5b93 100644
                  changed(.failed)
                  return
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticLogStore.swift b/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticLogStore.swift
-index 6ce2242a..f5c534f5 100644
+index ad3fc0ad..ae377f60 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticLogStore.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticLogStore.swift
 @@ -18,7 +18,7 @@ struct PlaybackDiagnosticLogEntry: Identifiable, Equatable, Sendable {
@@ -1100,49 +1100,8 @@ index 5c871b99..d0d23410 100644
          if viewModel.isSceneDetailVisible {
              withAnimation(.easeInOut(duration: 0.2)) {
                  viewModel.closeSceneDetail()
-diff --git a/tvosApp/NuvioTV/Sources/UI/Settings/PlaybackDiagnosticHistoryView.swift b/tvosApp/NuvioTV/Sources/UI/Settings/PlaybackDiagnosticHistoryView.swift
-index 134ddbcb..6a7e579c 100644
---- a/tvosApp/NuvioTV/Sources/UI/Settings/PlaybackDiagnosticHistoryView.swift
-+++ b/tvosApp/NuvioTV/Sources/UI/Settings/PlaybackDiagnosticHistoryView.swift
-@@ -31,7 +31,8 @@ private final class PlaybackDiagnosticHistoryModel: ObservableObject {
-         let request = requestID
-         message = "Preparing local download…"
-         PlaybackDiagnosticTimelineStore.shared.snapshot { [weak self] snapshot in
--            guard let data = snapshot.timeline.encoded() else {
-+            guard let timelineData = snapshot.timeline.encoded(),
-+                  let data = Self.withEngineLog(timelineData) else {
-                 Task { @MainActor in
-                     guard let self, self.requestID == request else { return }
-                     self.message = "The diagnostic report could not be prepared."
-@@ -65,6 +66,26 @@ private final class PlaybackDiagnosticHistoryModel: ObservableObject {
-         }
-     }
- 
-+    /// Fork: append the in-memory player/engine log (already URL- and header-
-+    /// sanitized by PlaybackDiagnosticLogStore) so an export shows what the
-+    /// engine decided (display criteria, HDR routing, decoder), not just timings.
-+    nonisolated static func withEngineLog(_ timeline: Data) -> Data? {
-+        guard var object = (try? JSONSerialization.jsonObject(with: timeline)) as? [String: Any] else {
-+            return timeline
-+        }
-+        let formatter = ISO8601DateFormatter()
-+        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-+        var lines = PlaybackDiagnosticLogStore.shared.snapshot().map {
-+            "\(formatter.string(from: $0.timestamp)) [\($0.source)] \($0.message)"
-+        }
-+        while true {
-+            object["engineLog"] = lines
-+            guard let data = try? JSONSerialization.data(withJSONObject: object) else { return timeline }
-+            if data.count <= 1_000_000 || lines.isEmpty { return data }
-+            lines.removeFirst(min(50, lines.count))
-+        }
-+    }
-+
-     func stopExport() {
-         requestID = UUID()
-         server.stop()
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
-index 269bb1fc..33df325c 100644
+index 0dba65a2..e3c1f5e4 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 @@ -453,6 +453,10 @@ class PlayerViewModel: ObservableObject {
@@ -1156,7 +1115,7 @@ index 269bb1fc..33df325c 100644
      /// True while the next episode's stream is being resolved and loaded, so the
      /// card can show a spinner instead of a Play button.
      @Published var isAdvancingEpisode: Bool = false
-@@ -869,7 +873,8 @@ class PlayerViewModel: ObservableObject {
+@@ -873,7 +877,8 @@ class PlayerViewModel: ObservableObject {
      private var loadWatchdogGeneration: UInt64?
      private var loadWatchdogGraceGranted = false
      /// A source that hasn't started within this long is treated as dead.
@@ -1166,7 +1125,7 @@ index 269bb1fc..33df325c 100644
      /// Test hook to override the watchdog window sleep duration without changing reported seconds.
      var loadWatchdogSleepNanosecondsOverride: UInt64?
      /// Upper bound on cumulative startup waiting while an active P2P torrent swarm makes progress.
-@@ -2938,9 +2943,24 @@ class PlayerViewModel: ObservableObject {
+@@ -2942,9 +2947,24 @@ class PlayerViewModel: ObservableObject {
      /// Play the next episode now (the card's Play button).
      func playNextEpisode() {
          guard !isAdvanceInFlight, !isAwaitingStreamStart else { return }
@@ -1191,7 +1150,7 @@ index 269bb1fc..33df325c 100644
      func cancelAutoPlay() {
          isAutoPlayCancelled = true
          nextEpisodeCountdown = nil
-@@ -3298,7 +3318,29 @@ class PlayerViewModel: ObservableObject {
+@@ -3302,7 +3322,29 @@ class PlayerViewModel: ObservableObject {
                      && vm.activeStreamURL == targetURL
              }
  
@@ -1222,7 +1181,7 @@ index 269bb1fc..33df325c 100644
              guard let self, isStillPending(self) else { return }
              var elapsedTimeout = timeoutSeconds
  
-@@ -3354,7 +3396,7 @@ class PlayerViewModel: ObservableObject {
+@@ -3358,7 +3400,7 @@ class PlayerViewModel: ObservableObject {
                  LastPlaybackStreamStore.remove(metaId: meta.id, season: numbers?.season, episode: numbers?.episode)
              }
              self.attemptFailover(
@@ -1231,7 +1190,7 @@ index 269bb1fc..33df325c 100644
                  toast: nil
              )
          }
-@@ -4430,6 +4472,14 @@ class PlayerViewModel: ObservableObject {
+@@ -4467,6 +4509,14 @@ class PlayerViewModel: ObservableObject {
                      }
                  }
                  if autoPlayNextEnabled && !isAutoPlayCancelled {
@@ -1246,7 +1205,7 @@ index 269bb1fc..33df325c 100644
                      advance()
                      return
                  }
-@@ -5144,6 +5194,7 @@ class PlayerViewModel: ObservableObject {
+@@ -5181,6 +5231,7 @@ class PlayerViewModel: ObservableObject {
      }
  
      func togglePlayPause() {
@@ -1254,7 +1213,7 @@ index 269bb1fc..33df325c 100644
          recordWatchPartyTransportIntent()
          if isScrubbing {
              commitScrub(andPlay: true)
-@@ -6405,6 +6456,8 @@ class PlayerViewModel: ObservableObject {
+@@ -6442,6 +6493,8 @@ class PlayerViewModel: ObservableObject {
      }
  
      func dpadSample(x: Double, y: Double) {
@@ -1263,7 +1222,7 @@ index 269bb1fc..33df325c 100644
          for observer in gesturePadObservers.values { observer(x, y) }
          guard !showScenePanel, !isSceneDetailVisible else { return }
          if isScrubbing {
-@@ -6442,6 +6495,8 @@ class PlayerViewModel: ObservableObject {
+@@ -6479,6 +6532,8 @@ class PlayerViewModel: ObservableObject {
      /// Handles GameController buttonA (physical click on Siri Remote touchpad).
      /// On 1st Gen Siri Remotes (black remote), clicks on the left/right sides trigger discrete seek or hold-to-seek.
      func handleGCButtonA(isPressed: Bool, pad: GCMicroGamepad? = nil, touchX: Double? = nil) {
