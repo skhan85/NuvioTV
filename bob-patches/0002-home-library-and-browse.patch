@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift b/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
-index ec7e4e01..b4bbcd58 100644
+index ec7e4e014..b4bbcd58b 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
 +++ b/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
 @@ -2061,7 +2061,8 @@ final class CinemetaCatalogRepository: CatalogRepository {
@@ -204,7 +204,7 @@ index ec7e4e01..b4bbcd58 100644
                      guard seen.insert(meta.id).inserted else { continue }
                      cacheCatalogMetadata(meta)
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift b/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift
-index 983839e6..0f51a781 100644
+index 983839e6f..0f51a7813 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift
 +++ b/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift
 @@ -238,7 +238,7 @@ struct CollectionSourceResolver {
@@ -218,7 +218,7 @@ index 983839e6..0f51a781 100644
  
 diff --git a/tvosApp/NuvioTV/Sources/Fork/BillboardFork.swift b/tvosApp/NuvioTV/Sources/Fork/BillboardFork.swift
 new file mode 100644
-index 00000000..ce85e7f4
+index 000000000..ce85e7f40
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/BillboardFork.swift
 @@ -0,0 +1,182 @@
@@ -406,7 +406,7 @@ index 00000000..ce85e7f4
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/FeedbackFork.swift b/tvosApp/NuvioTV/Sources/Fork/FeedbackFork.swift
 new file mode 100644
-index 00000000..3effecf3
+index 000000000..3effecf38
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/FeedbackFork.swift
 @@ -0,0 +1,88 @@
@@ -500,7 +500,7 @@ index 00000000..3effecf3
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
 new file mode 100644
-index 00000000..c59b68e1
+index 000000000..c59b68e1f
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
 @@ -0,0 +1,489 @@
@@ -995,7 +995,7 @@ index 00000000..c59b68e1
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift b/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift
 new file mode 100644
-index 00000000..f7933e1b
+index 000000000..f7933e1bb
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift
 @@ -0,0 +1,418 @@
@@ -1419,7 +1419,7 @@ index 00000000..f7933e1b
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/KidsFork.swift b/tvosApp/NuvioTV/Sources/Fork/KidsFork.swift
 new file mode 100644
-index 00000000..91ac5b16
+index 000000000..91ac5b169
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/KidsFork.swift
 @@ -0,0 +1,139 @@
@@ -1564,7 +1564,7 @@ index 00000000..91ac5b16
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/LanguagesFork.swift b/tvosApp/NuvioTV/Sources/Fork/LanguagesFork.swift
 new file mode 100644
-index 00000000..cb3e4bcc
+index 000000000..cb3e4bcc1
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/LanguagesFork.swift
 @@ -0,0 +1,175 @@
@@ -1745,19 +1745,19 @@ index 00000000..cb3e4bcc
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift b/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift
 new file mode 100644
-index 00000000..eb44afa9
+index 000000000..763c4285e
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift
-@@ -0,0 +1,592 @@
+@@ -0,0 +1,597 @@
 +import Foundation
 +import SwiftUI
 +
 +// MARK: - Fork: Netflix home touches
 +
 +enum ForkNetflixUI {
-+    /// A catalogue row's name as shown: Netflix Style drops a " - Movies" / " - Series" ending.
++    /// A catalogue row's name as shown: curated stream styles drop a " - Movies" / " - Series" ending.
 +    static func rowTitle(_ title: String) -> String {
-+        guard ForkStyle.current == .netflix else { return title }
++        guard ForkStyle.current.isStreamLayout else { return title }
 +        let trimmed = title.replacingOccurrences(
 +            of: #"\s+[-–]\s+(Movies?|Series|Shows?|TV|Anime|Films?)$"#,
 +            with: "",
@@ -2114,7 +2114,7 @@ index 00000000..eb44afa9
 +    var body: some View {
 +        HStack(spacing: 10) {
 +            RoundedRectangle(cornerRadius: 1.5)
-+                .fill(ForkNetflixUI.netflixRed)
++                .fill(ForkStyle.current.brandColor)
 +                .frame(width: 5, height: 24)
 +            Text(meta.isSeries ? "SERIES" : "FILM")
 +                .font(.appFont(size: 20, weight: .semibold))
@@ -2302,10 +2302,15 @@ index 00000000..eb44afa9
 +
 +    var body: some View {
 +        let backdrop = backdropURL
++        let isKhanFliX = ForkStyle.current == .khanflix
++        let placeholderColors: [Color] = isKhanFliX
++            ? [Color(red: 0x1F / 255, green: 0x1D / 255, blue: 0x42 / 255),
++               Color(red: 0x13 / 255, green: 0x13 / 255, blue: 0x2B / 255)]
++            : [Color(red: 0x2F / 255, green: 0x2F / 255, blue: 0x2F / 255),
++               Color(red: 0x1F / 255, green: 0x1F / 255, blue: 0x1F / 255)]
 +        ZStack(alignment: backdrop == nil ? .center : .bottomLeading) {
 +            LinearGradient(
-+                colors: [Color(red: 0x2F / 255, green: 0x2F / 255, blue: 0x2F / 255),
-+                         Color(red: 0x1F / 255, green: 0x1F / 255, blue: 0x1F / 255)],
++                colors: placeholderColors,
 +                startPoint: .top,
 +                endPoint: .bottom
 +            )
@@ -2343,7 +2348,7 @@ index 00000000..eb44afa9
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/PlaySomethingFork.swift b/tvosApp/NuvioTV/Sources/Fork/PlaySomethingFork.swift
 new file mode 100644
-index 00000000..ebcc5202
+index 000000000..ebcc52023
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/PlaySomethingFork.swift
 @@ -0,0 +1,91 @@
@@ -2440,7 +2445,7 @@ index 00000000..ebcc5202
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/SpeedFork.swift b/tvosApp/NuvioTV/Sources/Fork/SpeedFork.swift
 new file mode 100644
-index 00000000..df14cfb1
+index 000000000..df14cfb1d
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/SpeedFork.swift
 @@ -0,0 +1,241 @@
@@ -2687,10 +2692,10 @@ index 00000000..df14cfb1
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/StyleFork.swift b/tvosApp/NuvioTV/Sources/Fork/StyleFork.swift
 new file mode 100644
-index 00000000..3ab12fc2
+index 000000000..30193e4ed
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/StyleFork.swift
-@@ -0,0 +1,187 @@
+@@ -0,0 +1,219 @@
 +import Foundation
 +import SwiftUI
 +
@@ -2703,21 +2708,25 @@ index 00000000..3ab12fc2
 +/// the other screens follow and read `ForkStyle.current`. "Custom" changes nothing, so the individual switches keep
 +/// working as before.
 +enum ForkStyle: String, CaseIterable, Identifiable {
++    case khanflix = "KhanFliX Style"
 +    case netflix = "Netflix Style"
 +    case custom = "Custom"
 +
 +    /// Max Style and Disney+ Style were dropped on 2026-11-13; a profile still saved with one reads as Netflix Style.
 +    static let droppedRawValues: Set<String> = ["Max Style", "Disney+ Style"]
 +
-+    /// A stored value, with the dropped styles read as Netflix Style.
++    /// A stored value; unset defaults to KhanFliX Style, dropped styles read as Netflix Style.
 +    static func from(stored raw: String?) -> ForkStyle {
-+        if let raw, droppedRawValues.contains(raw) { return .netflix }
-+        return ForkStyle(rawValue: raw ?? "") ?? .custom
++        guard let raw, !raw.isEmpty else { return .khanflix }
++        if droppedRawValues.contains(raw) { return .netflix }
++        return ForkStyle(rawValue: raw) ?? .custom
 +    }
 +
 +    static let key = "fork_style"
 +
 +    var id: String { rawValue }
++
++    var isStreamLayout: Bool { self != .custom }
 +
 +    static let options: [String] = ForkStyle.allCases.map { $0.rawValue }
 +
@@ -2734,6 +2743,13 @@ index 00000000..3ab12fc2
 +    fileprivate static func stored() -> ForkStyle {
 +        let store = ProfileSettings.current
 +        let raw = store.string(forKey: key)
++        if raw == nil {
++            DispatchQueue.main.async {
++                guard store.string(forKey: key) == nil else { return }
++                applyKhanFliXSettings(to: store)
++            }
++            return .khanflix
++        }
 +        if let raw, droppedRawValues.contains(raw) {
 +            // A profile still on Disney+ or Max Style: move it to Netflix Style for real (colours,
 +            // top menu, typeface…), once, outside the view update that is reading the style.
@@ -2743,9 +2759,9 @@ index 00000000..3ab12fc2
 +            }
 +            return .netflix
 +        }
-+        if raw == ForkStyle.netflix.rawValue, store.bool(forKey: SettingsKey.posterLabels) {
-+            // Netflix Style never shows titles under posters (the artwork carries the title), and
-+            // its Settings hide the Poster Labels switch, so a profile that had it on loses it here.
++        if let raw, from(stored: raw).isStreamLayout, store.bool(forKey: SettingsKey.posterLabels) {
++            // Stream-layout styles never show titles under posters (the artwork carries the title), and
++            // their Settings hide the Poster Labels switch, so a profile that had it on loses it here.
 +            DispatchQueue.main.async {
 +                guard store.bool(forKey: SettingsKey.posterLabels) else { return }
 +                store.set(false, forKey: SettingsKey.posterLabels)
@@ -2755,13 +2771,27 @@ index 00000000..3ab12fc2
 +        return from(stored: raw)
 +    }
 +
++    /// Writes KhanFliX Style's midnight indigo + champagne gold look into a profile's store.
++    static func applyKhanFliXSettings(to store: UserDefaults) {
++        applyStreamStyle(.khanflix, bodyColor: .khanflix, theme: .khanflixGold, to: store)
++    }
++
 +    /// Writes Netflix Style's settings into a profile's store: the same values that picking
 +    /// Netflix Style in Settings > Layout sets.
 +    static func applyNetflixSettings(to store: UserDefaults) {
-+        store.set(ForkStyle.netflix.rawValue, forKey: key)
++        applyStreamStyle(.netflix, bodyColor: .netflix, theme: .white, to: store)
++    }
++
++    private static func applyStreamStyle(
++        _ style: ForkStyle,
++        bodyColor: SettingsBackground,
++        theme: SettingsAccent,
++        to store: UserDefaults
++    ) {
++        store.set(style.rawValue, forKey: key)
 +        store.set(false, forKey: "fork_disney_style")
-+        store.set(SettingsBackground.netflix.rawValue, forKey: SettingsKey.bodyColor)
-+        store.set(SettingsAccent.white.rawValue, forKey: SettingsKey.theme)
++        store.set(bodyColor.rawValue, forKey: SettingsKey.bodyColor)
++        store.set(theme.rawValue, forKey: SettingsKey.theme)
 +        store.set(CardCornerRadiusOption.classic.rawValue, forKey: SettingsKey.cardCornerRadius)
 +        store.set(false, forKey: SettingsKey.landscapePosters)
 +        store.set(false, forKey: SettingsKey.posterLabels)
@@ -2784,6 +2814,7 @@ index 00000000..3ab12fc2
 +    /// Border of a focused card; nil keeps the app's own accent-coloured outline.
 +    var focusBorderColor: Color? {
 +        switch self {
++        case .khanflix: return Color(red: 0xD6 / 255, green: 0xBA / 255, blue: 0x80 / 255)
 +        case .netflix: return .white
 +        case .custom: return nil
 +        }
@@ -2791,27 +2822,33 @@ index 00000000..3ab12fc2
 +
 +    var focusBorderWidth: CGFloat? {
 +        switch self {
-+        case .netflix: return 4
++        case .khanflix, .netflix: return 4
 +        case .custom: return nil
 +        }
 +    }
 +
-+    /// The one spot colour of this look: progress bars and the TOP 10 / New Episode badges.
-+    /// Netflix: its red #E50914. Custom keeps the same red the fork always used.
++    /// Spot colour for progress bars and TOP 10 / freshness tags.
++    /// KhanFliX: Royal Violet (#6E56CF) for crisp white contrast; Netflix/Custom: Netflix red #E50914.
 +    var brandColor: Color {
 +        switch self {
++        case .khanflix: return Color(red: 0x6E / 255, green: 0x56 / 255, blue: 0xCF / 255)
 +        case .netflix, .custom: return Color(red: 0xE5 / 255, green: 0x09 / 255, blue: 0x14 / 255)
 +        }
 +    }
 +
-+    /// Coloured glow around a focused card; nil keeps the dark drop shadow.
++    /// Coloured glow around a focused card; KhanFliX illuminates focused cards in Royal Violet.
 +    var focusGlow: Color? {
-+        nil
++        switch self {
++        case .khanflix: return Color(red: 0x78 / 255, green: 0x64 / 255, blue: 0xC8 / 255).opacity(0.45)
++        case .netflix, .custom: return nil
++        }
 +    }
 +
 +    /// One line for the Settings row, describing what this style sets today.
 +    var summary: String {
 +        switch self {
++        case .khanflix:
++            return "KhanFliX's deep midnight indigo (#0B0B1B) with champagne gold card borders, royal violet glow & badges, top menu, billboard, and stream-first details"
 +        case .netflix:
 +            return "Netflix's own near-black (#141414) with white text and a white outline on the focused card; red only on progress bars, badges and Top 10. Menu along the top, billboard, card tags, the Netflix-style details page"
 +        case .custom:
@@ -2880,7 +2917,7 @@ index 00000000..3ab12fc2
 +#endif
 diff --git a/tvosApp/NuvioTV/Sources/Fork/WhatsNewFork.swift b/tvosApp/NuvioTV/Sources/Fork/WhatsNewFork.swift
 new file mode 100644
-index 00000000..a1d905fe
+index 000000000..a1d905fef
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/WhatsNewFork.swift
 @@ -0,0 +1,135 @@
@@ -3020,7 +3057,7 @@ index 00000000..a1d905fe
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
-index d318c713..46c31ce3 100644
+index d318c7131..9516b1a96 100644
 --- a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 +++ b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 @@ -9,6 +9,7 @@ import SwiftUI
@@ -3696,7 +3733,7 @@ index d318c713..46c31ce3 100644
                                      // ancestor is the UIScrollView that owns the row offset.
                                      .background(TVScrollViewFocusConfigurator(isActive: isActive, isEnabled: isEnabled))
 -                                    .background(TVTopBarScrollLink(enabled: useTopNavigation && isActive))
-+                                    .background(TVTopBarScrollLink(enabled: useTopNavigation && isActive && ForkStyle.current != .netflix))
++                                    .background(TVTopBarScrollLink(enabled: useTopNavigation && isActive && !ForkStyle.current.isStreamLayout))
                                      #endif
                                      .onAppear {
                                          prepareInitialFocusViewport(
@@ -3712,9 +3749,9 @@ index d318c713..46c31ce3 100644
 +            #endif
 +    }
 +
-+    /// Fork: Netflix Style's top menu is hidden while focus is below Home's first row.
++    /// Fork: curated stream styles hide the top menu while focus is below Home's first row.
 +    private var forkHidesTopBar: Bool {
-+        useTopNavigation && isActive && ForkStyle.current == .netflix && focusedRowIndex > 0
++        useTopNavigation && isActive && ForkStyle.current.isStreamLayout && focusedRowIndex > 0
      }
  
      /// Settings > Layout > Ambient Mode: backdrops from the rows on Home after a
@@ -3732,7 +3769,7 @@ index d318c713..46c31ce3 100644
                  )
                  .padding(.bottom, 80)
 -                .background(TVTopBarScrollLink(enabled: useTopNavigation && isActive))
-+                .background(TVTopBarScrollLink(enabled: useTopNavigation && isActive && ForkStyle.current != .netflix))
++                .background(TVTopBarScrollLink(enabled: useTopNavigation && isActive && !ForkStyle.current.isStreamLayout))
                  .onAppear {
                      prepareInitialFocusViewport(
                          for: sections,
@@ -3988,8 +4025,8 @@ index d318c713..46c31ce3 100644
          // up a line, so the name never has to be cut short in the hero's fixed height.
          let nameBelow = meta.logoUrl == nil ? nil : AniListMetaBuilder.nameUnderLogo(meta)
          VStack(alignment: .leading, spacing: 18) {
-+            // Fork: Netflix Style marks the banner "FILM" / "SERIES" above the logo.
-+            if ForkStyle.current == .netflix, continueItem == nil {
++            // Fork: curated stream styles mark the banner "FILM" / "SERIES" above the logo.
++            if ForkStyle.current.isStreamLayout, continueItem == nil {
 +                ForkBannerKindLabel(meta: meta)
 +                    .padding(.bottom, -6)
 +            }
@@ -4047,9 +4084,9 @@ index d318c713..46c31ce3 100644
 -            episodeLine == nil ? formattedRuntime : nil,
 -            episodeLine == nil ? releaseDate : (meta.releaseInfo ?? meta.year.map(String.init))
 -        ].compactMap { $0 }.filter { !$0.isEmpty }
-+        // Fork: Netflix Style reads "2026 · 130 min · Ends at 9:42 PM" (the genres sit on their own
++        // Fork: curated stream styles read "2026 · 130 min · Ends at 9:42 PM" (the genres sit on their own
 +        // line above, so the type and first genre are left out here).
-+        let forkNetflixLine = ForkStyle.current == .netflix && episodeLine == nil
++        let forkNetflixLine = ForkStyle.current.isStreamLayout && episodeLine == nil
 +        let values: [String] = forkNetflixLine
 +            ? [
 +                meta.year.map(String.init) ?? releaseDate,
@@ -4075,7 +4112,7 @@ index d318c713..46c31ce3 100644
                              .foregroundColor(.white.opacity(0.66))
                              .lineLimit(1)
 diff --git a/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift b/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
-index 430dd5ec..afbf03ac 100644
+index 430dd5ecf..afbf03ac4 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
 @@ -20,7 +20,9 @@ struct NativeTopBarClock: View {
@@ -4232,7 +4269,7 @@ index 430dd5ec..afbf03ac 100644
                          container.trailingAnchor.constraint(lessThanOrEqualTo: target.trailingAnchor)
                      ])
 diff --git a/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift b/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
-index 0094d332..ea6f6d43 100644
+index 0094d3322..32b07a6d1 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
 @@ -243,6 +243,9 @@ struct PosterCard: View {
@@ -4386,11 +4423,11 @@ index 0094d332..ea6f6d43 100644
          }
      }
  
-+    /// Fork: an opened Home catalogue card in Netflix Style carries Play / My List / More Info.
++    /// Fork: an opened Home catalogue card in a curated stream style carries Play / My List / More Info.
 +    private var forkShowsCardActions: Bool {
 +        forkOnPlay != nil
 +            && allowsFocus
-+            && ForkStyle.current == .netflix
++            && ForkStyle.current.isStreamLayout
 +            && effectiveLandscape
 +            && !isEffectivelyAlwaysLandscape
 +            && !isContinueOrUpcomingCard
@@ -4422,9 +4459,9 @@ index 0094d332..ea6f6d43 100644
 +        }
 +    }
 +
-+    /// Fork: the facts line shows on the focused catalogue card in Netflix Style.
++    /// Fork: the facts line shows on the focused catalogue card in curated stream styles.
 +    private var forkShowsCardFacts: Bool {
-+        ForkStyle.current == .netflix && showsFocusedAppearance && !isContinueOrUpcomingCard
++        ForkStyle.current.isStreamLayout && showsFocusedAppearance && !isContinueOrUpcomingCard
 +    }
 +
      private var continueLandscapeSummary: some View {
@@ -4592,7 +4629,7 @@ index 0094d332..ea6f6d43 100644
              }
          }
 diff --git a/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift b/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
-index 5243961f..f98ede4a 100644
+index 5243961f9..f98ede4af 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
 @@ -47,6 +47,7 @@ struct DiscoverSection: View {
@@ -4616,7 +4653,7 @@ index 5243961f..f98ede4a 100644
  
      @ViewBuilder
 diff --git a/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift b/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
-index aebe1738..fa8cec88 100644
+index aebe17383..fa8cec882 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
 @@ -42,11 +42,16 @@ struct CollectionFolderBrowseView: View {
@@ -4906,7 +4943,7 @@ index aebe1738..fa8cec88 100644
  /// Displays a clear focus outline (theme accent color) when navigated to,
  /// and highlights selected tabs.
 diff --git a/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift b/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
-index cb4a2fbc..72cf9c45 100644
+index cb4a2fbce..15fc9d627 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
 @@ -633,6 +633,8 @@ struct TVCatalogRow: View {
@@ -4980,8 +5017,8 @@ index cb4a2fbc..72cf9c45 100644
      @ViewBuilder
      private var artTile: some View {
 -        if let url = coverImageURL {
-+        if ForkStyle.current == .netflix {
-+            // Fork: Netflix Style tile (first title's picture + the folder's name).
++        if ForkStyle.current.isStreamLayout {
++            // Fork: curated stream-layout tile (first title's picture + the folder's name).
 +            ForkNetflixFolderTile(folder: folder, title: displayTitle, width: cardWidth, height: cardHeight)
 +                .clipShape(cardShape)
 +                .overlay(cardShape.stroke(focusedBorderColor, lineWidth: focusedBorderWidth))
@@ -4991,7 +5028,7 @@ index cb4a2fbc..72cf9c45 100644
          } else if usesEmojiCover {
              emojiGlassCover
 diff --git a/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift b/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift
-index 35dfd2af..bddb8af8 100644
+index 35dfd2af3..bddb8af88 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift
 @@ -265,6 +265,8 @@ public struct LibraryView: View {

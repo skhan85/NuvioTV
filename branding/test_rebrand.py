@@ -74,6 +74,43 @@ struct Demo {
             self.assertTrue(p.is_file(), f"missing asset {name}")
             self.assertEqual(png_size(p), dims, name)
 
+    def test_tvos_theme_accent_splash_and_about_differentiation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            app = root / "tvosApp/NuvioTV"
+            accent = app / "Images.xcassets/AccentColor.colorset/Contents.json"
+            accent.parent.mkdir(parents=True)
+            accent.write_text('{"colors":[{"idiom":"universal"}]}', encoding="utf-8")
+
+            splash_sb = app / "SplashScreen.storyboard"
+            splash_sb.parent.mkdir(parents=True, exist_ok=True)
+            splash_sb.write_text(
+                '<color alpha="1.000" blue="0.0784313725490196" green="0.0784313725490196" red="0.0784313725490196" customColorSpace="sRGB" colorSpace="custom"/>',
+                encoding="utf-8",
+            )
+
+            settings = app / "Sources/UI/Settings/SettingsView.swift"
+            settings.parent.mkdir(parents=True)
+            settings.write_text(
+                'enum SettingsAccent { case khanflixGold }\n'
+                'private var theme = SettingsAccent.white.rawValue\n'
+                '            SettingsGroup(title: L10n.string("tvos_settings_nuviotv", fallback: "NuvioTV"), subtitle: L10n.string("tvos_settings_build_and_runtime_information", fallback: "Build and runtime information")) {\n'
+                '                Text("This software uses SwiftUI, AetherEngine, MPVKit (libmpv), and Stremio-compatible catalog APIs.")\n'
+                '            }\n',
+                encoding="utf-8",
+            )
+
+            rebrand.changed.clear()
+            rebrand.rebrand_tvos_theme(root)
+            rebrand.rebrand_tvos_theme(root)
+
+            self.assertIn("0.839", accent.read_text(encoding="utf-8"))
+            self.assertIn("0.1058823529411765", splash_sb.read_text(encoding="utf-8"))
+            settings_out = settings.read_text(encoding="utf-8")
+            self.assertEqual(settings_out.count("APPLE TV EDITION"), 1)
+            self.assertIn("SettingsAccent.khanflixGold.rawValue", settings_out)
+            self.assertIn("KhanFliX Edition powered by NuvioTV core", settings_out)
+
 
 if __name__ == "__main__":
     unittest.main()

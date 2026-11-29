@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Images.xcassets/SplashScreenBackground.colorset/Contents.json b/tvosApp/NuvioTV/Images.xcassets/SplashScreenBackground.colorset/Contents.json
-index dba1090c..d1cf3c5b 100644
+index dba1090cc..122a45bd5 100644
 --- a/tvosApp/NuvioTV/Images.xcassets/SplashScreenBackground.colorset/Contents.json
 +++ b/tvosApp/NuvioTV/Images.xcassets/SplashScreenBackground.colorset/Contents.json
 @@ -4,9 +4,9 @@
@@ -9,14 +9,14 @@ index dba1090c..d1cf3c5b 100644
 -          "blue": "0.0156862745098039",
 -          "green": "0.0156862745098039",
 -          "red": "0.00784313725490196"
-+          "blue": "0.0784313725490196",
-+          "green": "0.0784313725490196",
-+          "red": "0.0784313725490196"
++          "blue": "0.1058823529411765",
++          "green": "0.0431372549019608",
++          "red": "0.0431372549019608"
          },
          "color-space": "srgb"
        },
 diff --git a/tvosApp/NuvioTV/Sources/Core/AppLanguage.swift b/tvosApp/NuvioTV/Sources/Core/AppLanguage.swift
-index c5e537b8..9496d340 100644
+index c5e537b80..9496d340a 100644
 --- a/tvosApp/NuvioTV/Sources/Core/AppLanguage.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/AppLanguage.swift
 @@ -597,6 +597,7 @@ enum AppFont: String, CaseIterable, Identifiable, Hashable {
@@ -59,7 +59,7 @@ index c5e537b8..9496d340 100644
      }
  
 diff --git a/tvosApp/NuvioTV/SplashScreen.storyboard b/tvosApp/NuvioTV/SplashScreen.storyboard
-index 2c162184..d9b575dd 100644
+index 2c162184e..13321b681 100644
 --- a/tvosApp/NuvioTV/SplashScreen.storyboard
 +++ b/tvosApp/NuvioTV/SplashScreen.storyboard
 @@ -30,7 +30,7 @@
@@ -67,7 +67,7 @@ index 2c162184..d9b575dd 100644
          </systemColor>
          <namedColor name="SplashScreenBackground">
 -            <color alpha="1.000" blue="0.0156862745098039" green="0.0156862745098039" red="0.00784313725490196" customColorSpace="sRGB" colorSpace="custom"/>
-+            <color alpha="1.000" blue="0.0784313725490196" green="0.0784313725490196" red="0.0784313725490196" customColorSpace="sRGB" colorSpace="custom"/>
++            <color alpha="1.000" blue="0.1058823529411765" green="0.0431372549019608" red="0.0431372549019608" customColorSpace="sRGB" colorSpace="custom"/>
          </namedColor>
      </resources>
  </document>

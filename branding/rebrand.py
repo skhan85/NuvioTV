@@ -195,6 +195,134 @@ def install_art(root: Path, mapping: dict):
                 note(path, 1)
 
 
+def replace_if_present(path: Path, old: str, new: str) -> bool:
+    if not path.is_file():
+        return False
+    s = path.read_text(encoding="utf-8")
+    if old not in s or new in s:
+        return False
+    path.write_text(s.replace(old, new, 1), encoding="utf-8")
+    note(path, 1)
+    return True
+
+
+def rebrand_tvos_theme(root: Path):
+    """Applies KhanFliX's Champagne Gold system AccentColor, Midnight Indigo splash, and About lockup."""
+    app = root / "tvosApp/NuvioTV"
+
+    accent_json = app / "Images.xcassets/AccentColor.colorset/Contents.json"
+    if accent_json.is_file():
+        desired_accent = json.dumps(
+            {
+                "colors": [
+                    {
+                        "color": {
+                            "color-space": "srgb",
+                            "components": {
+                                "alpha": "1.000",
+                                "blue": "0.502",
+                                "green": "0.729",
+                                "red": "0.839",
+                            },
+                        },
+                        "idiom": "universal",
+                    }
+                ],
+                "info": {"author": "xcode", "version": 1},
+            },
+            indent=2,
+        ) + "\n"
+        if accent_json.read_text(encoding="utf-8") != desired_accent:
+            accent_json.write_text(desired_accent, encoding="utf-8")
+            note(accent_json, 1)
+
+    replace_if_present(
+        app / "Images.xcassets/SplashScreenBackground.colorset/Contents.json",
+        '"red": "0.0784313725490196"',
+        '"red": "0.0431372549019608"',
+    )
+    replace_if_present(
+        app / "Images.xcassets/SplashScreenBackground.colorset/Contents.json",
+        '"green": "0.0784313725490196"',
+        '"green": "0.0431372549019608"',
+    )
+    replace_if_present(
+        app / "Images.xcassets/SplashScreenBackground.colorset/Contents.json",
+        '"blue": "0.0784313725490196"',
+        '"blue": "0.1058823529411765"',
+    )
+    replace_if_present(
+        app / "SplashScreen.storyboard",
+        '<color alpha="1.000" blue="0.0784313725490196" green="0.0784313725490196" red="0.0784313725490196" customColorSpace="sRGB" colorSpace="custom"/>',
+        '<color alpha="1.000" blue="0.1058823529411765" green="0.0431372549019608" red="0.0431372549019608" customColorSpace="sRGB" colorSpace="custom"/>',
+    )
+
+    settings_swift = app / "Sources/UI/Settings/SettingsView.swift"
+    if settings_swift.is_file():
+        s = settings_swift.read_text(encoding="utf-8")
+        about_anchors = (
+            f'            SettingsGroup(title: L10n.string("tvos_settings_nuviotv", fallback: "{NEW}"), subtitle: L10n.string("tvos_settings_build_and_runtime_information", fallback: "Build and runtime information")) {{',
+            '            SettingsGroup(title: L10n.string("tvos_settings_nuviotv", fallback: "NuvioTV"), subtitle: L10n.string("tvos_settings_build_and_runtime_information", fallback: "Build and runtime information")) {',
+        )
+        about_anchor = next((a for a in about_anchors if a in s), None)
+        if "APPLE TV EDITION" not in s and about_anchor is not None:
+            lockup = (
+                '            HStack(spacing: 18) {\n'
+                '                Image("BrandWordmark")\n'
+                '                    .resizable()\n'
+                '                    .scaledToFit()\n'
+                '                    .frame(height: 36)\n'
+                '                Text("APPLE TV EDITION")\n'
+                '                    .font(.system(size: 16, weight: .bold))\n'
+                '                    .tracking(2.5)\n'
+                '                    .foregroundColor(Color(red: 0.839, green: 0.729, blue: 0.502))\n'
+                '                    .padding(.horizontal, 14)\n'
+                '                    .padding(.vertical, 6)\n'
+                '                    .background(\n'
+                '                        Capsule(style: .continuous)\n'
+                '                            .fill(Color(red: 0.471, green: 0.392, blue: 0.784).opacity(0.28))\n'
+                '                    )\n'
+                '                    .overlay(\n'
+                '                        Capsule(style: .continuous)\n'
+                '                            .stroke(Color(red: 0.839, green: 0.729, blue: 0.502).opacity(0.45), lineWidth: 1)\n'
+                '                    )\n'
+                '                Spacer()\n'
+                '            }\n'
+                '            .padding(.bottom, 6)\n\n'
+            )
+            s = s.replace(about_anchor, lockup + about_anchor, 1)
+            note(settings_swift, 1)
+
+        old_oss = 'Text("This software uses SwiftUI, AetherEngine, MPVKit (libmpv), and Stremio-compatible catalog APIs.")'
+        new_oss = 'Text("KhanFliX Edition powered by NuvioTV core (SwiftUI, AetherEngine, MPVKit, and Stremio-compatible catalog APIs).")'
+        if old_oss in s:
+            s = s.replace(old_oss, new_oss, 1)
+            note(settings_swift, 1)
+
+        if "case khanflixGold" in s:
+            for old_def, new_def in [
+                ("?? SettingsAccent.white.rawValue", "?? SettingsAccent.khanflixGold.rawValue"),
+                ("SettingsAccent(rawValue: rawValue)?.color ?? SettingsAccent.white.color", "SettingsAccent(rawValue: rawValue)?.color ?? SettingsAccent.khanflixGold.color"),
+                ("private var theme = SettingsAccent.white.rawValue", "private var theme = SettingsAccent.khanflixGold.rawValue"),
+                ("private var bodyColor = SettingsBackground.charcoal.rawValue", "private var bodyColor = SettingsBackground.khanflix.rawValue"),
+                ("SettingsBackground(rawValue: rawValue)?.color ?? SettingsBackground.charcoal.color", "SettingsBackground(rawValue: rawValue)?.color ?? SettingsBackground.khanflix.color"),
+            ]:
+                if old_def in s:
+                    s = s.replace(old_def, new_def)
+                    note(settings_swift, 1)
+
+        settings_swift.write_text(s, encoding="utf-8")
+
+    app_swift = app / "Sources/NuvioTVApp.swift"
+    if app_swift.is_file():
+        s = app_swift.read_text(encoding="utf-8")
+        if settings_swift.is_file() and "case khanflixGold" in settings_swift.read_text(encoding="utf-8"):
+            s2 = s.replace("SettingsBackground.charcoal.rawValue", "SettingsBackground.khanflix.rawValue")
+            if s2 != s:
+                app_swift.write_text(s2, encoding="utf-8")
+                note(app_swift, 1)
+
+
 def ios(root: Path):
     install_art(root, {
         "ios-icon-1024.png": ["iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png"],
@@ -250,6 +378,7 @@ def tvos(root: Path):
     rebrand_catalog_json(app / "Resources/AppLanguageCatalog.json")
     for swift in sorted((app / "Sources").rglob("*.swift")):
         rebrand_swift(swift)
+    rebrand_tvos_theme(root)
 
 
 def main():

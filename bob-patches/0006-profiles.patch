@@ -1,8 +1,13 @@
 diff --git a/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift b/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift
-index 88103ca8..52732c66 100644
+index 88103ca8e..a8ce6233e 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift
-@@ -15,6 +15,7 @@ public struct UserProfileView: View {
+@@ -11,10 +11,11 @@ public struct UserProfileView: View {
+     @State private var newProfileName = ""
+     @State private var newProfilePin = ""
+     @State private var newProfileAvatarId = ProfileAvatarCatalog.defaultId
+-    @State private var focusedColor = Color(hex: "#1E88E5")
++    @State private var focusedColor = Color(hex: "#5E4DB2")
      @State private var focusedBackgroundUrl: String? = nil
      @State private var focusedBackgroundId: String? = nil
      @FocusState private var focusedItem: String?
@@ -10,7 +15,22 @@ index 88103ca8..52732c66 100644
  
      private static let addProfileFocusId = "add_profile"
      private static let retryFocusId = "retry_account_sync"
-@@ -48,7 +49,7 @@ public struct UserProfileView: View {
+@@ -40,7 +41,13 @@ public struct UserProfileView: View {
+             )
+ 
+             VStack(spacing: 0) {
+-                Spacer().frame(height: 162)
++                Spacer().frame(height: 112)
++
++                Image("BrandWordmark")
++                    .resizable()
++                    .scaledToFit()
++                    .frame(height: 50)
++                    .padding(.bottom, 22)
+ 
+                 Text(L10n.string("profile_selection_title", fallback: "Who's watching?"))
+                     .font(.appFont(size: 62, weight: .bold))
+@@ -48,7 +55,7 @@ public struct UserProfileView: View {
  
                  Spacer().frame(height: 14)
  
@@ -19,7 +39,7 @@ index 88103ca8..52732c66 100644
                      .font(.appFont(size: 28, weight: .regular))
                      .foregroundColor(.white.opacity(0.6))
  
-@@ -89,30 +90,43 @@ public struct UserProfileView: View {
+@@ -89,30 +96,43 @@ public struct UserProfileView: View {
                  Spacer()
  
                  // Centered single row of profiles.
@@ -67,7 +87,7 @@ index 88103ca8..52732c66 100644
                  Spacer()
  
                  Spacer().frame(height: 56)
-@@ -147,6 +161,8 @@ public struct UserProfileView: View {
+@@ -147,6 +167,8 @@ public struct UserProfileView: View {
          }
          .animation(.easeInOut(duration: 0.18), value: showingAddProfile)
          .onAppear {
@@ -76,7 +96,7 @@ index 88103ca8..52732c66 100644
              AvatarCatalogStore.shared.loadIfNeeded()
              ProfileBackgroundCatalogStore.shared.loadIfNeeded()
              if accountSyncError != nil, onRetryAccountSync != nil {
-@@ -176,6 +192,27 @@ public struct UserProfileView: View {
+@@ -176,6 +198,27 @@ public struct UserProfileView: View {
          }
      }
  
@@ -104,7 +124,7 @@ index 88103ca8..52732c66 100644
      private func initialFocusTarget() -> String? {
          if accountSyncError != nil, onRetryAccountSync != nil {
              return Self.retryFocusId
-@@ -419,10 +456,10 @@ fileprivate extension Color {
+@@ -419,10 +462,10 @@ fileprivate extension Color {
  struct ProfileCard: View {
      let profile: Profile
      let isFocused: Bool
@@ -117,7 +137,7 @@ index 88103ca8..52732c66 100644
      var body: some View {
          Button(action: action) {
              VStack(spacing: 18) {
-@@ -439,7 +476,16 @@ struct ProfileCard: View {
+@@ -439,7 +482,16 @@ struct ProfileCard: View {
                          .foregroundColor(isFocused ? .white : Color.white.opacity(0.6))
                          .lineLimit(1)
  
@@ -135,7 +155,7 @@ index 88103ca8..52732c66 100644
                          Text(L10n.string("profile_selection_primary_badge", fallback: "PRIMARY"))
                              .font(.appFont(size: 16, weight: .bold))
                              .tracking(1.5)
-@@ -475,10 +521,9 @@ struct ProfileCard: View {
+@@ -475,10 +527,9 @@ struct ProfileCard: View {
  
  struct AddProfileButton: View {
      let isFocused: Bool
@@ -147,7 +167,7 @@ index 88103ca8..52732c66 100644
      var body: some View {
          Button(action: action) {
              VStack(spacing: 18) {
-@@ -1786,3 +1831,44 @@ private struct ProfileBackgroundGridCell<Content: View>: View {
+@@ -1786,3 +1837,44 @@ private struct ProfileBackgroundGridCell<Content: View>: View {
          .focusEffectDisabledIfAvailable()
      }
  }
