@@ -1040,10 +1040,10 @@ index cd88a01c..832ffd63 100644
              break
          }
 diff --git a/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+Layers.swift b/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+Layers.swift
-index dc42ebc6..23618828 100644
+index dde3b812..a24c32ab 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+Layers.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+Layers.swift
-@@ -108,6 +108,24 @@ extension PlayerView {
+@@ -130,6 +130,24 @@ extension PlayerView {
              settingsPanelLayer
              sidePanelLayer
              debugOverlayLayer
@@ -1068,7 +1068,7 @@ index dc42ebc6..23618828 100644
          }
      }
  
-@@ -301,6 +319,7 @@ extension PlayerView {
+@@ -323,6 +341,7 @@ extension PlayerView {
                      && !viewModel.isSceneDetailVisible
                      && viewModel.sidePanel == nil
                      && !viewModel.postPlayState.isVisible
@@ -1076,7 +1076,7 @@ index dc42ebc6..23618828 100644
                      && !viewModel.isHoldingSeek
                      && viewModel.pendingSeekDelta == 0
                      && (!viewModel.showControls || viewModel.isScrubbing || viewModel.isTimelineFocused)
-@@ -341,6 +360,7 @@ extension PlayerView {
+@@ -363,6 +382,7 @@ extension PlayerView {
                  && viewModel.sidePanel == nil
                  && !viewModel.isScrubbing
                  && !viewModel.postPlayState.isVisible
@@ -1142,7 +1142,7 @@ index 134ddbcb..6a7e579c 100644
          requestID = UUID()
          server.stop()
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
-index 11524ce4..685a56f4 100644
+index 269bb1fc..33df325c 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 @@ -453,6 +453,10 @@ class PlayerViewModel: ObservableObject {

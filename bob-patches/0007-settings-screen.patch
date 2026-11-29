@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift b/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
-index 3e089aa2..8c9b7b70 100644
+index 2dac5370..20ebe8a1 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
 @@ -1687,11 +1687,13 @@ enum SettingsAccent: String, CaseIterable, Identifiable {
@@ -357,7 +357,7 @@ index 3e089aa2..8c9b7b70 100644
          #endif
      }
  
-@@ -20052,7 +20266,7 @@ private enum HomeCatalogOrderFocus: Hashable {
+@@ -20200,7 +20414,7 @@ private enum HomeCatalogOrderFocus: Hashable {
  @MainActor
  private struct HomeCatalogOrderSection: View {
      let accentColor: Color
@@ -366,7 +366,7 @@ index 3e089aa2..8c9b7b70 100644
      private let catalogAutoRefreshOptions = ["Disabled", "15 Minutes", "30 Minutes", "1 Hour", "Always"]
      @State private var rows: [TVHomeCatalogOrder.SnapshotRow] = []
      @FocusState private var focusedControl: HomeCatalogOrderFocus?
-@@ -21171,8 +21385,7 @@ private enum StreamingServicesCollectionTemplate {
+@@ -21319,8 +21533,7 @@ private enum StreamingServicesCollectionTemplate {
  
      static func resolveLogoURLs() async -> [Int: String] {
          var resolved = fallbackLogoURLs
