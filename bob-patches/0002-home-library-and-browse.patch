@@ -4131,7 +4131,7 @@ index 430dd5ec..afbf03ac 100644
                          container.trailingAnchor.constraint(lessThanOrEqualTo: target.trailingAnchor)
                      ])
 diff --git a/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift b/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
-index 0094d332..bf29fc4a 100644
+index 0094d332..ea6f6d43 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
 @@ -243,6 +243,9 @@ struct PosterCard: View {
@@ -4245,47 +4245,35 @@ index 0094d332..bf29fc4a 100644
  
              if showsPosterTitle {
                  MarqueeText(
-@@ -618,26 +668,83 @@ struct PosterCard: View {
+@@ -618,6 +668,10 @@ struct PosterCard: View {
                          .frame(maxWidth: cardWidth * 0.82, alignment: .leading)
                          .padding(EdgeInsets(top: 22, leading: 22, bottom: 54, trailing: 22))
                  } else if let logoURL = landscapeLogoURL {
--                    AsyncImage(url: logoURL) { phase in
--                        if case .success(let image) = phase {
--                            image
--                                .resizable()
--                                .scaledToFit()
--                        } else {
--                            fallbackTitle
 +                    // Fork: Netflix Style adds rating, year, length and "Ends at" under the logo
 +                    // on the focused card.
++                    // (upstream's lines below are kept at their own indentation so its edits merge)
 +                    VStack(alignment: .leading, spacing: 12) {
-+                        AsyncImage(url: logoURL) { phase in
-+                            if case .success(let image) = phase {
-+                                image
-+                                    .resizable()
-+                                    .scaledToFit()
-+                            } else {
-+                                fallbackTitle
-+                            }
-+                        }
-+                        .frame(width: landscapeLogoWidth, height: landscapeLogoHeight, alignment: .leading)
+                     AsyncImage(url: logoURL) { phase in
+                         if case .success(let image) = phase {
+                             image
+@@ -628,16 +682,70 @@ struct PosterCard: View {
+                         }
+                     }
+                     .frame(width: landscapeLogoWidth, height: landscapeLogoHeight, alignment: .leading)
+-                    .padding(22)
 +                        if forkShowsCardFacts {
 +                            ForkCardFactsLine(meta: meta)
 +                                .frame(width: cardWidth - 44, alignment: .leading)
 +                                .transition(.opacity)
-                         }
-                     }
--                    .frame(width: landscapeLogoWidth, height: landscapeLogoHeight, alignment: .leading)
--                    .padding(22)
++                        }
++                    }
 +                    .padding(EdgeInsets(top: 22, leading: 22, bottom: forkActionsInset, trailing: 22))
 +                    .animation(.easeInOut(duration: 0.25), value: forkShowsCardFacts)
                  } else if !isEffectivelyAlwaysLandscape || !showsPosterTitle {
--                    fallbackTitle
--                        .frame(maxWidth: cardWidth * 0.62, alignment: .leading)
--                        .padding(22)
 +                    VStack(alignment: .leading, spacing: 12) {
-+                        fallbackTitle
-+                            .frame(maxWidth: cardWidth * 0.62, alignment: .leading)
+                     fallbackTitle
+                         .frame(maxWidth: cardWidth * 0.62, alignment: .leading)
+-                        .padding(22)
 +                        if forkShowsCardFacts {
 +                            ForkCardFactsLine(meta: meta)
 +                                .frame(width: cardWidth - 44, alignment: .leading)
@@ -4341,7 +4329,7 @@ index 0094d332..bf29fc4a 100644
      private var continueLandscapeSummary: some View {
          VStack(alignment: .leading, spacing: 3) {
              if showsContinueWatchingLabels, let continueEpisodeText {
-@@ -750,9 +857,22 @@ struct PosterCard: View {
+@@ -750,9 +858,22 @@ struct PosterCard: View {
          }
      }
  
@@ -4364,7 +4352,7 @@ index 0094d332..bf29fc4a 100644
          if let continueEpisodeText {
              return "\(continueEpisodeText) • \(continueRemainingText)"
          }
-@@ -793,7 +913,7 @@ struct PosterCard: View {
+@@ -793,7 +914,7 @@ struct PosterCard: View {
                          .frame(width: width, height: 8)
  
                      Capsule()
@@ -4373,7 +4361,7 @@ index 0094d332..bf29fc4a 100644
                          .frame(width: max(8, width * progress), height: 8)
                  }
                  .padding(.leading, 22)
-@@ -1107,12 +1227,36 @@ struct PosterCard: View {
+@@ -1107,12 +1228,36 @@ struct PosterCard: View {
          effectiveHomeLayout == "Compact" ? 454 : 560
      }
  
@@ -4412,7 +4400,7 @@ index 0094d332..bf29fc4a 100644
      }
  
      // Only the focused card casts a shadow. A shadow is drawn in a pass of its own for each
-@@ -1131,7 +1275,7 @@ struct PosterCard: View {
+@@ -1131,7 +1276,7 @@ struct PosterCard: View {
      }
  
      private var showsFocusedAppearance: Bool {
@@ -4421,7 +4409,7 @@ index 0094d332..bf29fc4a 100644
      }
  
      /// The badge's glass comes in once focus rests on the card, as the card's own did.
-@@ -1148,13 +1292,19 @@ struct PosterCard: View {
+@@ -1148,13 +1293,19 @@ struct PosterCard: View {
      }
  
      private var trailerActivationIdentity: String {
@@ -4442,7 +4430,7 @@ index 0094d332..bf29fc4a 100644
      private func cancelTrailerPreview() {
          isTrailerPreviewActive = false
          isTrailerPreviewReady = false
-@@ -1276,6 +1426,7 @@ extension PosterCard: Equatable {
+@@ -1276,6 +1427,7 @@ extension PosterCard: Equatable {
              && lhs.externalFocusValue == rhs.externalFocusValue
              && lhs.cardIndex == rhs.cardIndex
              && (lhs.onLongPress != nil) == (rhs.onLongPress != nil)
@@ -4450,7 +4438,7 @@ index 0094d332..bf29fc4a 100644
              && (lhs.onOpenDetails != nil) == (rhs.onOpenDetails != nil)
              && (lhs.onPlayManually != nil) == (rhs.onPlayManually != nil)
              && (lhs.onStartFromBeginning != nil) == (rhs.onStartFromBeginning != nil)
-@@ -4023,6 +4174,9 @@ struct TitleActionsMenuContent: View {
+@@ -4023,6 +4175,9 @@ struct TitleActionsMenuContent: View {
              let isItemWatched = libraryWatchedContext == nil
                  ? WatchedStore.contains(meta: meta)
                  : isLibraryWatched
@@ -4460,37 +4448,23 @@ index 0094d332..bf29fc4a 100644
  
              Button {
                  scheduleOpenDetails()
-@@ -4032,17 +4186,19 @@ struct TitleActionsMenuContent: View {
+@@ -4032,6 +4187,7 @@ struct TitleActionsMenuContent: View {
  
              animeFindButtons
  
--            Button {
--                scheduleWatchedToggle(desiredIsWatched: !isItemWatched)
--            } label: {
--                Label(
--                    isItemWatched
--                        ? L10n.string("details_mark_as_unwatched", fallback: "Mark as unwatched")
--                        : L10n.string("details_mark_as_watched", fallback: "Mark as watched"),
--                    systemImage: isItemWatched ? "eye.slash" : "eye"
--                )
 +            if !unreleased {
-+                Button {
-+                    scheduleWatchedToggle(desiredIsWatched: !isItemWatched)
-+                } label: {
-+                    Label(
-+                        isItemWatched
-+                            ? L10n.string("details_mark_as_unwatched", fallback: "Mark as unwatched")
-+                            : L10n.string("details_mark_as_watched", fallback: "Mark as watched"),
-+                        systemImage: isItemWatched ? "eye.slash" : "eye"
-+                    )
-+                }
-+                .disabled(isLibraryWatchedResolutionPending)
+             Button {
+                 scheduleWatchedToggle(desiredIsWatched: !isItemWatched)
+             } label: {
+@@ -4043,6 +4199,7 @@ struct TitleActionsMenuContent: View {
+                 )
              }
--            .disabled(isLibraryWatchedResolutionPending)
+             .disabled(isLibraryWatchedResolutionPending)
++            }
  
              if let onRefreshCatalog {
                  Button {
-@@ -4060,7 +4216,11 @@ struct TitleActionsMenuContent: View {
+@@ -4060,7 +4217,11 @@ struct TitleActionsMenuContent: View {
                          toggleLibrary(currentlyInLibrary: true)
                      }
                  } label: {
@@ -4503,7 +4477,7 @@ index 0094d332..bf29fc4a 100644
                  }
              } else {
                  Button {
-@@ -4068,7 +4228,11 @@ struct TitleActionsMenuContent: View {
+@@ -4068,7 +4229,11 @@ struct TitleActionsMenuContent: View {
                          toggleLibrary(currentlyInLibrary: false)
                      }
                  } label: {
