@@ -93,3 +93,29 @@ def lockup_transparent(w, h, target_w):
     out.paste(canvas, ((w - canvas.width) // 2, (h - canvas.height) // 2), canvas)
     return out
 lockup_transparent(2048, 2048, 1100).save('tv-splash-2048.png')
+
+# Triangle-K logo (redrawn as shapes by mark.py) with white lettering, for the
+# launch screen and the Top Shelf banners.
+def logo(kh):
+    mark = Image.open('mark-vector.png'); mark = mark.crop(mark.getbbox())
+    mk = mark.resize((int(mark.width * kh / mark.height), kh), Image.LANCZOS)
+    f = font.font_variant(size=int(kh * 0.55)); f.set_variation_by_axes([32, 800])
+    tb = ImageDraw.Draw(Image.new('RGBA', (1, 1))).textbbox((0, 0), 'KHANFLIX', font=f)
+    gap = int(kh * 0.14)
+    out = Image.new('RGBA', (mk.width + gap + tb[2] - tb[0], kh), (0, 0, 0, 0))
+    out.paste(mk, (0, 0), mk)
+    ImageDraw.Draw(out).text((mk.width + gap - tb[0], (kh - (tb[3] - tb[1])) // 2 - tb[1]), 'KHANFLIX', font=f, fill=(246, 244, 250, 255))
+    return out
+
+def banner(w, h, scale):
+    b = background(w, h).convert('RGBA')
+    lg = logo(int(h * scale))
+    b.alpha_composite(lg, ((w - lg.width) // 2, (h - lg.height) // 2))
+    return b.convert('RGB')
+
+for name, (w, h) in {'topshelf': (1920, 720), 'topshelf@2x': (3840, 1440), 'topshelfwide': (2320, 720), 'topshelfwide@2x': (4640, 1440)}.items():
+    banner(w, h, 0.30).save(f'tv-{name}.png')
+splash = Image.new('RGBA', (2048, 2048), (0, 0, 0, 0))
+lg = logo(260)
+splash.alpha_composite(lg, ((2048 - lg.width) // 2, (2048 - lg.height) // 2))
+splash.save('tv-splash-2048.png')

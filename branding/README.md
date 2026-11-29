@@ -19,3 +19,6 @@ artwork at build time (the app icon, and on Apple TV also the layered icon, the 
 banners and the launch-screen logo). `assets/icon-source-1024.png` is the original icon;
 `make_assets.py` is the script that made the other sizes from it (run it in a folder holding
 that file as `khanflix-icon-1024.png`, with the path to Inter in it adjusted).
+
+The launch-screen logo and Top Shelf banners use the triangle-K logo, redrawn as shapes by
+`mark.py` (saved as `assets/logo-mark.png`) next to white "KHANFLIX" lettering.
