@@ -189,7 +189,9 @@ jobs:
       # and new upstream text is renamed too). See branding/rebrand.py.
       - name: Rename the app to KhanFliX
         working-directory: src
-        run: python3 ../fork/branding/rebrand.py tvos .
+        run: |
+          python3 ../fork/branding/test_rebrand.py
+          python3 ../fork/branding/rebrand.py tvos .
 
       - name: Init MPVKit submodule
         working-directory: src
@@ -257,6 +259,6 @@ jobs:
           gh release create "${TAG}" "NuvioTV-${VERSION}-fork.ipa" \
             --repo "${GITHUB_REPOSITORY}" \
             --target "${{ github.ref_name }}" \
-            --title "NuvioTV ${VERSION} (fork, bobsupra base)" \
+            --title "KhanFliX TV ${VERSION} (bobsupra base)" \
             --notes "${notes}" \
             || gh release upload "${TAG}" "NuvioTV-${VERSION}-fork.ipa" --clobber --repo "${GITHUB_REPOSITORY}"

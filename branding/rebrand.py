@@ -38,7 +38,7 @@ WORD = re.compile(r"\bNuvio\b(?![-\w])(?!\s+(?:" + PROTECTED_NEXT + r")\b)(?!['â
 # String keys whose text credits Nuvio or describes the Nuvio service; never renamed.
 PROTECTED_KEY = re.compile(
     r"licen[cs]e|attribution|community|membership|supporter|support_nuvio|patreon|donat|"
-    r"credits|made_with|privacy|terms|server|backend|official|^auth_|reauth|sign_in|debrid_device|tv_login",
+    r"credits|made_with|privacy|terms|server|backend|official|^auth_|reauth|sign_in|tv_login",
     re.IGNORECASE,
 )
 
@@ -48,7 +48,7 @@ changed = {}
 # "NuvioTV" (one word) is this app too, except where it names the upstream project's
 # releases and installers.
 TV_WORD = re.compile(r"\bNuvioTV\b(?! Top Shelf)")
-TV_PROTECTED_KEY = re.compile(r"release|update|atvloadly|sideload|announcement|github", re.IGNORECASE)
+TV_PROTECTED_KEY = re.compile(r"release|update|announcement|github", re.IGNORECASE)
 
 
 def rename(text: str, key: str = "") -> str:
@@ -130,10 +130,14 @@ def rebrand_catalog_json(path: Path):
 # A Swift string literal (no interpolation of nested quotes) used as visible text:
 # L10n fallbacks, Text("..."), .alert("..."), Label("..."), Button("..."), navigationTitle("...").
 SWIFT_VISIBLE = re.compile(
-    r'((?:fallback:\s*|\bText\(\s*|\.alert\(\s*|\bLabel\(\s*|\bButton\(\s*|\.navigationTitle\(\s*|'
-    r'\btitle:\s*|\bsubtitle:\s*|\bmessage:\s*|\bdetail:\s*|\bfooter:\s*)")((?:[^"\\\n]|\\.)*)(")'
+    r'((?:\bText\(\s*|\.alert\(\s*|\bLabel\(\s*|\bButton\(\s*|\.navigationTitle\(\s*|'
+    r'\btitle:\s*|\bsubtitle:\s*|\bmessage:\s*|\bdetail:\s*|\bfooter:\s*|'
+    r'\bnotice\s*=\s*|\bupdateStatus\s*=\s*|\.unavailable\(\s*)")((?:[^"\\\n]|\\.)*)(")'
 )
-SWIFT_KEY = re.compile(r'L10n\.string\(\s*"([^"]+)"\s*,\s*$')
+SWIFT_MULTILINE_L10N = re.compile(
+    r'(L10n\.(?:string|format)\(\s*"([^"]+)"\s*,\s*(?:[^)]*?\n\s*)?fallback:\s*")((?:[^"\\]|\\.)*)(")',
+    re.S,
+)
 
 
 def rebrand_swift(path: Path):
@@ -141,6 +145,18 @@ def rebrand_swift(path: Path):
     if "Nuvio" not in s:
         return
     count = 0
+
+    def ml_repl(m):
+        nonlocal count
+        key, body = m.group(2), m.group(3)
+        if PROTECTED_KEY.search(key):
+            return m.group(0)
+        new = rename(body, key)
+        if new != body:
+            count += 1
+        return m.group(1) + new + m.group(4)
+
+    s = SWIFT_MULTILINE_L10N.sub(ml_repl, s)
     out = []
     for line in s.split("\n"):
         stripped = line.lstrip()
@@ -150,9 +166,8 @@ def rebrand_swift(path: Path):
 
         def repl(m):
             nonlocal count
-            # Keep a fallback whose key credits or names the Nuvio service.
             prefix = line[: m.start()]
-            key = re.search(r'L10n\.string\(\s*"([^"]+)"', prefix)
+            key = re.search(r'L10n\.(?:string|format)\(\s*"([^"]+)"', prefix)
             if key and PROTECTED_KEY.search(key.group(1)):
                 return m.group(0)
             new = rename(m.group(2), key.group(1) if key else "update")
@@ -225,6 +240,8 @@ def tvos(root: Path):
         "tv-topshelfwide.png": [f"{brand}/Top Shelf Image Wide.imageset/content.png"],
         "tv-topshelfwide@2x.png": [f"{brand}/Top Shelf Image Wide.imageset/content@2x.png"],
         "tv-splash-2048.png": [f"{splash}/image.png", f"{splash}/image@2x.png", f"{splash}/image@3x.png"],
+        "tv-wordmark.png": ["tvosApp/NuvioTV/Images.xcassets/BrandWordmark.imageset/wordmark.png"],
+        "tv-wordmark@2x.png": ["tvosApp/NuvioTV/Images.xcassets/BrandWordmark.imageset/wordmark@2x.png"],
         "icon-1024.png": ["tvosApp/NuvioTV/Resources/AppIcon.png"],
     })
     must_replace(app / "Info.plist", "<string>Nuvio TV</string>", f"<string>{NEW}</string>")
