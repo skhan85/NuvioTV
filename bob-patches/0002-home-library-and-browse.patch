@@ -3033,7 +3033,7 @@ index 000000000..a1d905fef
 +            items: [
 +                "Coming Soon row on Home: films streaming in the next 60 days and new series, soonest first. Hold Select on one for Remind Me (your iPhone sends the notification on the day).",
 +                "Card tags (TOP 10, New Episode, Coming Soon) now show straight away: rows are looked up ahead as Home loads.",
-+                "Under the hood: the fork's changes are reorganised so updates from Bob's Nuvio break it less often."
++                "Under the hood: the fork's changes are reorganised so upstream updates break it less often."
 +            ]
 +        )
 +    ]
@@ -3719,7 +3719,7 @@ index d318c7131..9516b1a96 100644
 +                                        ForkWhatsNew.markSeen() // shown once, however it's dismissed
 +                                        forkWhatsNewVisible = true
 +                                    }
-+                                    .alert("What's new in your Nuvio", isPresented: $forkWhatsNewVisible) {
++                                    .alert("What's new in KhanFliX", isPresented: $forkWhatsNewVisible) {
 +                                        Button("Got it") {}
 +                                    } message: {
 +                                        Text(forkWhatsNewMessage)

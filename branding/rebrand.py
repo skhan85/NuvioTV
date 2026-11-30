@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fork: renames the app to KhanFliX at build time.
+"""Fork: differentiates the app completely as KhanFliX at build time.
 
 Run by the release workflow on the patched source tree, after the patches are applied:
 
@@ -8,11 +8,11 @@ Run by the release workflow on the patched source tree, after the patches are ap
 Doing this at build time instead of in a patch means no upstream file carries a rename, so the
 rename never clashes with upstream changes, and new upstream text is renamed automatically.
 
-What changes: the name under the icon, and the word "Nuvio" in on-screen text (string
-resources, translation catalogs, tvOS fallback strings and Text/alert literals).
-What stays: anything that is data or names the Nuvio service: the bundle ID, keys, URLs,
-enum raw values, stored defaults ("Nuvio User", "Nuvio Guest"), HTTP headers, file paths,
-log lines, licences and credits, and phrases such as "Nuvio account" or "Nuvio Sync".
+What changes: the app name, artwork, splash/launch colors, accent/theme defaults, About/Licenses
+copy, and all user-facing "Nuvio" / "NuvioTV" / "Nuvio Enhanced" references across string
+resources, translation catalogs, Swift/Kotlin UI literals, and device/integration labels.
+What stays: bundle IDs (for in-place sideload updates), internal storage keys, notification
+names, log tags, and backend API URLs (api.nuvio.tv, nuvio.tv) so account/sync stay compatible.
 """
 import json
 import re
@@ -24,38 +24,34 @@ ASSETS = Path(__file__).resolve().parent / "assets"
 
 NEW = "KhanFliX"
 
-# "Nuvio" followed by one of these names the Nuvio service, a stored value or another
-# Nuvio app, not this app, so it is kept.
-PROTECTED_NEXT = (
-    r"account|Account|accounts|Sync|sync|session|Session|server|servers|backend|web|Web|"
-    r"Android|Mobile|mobile|Desktop|desktop|Supporter|supporter|tier|Tier|membership|Membership|"
-    r"plugins?|Plugins?|Branding|branding|icons?|Icons?|collections|Collections|Badges|"
-    r"Guest|User|Library|library|profile|Profile|client|team|Team|community|Community|"
-    r"app|apps|TV app|Discord|GitHub|Patreon|has not returned|on Android"
-)
-WORD = re.compile(r"\bNuvio\b(?![-\w])(?!\s+(?:" + PROTECTED_NEXT + r")\b)(?!['’]s\s+(?:server|account|backend)\b)")
-
-# String keys whose text credits Nuvio or describes the Nuvio service; never renamed.
-PROTECTED_KEY = re.compile(
-    r"licen[cs]e|attribution|community|membership|supporter|support_nuvio|patreon|donat|"
-    r"credits|made_with|privacy|terms|server|backend|official|^auth_|reauth|sign_in|tv_login",
-    re.IGNORECASE,
-)
+# Case-sensitive whole-word match on "Nuvio" and "NuvioTV", leaving lowercase URLs/domains
+# (nuvio.tv, api.nuvio.tv, nuvioapp.space) and compound identifiers (NuvioMobile, NuvioTVOS) intact.
+WORD = re.compile(r"\bNuvio\b(?![-\w])")
+TV_WORD = re.compile(r"\bNuvioTV\b(?![-\w])")
+AIO_PLUGINS_CARD = '"Nuvio plugins"'
+AIO_PLUGINS_SENTINEL = "\x00AIO_NUVIO_PLUGINS\x00"
 
 changed = {}
 
 
-# "NuvioTV" (one word) is this app too, except where it names the upstream project's
-# releases and installers.
-TV_WORD = re.compile(r"\bNuvioTV\b(?! Top Shelf)")
-TV_PROTECTED_KEY = re.compile(r"release|update|announcement|github", re.IGNORECASE)
-
-
 def rename(text: str, key: str = "") -> str:
+    if key == "theme_white":
+        return NEW
+    if key == "library_source_nuvio":
+        return "KHANFLIX"
+    if key == "app_name":
+        return NEW
+    # Preserve the literal card name inside AIOStreams' own external web configuration UI.
+    has_aio_card = AIO_PLUGINS_CARD in text
+    if has_aio_card:
+        text = text.replace(AIO_PLUGINS_CARD, AIO_PLUGINS_SENTINEL)
     text = text.replace("Nuvio Enhanced", NEW)
+    text = text.replace("Nuvio Mobile", NEW)
+    text = text.replace("Nuvio TV", NEW)
     text = WORD.sub(NEW, text)
-    if not TV_PROTECTED_KEY.search(key):
-        text = TV_WORD.sub(NEW, text)
+    text = TV_WORD.sub(NEW, text)
+    if has_aio_card:
+        text = text.replace(AIO_PLUGINS_SENTINEL, AIO_PLUGINS_CARD)
     return text
 
 
@@ -74,6 +70,32 @@ def must_replace(path: Path, old: str, new: str):
     note(path, 1)
 
 
+def replace_if_present(path: Path, old: str, new: str) -> bool:
+    if not path.is_file():
+        return False
+    s = path.read_text(encoding="utf-8")
+    if old not in s or new in s:
+        return False
+    path.write_text(s.replace(old, new, 1), encoding="utf-8")
+    note(path, 1)
+    return True
+
+
+def replace_all_if_present(path: Path, replacements: list[tuple[str, str]]) -> bool:
+    if not path.is_file():
+        return False
+    s = path.read_text(encoding="utf-8")
+    s2 = s
+    for old, new in replacements:
+        if old in s2:
+            s2 = s2.replace(old, new)
+    if s2 == s:
+        return False
+    path.write_text(s2, encoding="utf-8")
+    note(path, 1)
+    return True
+
+
 def rebrand_strings_xml(path: Path):
     s = path.read_text(encoding="utf-8")
     count = 0
@@ -81,8 +103,6 @@ def rebrand_strings_xml(path: Path):
     def repl(m):
         nonlocal count
         key, body = m.group(2), m.group(3)
-        if PROTECTED_KEY.search(key):
-            return m.group(0)
         new_body = rename(body, key)
         if new_body != body:
             count += 1
@@ -113,11 +133,11 @@ def rebrand_plist_usage(path: Path):
 def rebrand_catalog_json(path: Path):
     data = json.loads(path.read_text(encoding="utf-8"))
     count = 0
-    for lang, table in data.items():
+    for _, table in data.items():
         if not isinstance(table, dict):
             continue
         for key, value in table.items():
-            if isinstance(value, str) and not PROTECTED_KEY.search(key):
+            if isinstance(value, str):
                 new = rename(value, key)
                 if new != value:
                     table[key] = new
@@ -127,12 +147,13 @@ def rebrand_catalog_json(path: Path):
     note(path, count)
 
 
-# A Swift string literal (no interpolation of nested quotes) used as visible text:
-# L10n fallbacks, Text("..."), .alert("..."), Label("..."), Button("..."), navigationTitle("...").
+# Visible Swift string literals (Text, alerts, labels, buttons, L10n fallbacks, descriptions, etc.).
 SWIFT_VISIBLE = re.compile(
-    r'((?:\bText\(\s*|\.alert\(\s*|\bLabel\(\s*|\bButton\(\s*|\.navigationTitle\(\s*|'
-    r'\btitle:\s*|\bsubtitle:\s*|\bmessage:\s*|\bdetail:\s*|\bfooter:\s*|'
-    r'\bnotice\s*=\s*|\bupdateStatus\s*=\s*|\.unavailable\(\s*)")((?:[^"\\\n]|\\.)*)(")'
+    r'((?:\bText\(\s*|\.alert\(\s*|\bLabel\(\s*|\bButton\(\s*|\.navigationTitle\(\s*|\.accessibilityLabel\(\s*|'
+    r'\btitle:\s*|\bsubtitle:\s*|\bmessage:\s*|\bdetail:\s*|\bfooter:\s*|\bbody:\s*|\bdescription:\s*|'
+    r'\bfallback:\s*|\bnotice\s*=\s*|\bupdateStatus\s*=\s*|\bsummary\s*=\s*|\.unavailable\(\s*|'
+    r'\bprofileName\s*=\s*|settingsProfileName\s*=\s*|case\s+\.?(?:nuvioSync|nuvioLibrary|local)\s*:\s*return\s+|'
+    r'ServerDiscoveryError\.\w+\(\s*|Self\.note\(\s*)")((?:[^"\\\n]|\\.)*)(")'
 )
 SWIFT_MULTILINE_L10N = re.compile(
     r'(L10n\.(?:string|format)\(\s*"([^"]+)"\s*,\s*(?:[^)]*?\n\s*)?fallback:\s*")((?:[^"\\]|\\.)*)(")',
@@ -149,8 +170,6 @@ def rebrand_swift(path: Path):
     def ml_repl(m):
         nonlocal count
         key, body = m.group(2), m.group(3)
-        if PROTECTED_KEY.search(key):
-            return m.group(0)
         new = rename(body, key)
         if new != body:
             count += 1
@@ -168,9 +187,7 @@ def rebrand_swift(path: Path):
             nonlocal count
             prefix = line[: m.start()]
             key = re.search(r'L10n\.(?:string|format)\(\s*"([^"]+)"', prefix)
-            if key and PROTECTED_KEY.search(key.group(1)):
-                return m.group(0)
-            new = rename(m.group(2), key.group(1) if key else "update")
+            new = rename(m.group(2), key.group(1) if key else "")
             count += new != m.group(2)
             return m.group(1) + new + m.group(3)
 
@@ -180,34 +197,28 @@ def rebrand_swift(path: Path):
     note(path, count)
 
 
-def install_art(root: Path, mapping: dict):
+def install_art(root: Path, mapping: dict, optional: set | None = None):
     """Copies the KhanFliX artwork from branding/assets over the upstream files."""
+    optional = optional or set()
     for asset, targets in mapping.items():
         source = ASSETS / asset
         if not source.is_file():
+            if asset in optional:
+                continue
             sys.exit(f"::error::rebrand: missing artwork branding/assets/{asset}")
         for target in targets:
             path = root / target
             if not path.is_file():
+                if asset in optional or target in optional:
+                    continue
                 sys.exit(f"::error::rebrand: {target} not found; upstream moved its artwork.")
             if path.read_bytes() != source.read_bytes():
                 shutil.copyfile(source, path)
                 note(path, 1)
 
 
-def replace_if_present(path: Path, old: str, new: str) -> bool:
-    if not path.is_file():
-        return False
-    s = path.read_text(encoding="utf-8")
-    if old not in s or new in s:
-        return False
-    path.write_text(s.replace(old, new, 1), encoding="utf-8")
-    note(path, 1)
-    return True
-
-
 def rebrand_tvos_theme(root: Path):
-    """Applies KhanFliX's Champagne Gold system AccentColor, Midnight Indigo splash, and About lockup."""
+    """Applies KhanFliX's Champagne Gold AccentColor, Midnight Indigo surfaces, defaults, and About lockup."""
     app = root / "tvosApp/NuvioTV"
 
     accent_json = app / "Images.xcassets/AccentColor.colorset/Contents.json"
@@ -236,20 +247,13 @@ def rebrand_tvos_theme(root: Path):
             accent_json.write_text(desired_accent, encoding="utf-8")
             note(accent_json, 1)
 
-    replace_if_present(
+    replace_all_if_present(
         app / "Images.xcassets/SplashScreenBackground.colorset/Contents.json",
-        '"red": "0.0784313725490196"',
-        '"red": "0.0431372549019608"',
-    )
-    replace_if_present(
-        app / "Images.xcassets/SplashScreenBackground.colorset/Contents.json",
-        '"green": "0.0784313725490196"',
-        '"green": "0.0431372549019608"',
-    )
-    replace_if_present(
-        app / "Images.xcassets/SplashScreenBackground.colorset/Contents.json",
-        '"blue": "0.0784313725490196"',
-        '"blue": "0.1058823529411765"',
+        [
+            ('"red": "0.0784313725490196"', '"red": "0.0431372549019608"'),
+            ('"green": "0.0784313725490196"', '"green": "0.0431372549019608"'),
+            ('"blue": "0.0784313725490196"', '"blue": "0.1058823529411765"'),
+        ],
     )
     replace_if_present(
         app / "SplashScreen.storyboard",
@@ -258,8 +262,10 @@ def rebrand_tvos_theme(root: Path):
     )
 
     settings_swift = app / "Sources/UI/Settings/SettingsView.swift"
+    has_khanflix_enum = settings_swift.is_file() and "case khanflixGold" in settings_swift.read_text(encoding="utf-8")
     if settings_swift.is_file():
         s = settings_swift.read_text(encoding="utf-8")
+        s_orig = s
         about_anchors = (
             f'            SettingsGroup(title: L10n.string("tvos_settings_nuviotv", fallback: "{NEW}"), subtitle: L10n.string("tvos_settings_build_and_runtime_information", fallback: "Build and runtime information")) {{',
             '            SettingsGroup(title: L10n.string("tvos_settings_nuviotv", fallback: "NuvioTV"), subtitle: L10n.string("tvos_settings_build_and_runtime_information", fallback: "Build and runtime information")) {',
@@ -291,36 +297,157 @@ def rebrand_tvos_theme(root: Path):
                 '            .padding(.bottom, 6)\n\n'
             )
             s = s.replace(about_anchor, lockup + about_anchor, 1)
-            note(settings_swift, 1)
 
         old_oss = 'Text("This software uses SwiftUI, AetherEngine, MPVKit (libmpv), and Stremio-compatible catalog APIs.")'
-        new_oss = 'Text("KhanFliX Edition powered by NuvioTV core (SwiftUI, AetherEngine, MPVKit, and Stremio-compatible catalog APIs).")'
+        new_oss = 'Text("KhanFliX for Apple TV — built with SwiftUI, AetherEngine, MPVKit (libmpv), and Stremio-compatible catalog APIs.")'
         if old_oss in s:
             s = s.replace(old_oss, new_oss, 1)
-            note(settings_swift, 1)
 
-        if "case khanflixGold" in s:
+        if has_khanflix_enum:
             for old_def, new_def in [
-                ("?? SettingsAccent.white.rawValue", "?? SettingsAccent.khanflixGold.rawValue"),
-                ("SettingsAccent(rawValue: rawValue)?.color ?? SettingsAccent.white.color", "SettingsAccent(rawValue: rawValue)?.color ?? SettingsAccent.khanflixGold.color"),
-                ("private var theme = SettingsAccent.white.rawValue", "private var theme = SettingsAccent.khanflixGold.rawValue"),
-                ("private var bodyColor = SettingsBackground.charcoal.rawValue", "private var bodyColor = SettingsBackground.khanflix.rawValue"),
-                ("SettingsBackground(rawValue: rawValue)?.color ?? SettingsBackground.charcoal.color", "SettingsBackground(rawValue: rawValue)?.color ?? SettingsBackground.khanflix.color"),
+                ("SettingsAccent.white.rawValue", "SettingsAccent.khanflixGold.rawValue"),
+                ("SettingsAccent.white.color", "SettingsAccent.khanflixGold.color"),
+                ("SettingsBackground.charcoal.rawValue", "SettingsBackground.khanflix.rawValue"),
+                ("SettingsBackground.charcoal.color", "SettingsBackground.khanflix.color"),
             ]:
-                if old_def in s:
-                    s = s.replace(old_def, new_def)
-                    note(settings_swift, 1)
+                s = s.replace(old_def, new_def)
 
-        settings_swift.write_text(s, encoding="utf-8")
+        if s != s_orig:
+            settings_swift.write_text(s, encoding="utf-8")
+            note(settings_swift, 1)
 
     app_swift = app / "Sources/NuvioTVApp.swift"
     if app_swift.is_file():
-        s = app_swift.read_text(encoding="utf-8")
-        if settings_swift.is_file() and "case khanflixGold" in settings_swift.read_text(encoding="utf-8"):
-            s2 = s.replace("SettingsBackground.charcoal.rawValue", "SettingsBackground.khanflix.rawValue")
-            if s2 != s:
-                app_swift.write_text(s2, encoding="utf-8")
-                note(app_swift, 1)
+        replacements = [
+            ("static let tvBackground = Color(red: 0.015, green: 0.015, blue: 0.018)", "static let tvBackground = Color(red: 11.0 / 255.0, green: 11.0 / 255.0, blue: 27.0 / 255.0)"),
+            ("static let tvCard = Color(red: 0.105, green: 0.108, blue: 0.115)", "static let tvCard = Color(red: 28.0 / 255.0, green: 27.0 / 255.0, blue: 61.0 / 255.0)"),
+            ("static let tvAccent = Color(red: 0.94, green: 0.13, blue: 0.13)", "static let tvAccent = Color(red: 0.839, green: 0.729, blue: 0.502)"),
+        ]
+        if has_khanflix_enum:
+            replacements.extend([
+                ("SettingsBackground.charcoal.rawValue", "SettingsBackground.khanflix.rawValue"),
+                ("SettingsAccent.white.rawValue", "SettingsAccent.khanflixGold.rawValue"),
+            ])
+        replace_all_if_present(app_swift, replacements)
+
+    replace_all_if_present(
+        app / "Sources/UI/Profile/UserProfileView.swift",
+        [
+            ('private static let background = Color(hex: "#0D0D0F")', 'private static let background = Color(hex: "#0B0B1B")'),
+            ('private static let backgroundElevated = Color(hex: "#1A1A1E")', 'private static let backgroundElevated = Color(hex: "#13132B")'),
+            ('@State private var focusedColor = Color(hex: "#5E4DB2")', '@State private var focusedColor = Color(hex: "#7864C8")'),
+        ],
+    )
+
+    login_swift = app / "Sources/UI/Auth/LoginView.swift"
+    if login_swift.is_file():
+        s = login_swift.read_text(encoding="utf-8")
+        old_bg = "        ZStack {\n            Color.tvBackground.ignoresSafeArea()"
+        new_bg = (
+            "        ZStack {\n"
+            "            Color.tvBackground.ignoresSafeArea()\n"
+            "            RadialGradient(\n"
+            "                colors: [Color(red: 0.471, green: 0.392, blue: 0.784).opacity(0.24), .clear],\n"
+            "                center: .topLeading,\n"
+            "                startRadius: 40,\n"
+            "                endRadius: 900\n"
+            "            ).ignoresSafeArea()"
+        )
+        old_pane = '            Image("BrandWordmark")'
+        new_pane = (
+            '            Text("PRIVATE CINEMA")\n'
+            '                .font(.system(size: 16, weight: .bold))\n'
+            '                .tracking(3.5)\n'
+            '                .foregroundColor(Color(red: 0.839, green: 0.729, blue: 0.502))\n'
+            '            Image("BrandWordmark")'
+        )
+        s2 = s
+        if "RadialGradient(" not in s2 and old_bg in s2:
+            s2 = s2.replace(old_bg, new_bg, 1)
+        if "PRIVATE CINEMA" not in s2 and old_pane in s2:
+            s2 = s2.replace(old_pane, new_pane, 1)
+        if s2 != s:
+            login_swift.write_text(s2, encoding="utf-8")
+            note(login_swift, 1)
+
+    replace_if_present(
+        app / "Sources/Core/Debrid/DebridDeviceAuthorization.swift",
+        'URLQueryItem(name: "app", value: "Nuvio")',
+        f'URLQueryItem(name: "app", value: "{NEW}")',
+    )
+    replace_all_if_present(
+        app / "Sources/Core/Jellyfin/JellyfinClient.swift",
+        [
+            ('private static let deviceId = "NuvioTV-AppleTV"', f'private static let deviceId = "{NEW}-AppleTV"'),
+            ('MediaBrowser Client=\\"Nuvio\\"', f'MediaBrowser Client=\\"{NEW}\\"'),
+        ],
+    )
+
+
+def rebrand_tvos_swift_copy(root: Path):
+    """Updates remaining hardcoded UI/client copy in tvOS Swift files without touching paths or keys."""
+    src = root / "tvosApp/NuvioTV/Sources"
+    edits = {
+        "DomainModels.swift": [
+            ('let value = trimmed.isEmpty ? "Nuvio User" : trimmed', f'let value = trimmed.isEmpty ? "{NEW} User" : trimmed'),
+            ('name: "Nuvio Guest"', f'name: "{NEW} Guest"'),
+        ],
+        "NuvioTVApp.swift": [
+            ('profileName: defaults.string(forKey: SettingsKey.profileName) ?? "Nuvio User"', f'profileName: defaults.string(forKey: SettingsKey.profileName) ?? "{NEW} User"'),
+            ('guard let displayedProfile else { return "Nuvio Guest" }', f'guard let displayedProfile else {{ return "{NEW} Guest" }}'),
+            ('return trimmed.isEmpty ? "Nuvio User" : trimmed', f'return trimmed.isEmpty ? "{NEW} User" : trimmed'),
+        ],
+        "Core/Sync/NuvioSyncService.swift": [
+            ('self.profileSyncError = "Profile saved on this Apple TV, but Nuvio has not confirmed it yet."', f'self.profileSyncError = "Profile saved on this Apple TV, but {NEW} has not confirmed it yet."'),
+            ('let remoteName = remote.name.isEmpty ? "Nuvio User" : remote.name', f'let remoteName = remote.name.isEmpty ? "{NEW} User" : remote.name'),
+            ('name: "Nuvio User",', f'name: "{NEW} User",'),
+            ('name: remote.name.isEmpty ? "Nuvio User" : remote.name,', f'name: remote.name.isEmpty ? "{NEW} User" : remote.name,'),
+            ('"Your Nuvio session expired. Sign in again to resume syncing."', f'"Your {NEW} session expired. Sign in again to resume syncing."'),
+            ('"p_client_name": "Nuvio tvOS"', f'"p_client_name": "{NEW} tvOS"'),
+        ],
+        "Core/Plex/PlexClient.swift": [
+            ('"X-Plex-Device-Name": "Nuvio (Apple TV)"', f'"X-Plex-Device-Name": "{NEW} (Apple TV)"'),
+        ],
+        "Core/Party/WatchPartyService+Auth.swift": [
+            ('displayName: name.isEmpty ? "Nuvio" : String(name.prefix(40)),', f'displayName: name.isEmpty ? "{NEW}" : String(name.prefix(40)),'),
+        ],
+        "Core/Plugins/PluginAIOBridge.swift": [
+            ('"A Nuvio plugin on this Apple TV"', f'"A {NEW} plugin on this Apple TV"'),
+        ],
+        "Core/Plugins/PluginRuntime.swift": [
+            ('context.name = "Nuvio plugin"', f'context.name = "{NEW} plugin"'),
+        ],
+        "Core/AIO/AIOStreamsHost.swift": [
+            ('— restart Nuvio to try again")', f'— restart {NEW} to try again")'),
+            ('Self.note(String(format: "Nuvio saw AIOStreams', f'Self.note(String(format: "{NEW} saw AIOStreams'),
+            ('parts.append("Nuvio saw it', f'parts.append("{NEW} saw it'),
+            ('"Start, seconds after Nuvio opened: "', f'"Start, seconds after {NEW} opened: "'),
+            ('— restart Nuvio to use it"', f'— restart {NEW} to use it"'),
+            ('starts with the next start of Nuvio"', f'starts with the next start of {NEW}"'),
+            ('"Ended when Nuvio was closed"', f'"Ended when {NEW} was closed"'),
+            ('"Closed by tvOS while Nuvio was on screen"', f'"Closed by tvOS while {NEW} was on screen"'),
+            ('"Closed by tvOS during the start, Nuvio on screen"', f'"Closed by tvOS during the start, {NEW} on screen"'),
+            ('"Ended during the start without a message — tvOS probably closed Nuvio (memory?)"', f'"Ended during the start without a message — tvOS probably closed {NEW} (memory?)"'),
+            ('return "Nuvio \\(appFootprintMB() ?? -1) MB, tvOS allows \\(available) MB more"', f'return "{NEW} \\(appFootprintMB() ?? -1) MB, tvOS allows \\(available) MB more"'),
+            ('AIOStreamsHost.note("memory · Nuvio \\(footprint) MB (peak \\(peakMB)), tvOS allows \\(available) MB more")', f'AIOStreamsHost.note("memory · {NEW} \\(footprint) MB (peak \\(peakMB)), tvOS allows \\(available) MB more")'),
+        ],
+        "Core/Auth/ServerConfiguration.swift": [
+            ('"This host is public and has not been verified by Nuvio."', f'"This host is public and has not been verified by {NEW}."'),
+        ],
+        "Models/PlayerModels.swift": [
+            ('case builtIn = "Nuvio (Built-in)"', f'case builtIn = "{NEW} (Built-in)"'),
+        ],
+        "UI/Settings/SettingsView.swift": [
+            ('"Leave blank to use Nuvio\'s built-in key, or enter a custom key — stored only on this Apple TV"', f'"Leave blank to use {NEW}\'s built-in key, or enter a custom key — stored only on this Apple TV"'),
+            ('next start of Nuvio"', f'next start of {NEW}"'),
+            ('and Nuvio adds the addon', f'and {NEW} adds the addon'),
+            ('reopen Nuvio to start AIOStreams"', f'reopen {NEW} to start AIOStreams"'),
+            ('restart Nuvio to try again"', f'restart {NEW} to try again"'),
+            ('parts.append("Nuvio in total \\(app) MB")', f'parts.append("{NEW} in total \\(app) MB")'),
+        ],
+    }
+    for rel, replacements in edits.items():
+        replace_all_if_present(src / rel, replacements)
 
 
 def ios(root: Path):
@@ -372,6 +499,29 @@ def tvos(root: Path):
         "tv-wordmark@2x.png": ["tvosApp/NuvioTV/Images.xcassets/BrandWordmark.imageset/wordmark@2x.png"],
         "icon-1024.png": ["tvosApp/NuvioTV/Resources/AppIcon.png"],
     })
+    xc = "tvosApp/NuvioTV/Images.xcassets"
+    alt_art = {
+        "tv-wordmark-wide.png": [f"{xc}/NuvioWordmark.imageset/NuvioWordmark.png"],
+        "tv-launch-banner.png": ["tvosApp/NuvioTV/NuvioLaunchBanner.png"],
+        "tv-player-icon.png": [f"{xc}/player_nuvio.imageset/player_nuvio.png"],
+        "tv-player-icon-original.png": [f"{xc}/player_nuvio_original.imageset/player_nuvio_original.png"],
+        "tv-player-icon-arctic-blue.png": [f"{xc}/player_nuvio_arcticblue.imageset/player_nuvio_arcticblue.png"],
+        "tv-player-icon-copper.png": [f"{xc}/player_nuvio_copper.imageset/player_nuvio_copper.png"],
+        "tv-player-icon-emerald.png": [f"{xc}/player_nuvio_emerald.imageset/player_nuvio_emerald.png"],
+        "tv-player-icon-graphite.png": [f"{xc}/player_nuvio_graphite.imageset/player_nuvio_graphite.png"],
+        "tv-player-icon-rose-gold.png": [f"{xc}/player_nuvio_rosegold.imageset/player_nuvio_rosegold.png"],
+        "tv-icon-original-256.png": [f"{xc}/NuvioIconPreviewOriginal.imageset/preview.png"],
+        "tv-icon-arctic-blue-256.png": [f"{xc}/NuvioIconPreviewArcticBlue.imageset/preview.png"],
+        "tv-icon-copper-256.png": [f"{xc}/NuvioIconPreviewCopper.imageset/preview.png"],
+        "tv-icon-emerald-256.png": [f"{xc}/NuvioIconPreviewEmerald.imageset/preview.png"],
+        "tv-icon-graphite-256.png": [f"{xc}/NuvioIconPreviewGraphite.imageset/preview.png"],
+        "tv-icon-rose-gold-256.png": [f"{xc}/NuvioIconPreviewRoseGold.imageset/preview.png"],
+        "tv-icon-back.png": [f"{xc}/NuvioIcon{v}.imagestack/Back.{layer}/content.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold")],
+        "tv-icon@2x-back.png": [f"{xc}/NuvioIcon{v}.imagestack/Back.{layer}/content@2x.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold")],
+        "tv-icon-front.png": [f"{xc}/NuvioIcon{v}.imagestack/Front.{layer}/content.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold")],
+        "tv-icon@2x-front.png": [f"{xc}/NuvioIcon{v}.imagestack/Front.{layer}/content@2x.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold")],
+    }
+    install_art(root, alt_art, optional=set(alt_art.keys()) | {t for ts in alt_art.values() for t in ts})
     must_replace(app / "Info.plist", "<string>Nuvio TV</string>", f"<string>{NEW}</string>")
     must_replace(root / "tvosApp/TopShelf/Info.plist", "<string>NuvioTV Top Shelf</string>", f"<string>{NEW} Top Shelf</string>")
     rebrand_plist_usage(app / "Info.plist")
@@ -379,6 +529,7 @@ def tvos(root: Path):
     for swift in sorted((app / "Sources").rglob("*.swift")):
         rebrand_swift(swift)
     rebrand_tvos_theme(root)
+    rebrand_tvos_swift_copy(root)
 
 
 def main():
