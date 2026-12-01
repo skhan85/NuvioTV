@@ -1,8 +1,8 @@
 diff --git a/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift b/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift
-index d5cfbf77..1b1df3e3 100644
+index cd1bef7f..912e9720 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift
-@@ -281,6 +281,7 @@ struct NativeSearchView: View {
+@@ -287,6 +287,7 @@ struct NativeSearchView: View {
      @AppStorage(SettingsKey.amoled) private var amoled = false
      @AppStorage(SettingsKey.bodyColor) private var bodyColor = SettingsBackground.charcoal.rawValue
      @AppStorage(SettingsKey.hideUnreleased) private var hideUnreleased = false
@@ -10,7 +10,7 @@ index d5cfbf77..1b1df3e3 100644
  
      var effectiveLayoutMode: TVOSKeyboardLayoutMode {
          if let forced = forcedLayoutMode {
-@@ -898,12 +899,16 @@ struct NativeSearchView: View {
+@@ -904,12 +905,16 @@ struct NativeSearchView: View {
  
      private var visibleResults: [NuvioMeta] {
          resultsMemo.update(viewModel.results, revision: viewModel.resultsRevision, hideUnreleased: hideUnreleased)
@@ -30,10 +30,10 @@ index d5cfbf77..1b1df3e3 100644
  
      private var gridSuggestionTitles: [String] {
 diff --git a/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift b/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift
-index f8a8f2d0..5d64e399 100644
+index 7d04a89c..437737f1 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift
-@@ -112,6 +112,7 @@ struct NetflixSearchView: View {
+@@ -133,6 +133,7 @@ struct NetflixSearchView: View {
      @AppStorage(SettingsKey.amoled) private var amoled = false
      @AppStorage(SettingsKey.bodyColor) private var bodyColor = SettingsBackground.charcoal.rawValue
      @AppStorage(SettingsKey.hideUnreleased) private var hideUnreleased = false
@@ -41,7 +41,7 @@ index f8a8f2d0..5d64e399 100644
  
      @AppStorage("nuvio.keyboard.detectedLayout") private var detectedKeyboardMode: TVOSKeyboardLayoutMode = .linear
      @AppStorage(SettingsKey.useTopNavigation) private var useTopNavigation = false
-@@ -834,7 +835,10 @@ struct NetflixSearchView: View {
+@@ -855,7 +856,10 @@ struct NetflixSearchView: View {
  
      private var visibleResults: [NuvioMeta] {
          guard hideUnreleased else { return viewModel.results }
@@ -54,10 +54,10 @@ index f8a8f2d0..5d64e399 100644
  
      private var visibleResultIDs: [String] { visibleResults.map(\.id) }
 diff --git a/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift b/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift
-index dea578b2..440c165c 100644
+index bedae0fb..9c557027 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift
-@@ -47,6 +47,7 @@ struct SearchView: View {
+@@ -49,6 +49,7 @@ struct SearchView: View {
      @AppStorage(SettingsKey.amoled) private var amoled = false
      @AppStorage(SettingsKey.bodyColor) private var bodyColor = SettingsBackground.charcoal.rawValue
      @AppStorage(SettingsKey.hideUnreleased) private var hideUnreleased = false
@@ -65,7 +65,7 @@ index dea578b2..440c165c 100644
  
      init(viewModel: SearchViewModel, showDiscover: Bool = true, onContentClick: @escaping (String, String) -> Void, onLongPress: ((NuvioMeta) -> Void)? = nil) {
          _viewModel = StateObject(wrappedValue: viewModel)
-@@ -254,7 +255,10 @@ struct SearchView: View {
+@@ -256,7 +257,10 @@ struct SearchView: View {
  
      private var visibleResults: [NuvioMeta] {
          guard hideUnreleased else { return viewModel.results }

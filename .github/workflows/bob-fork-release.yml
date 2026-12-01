@@ -129,8 +129,8 @@ jobs:
           shopt -s nullglob
           python3 ../fork/scripts/test_rebase_patches.py
           target="$(git rev-parse HEAD)"
-          python3 ../fork/scripts/rebase_patches.py apply --repo . --patches ../fork/bob-patches
-          rc=$?
+          rc=0
+          python3 ../fork/scripts/rebase_patches.py apply --repo . --patches ../fork/bob-patches || rc=$?
           if [[ $rc -eq 1 ]]; then
             exit 1
           elif [[ $rc -eq 2 ]]; then
