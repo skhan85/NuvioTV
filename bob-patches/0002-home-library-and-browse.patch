@@ -4272,7 +4272,7 @@ index 430dd5ec..afbf03ac 100644
                          container.trailingAnchor.constraint(lessThanOrEqualTo: target.trailingAnchor)
                      ])
 diff --git a/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift b/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
-index f679cd60..aca617b2 100644
+index c14841e8..0719bb6b 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
 @@ -258,6 +258,9 @@ struct PosterCard: View {
@@ -4579,7 +4579,7 @@ index f679cd60..aca617b2 100644
              && (lhs.onOpenDetails != nil) == (rhs.onOpenDetails != nil)
              && (lhs.onPlayManually != nil) == (rhs.onPlayManually != nil)
              && (lhs.onStartFromBeginning != nil) == (rhs.onStartFromBeginning != nil)
-@@ -4210,6 +4362,9 @@ struct TitleActionsMenuContent: View {
+@@ -4226,6 +4378,9 @@ struct TitleActionsMenuContent: View {
              let isItemWatched = libraryWatchedContext == nil
                  ? WatchedStore.contains(meta: meta)
                  : isLibraryWatched
@@ -4589,7 +4589,7 @@ index f679cd60..aca617b2 100644
  
              Button {
                  scheduleOpenDetails()
-@@ -4219,6 +4374,7 @@ struct TitleActionsMenuContent: View {
+@@ -4235,6 +4390,7 @@ struct TitleActionsMenuContent: View {
  
              animeFindButtons
  
@@ -4597,7 +4597,7 @@ index f679cd60..aca617b2 100644
              Button {
                  scheduleWatchedToggle(desiredIsWatched: !isItemWatched)
              } label: {
-@@ -4230,6 +4386,7 @@ struct TitleActionsMenuContent: View {
+@@ -4246,6 +4402,7 @@ struct TitleActionsMenuContent: View {
                  )
              }
              .disabled(isLibraryWatchedResolutionPending)
@@ -4605,7 +4605,7 @@ index f679cd60..aca617b2 100644
  
              if let onRefreshCatalog {
                  Button {
-@@ -4247,7 +4404,11 @@ struct TitleActionsMenuContent: View {
+@@ -4263,7 +4420,11 @@ struct TitleActionsMenuContent: View {
                          toggleLibrary(currentlyInLibrary: true)
                      }
                  } label: {
@@ -4618,7 +4618,7 @@ index f679cd60..aca617b2 100644
                  }
              } else {
                  Button {
-@@ -4255,7 +4416,11 @@ struct TitleActionsMenuContent: View {
+@@ -4271,7 +4432,11 @@ struct TitleActionsMenuContent: View {
                          toggleLibrary(currentlyInLibrary: false)
                      }
                  } label: {
