@@ -202,8 +202,19 @@ jobs:
       - name: Generate Xcode project
         working-directory: src/tvosApp
         run: |
+          set -o pipefail
           xcodebuild -version
-          mise exec -- tuist generate --no-open
+          rc=0
+          mise exec -- tuist generate --no-open 2>&1 | tee tuist.log || rc=$?
+          if [[ $rc -ne 0 ]]; then
+            echo "::warning::tuist generate failed once (exit $rc); retrying once in case of transient SPM fetch error."
+            rc=0
+            mise exec -- tuist generate --no-open 2>&1 | tee tuist.log || rc=$?
+          fi
+          if [[ $rc -ne 0 ]]; then
+            tail -n 60 tuist.log | while IFS= read -r line; do echo "::error::${line}"; done
+            exit "$rc"
+          fi
 
       - name: Archive NuvioTV (Release, unsigned, tvOS device)
         working-directory: src
