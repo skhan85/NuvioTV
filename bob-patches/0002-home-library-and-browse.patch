@@ -4656,7 +4656,7 @@ index c4b5613a..99294a8e 100644
  
      @ViewBuilder
 diff --git a/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift b/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
-index 7c9c3b3f..1b70af79 100644
+index e5a5cce9..8db32e01 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
 @@ -42,11 +42,16 @@ struct CollectionFolderBrowseView: View {
@@ -4675,8 +4675,8 @@ index 7c9c3b3f..1b70af79 100644
 +    @State private var expandedRowId: String?
      @FocusState private var focusedItemID: String?
      @FocusState private var isLoadingFocusActive: Bool
-     @State private var lastFocusedItemID: String?
-@@ -137,7 +142,9 @@ struct CollectionFolderBrowseView: View {
+     /// The Retry button of a folder whose titles didn't load, or that has none.
+@@ -141,7 +146,9 @@ struct CollectionFolderBrowseView: View {
  
      var body: some View {
          Group {
@@ -4687,7 +4687,7 @@ index 7c9c3b3f..1b70af79 100644
                  rowsHeroBrowser
              } else if usesCinematicPresentation {
                  cinematicRowsBrowser
-@@ -147,7 +154,7 @@ struct CollectionFolderBrowseView: View {
+@@ -151,7 +158,7 @@ struct CollectionFolderBrowseView: View {
          }
          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
          .ignoresSafeArea(.container, edges: .horizontal)
@@ -4696,7 +4696,7 @@ index 7c9c3b3f..1b70af79 100644
          .onAppear {
              TVHomeDebugTrace.log("collectionFolder.appear id=\(folder.id) title=\(collectionTitle)")
              requestLoadingFocusIfNeeded()
-@@ -495,7 +502,7 @@ struct CollectionFolderBrowseView: View {
+@@ -512,7 +519,7 @@ struct CollectionFolderBrowseView: View {
                              CollectionFolderHomeStyleRow(
                                  id: row.id,
                                  title: sourceLabel(row.source),
@@ -4705,7 +4705,7 @@ index 7c9c3b3f..1b70af79 100644
                                  isLoadingMore: row.isLoadingMore,
                                  layoutMode: collectionRowLayoutMode,
                                  cardSizeRaw: cardAppearanceEnv.cardSize,
-@@ -508,7 +515,8 @@ struct CollectionFolderBrowseView: View {
+@@ -525,7 +532,8 @@ struct CollectionFolderBrowseView: View {
                                      loadMoreRowIfNeeded(rowId: row.id, currentItem: item)
                                  },
                                  onLongPress: onLongPress,
@@ -4715,7 +4715,7 @@ index 7c9c3b3f..1b70af79 100644
                              )
                          }
                      }
-@@ -567,6 +575,86 @@ struct CollectionFolderBrowseView: View {
+@@ -584,6 +592,86 @@ struct CollectionFolderBrowseView: View {
          .allowsHitTesting(false)
      }
  
@@ -4802,7 +4802,7 @@ index 7c9c3b3f..1b70af79 100644
      /// Keep focus inside the full-screen collection while its network request
      /// is pending, so Menu reaches this view's `onExitCommand` instead of the
      /// Apple TV shell.
-@@ -706,7 +794,7 @@ struct CollectionFolderBrowseView: View {
+@@ -729,7 +817,7 @@ struct CollectionFolderBrowseView: View {
                              CollectionFolderHomeStyleRow(
                                  id: row.id,
                                  title: sourceLabel(row.source),
@@ -4811,7 +4811,7 @@ index 7c9c3b3f..1b70af79 100644
                                  isLoadingMore: row.isLoadingMore,
                                  layoutMode: collectionRowLayoutMode,
                                  cardSizeRaw: cardAppearanceEnv.cardSize,
-@@ -719,7 +807,8 @@ struct CollectionFolderBrowseView: View {
+@@ -742,7 +830,8 @@ struct CollectionFolderBrowseView: View {
                                      loadMoreRowIfNeeded(rowId: row.id, currentItem: item)
                                  },
                                  onLongPress: onLongPress,
@@ -4821,7 +4821,7 @@ index 7c9c3b3f..1b70af79 100644
                              )
                              .equatable()
                          }
-@@ -737,7 +826,7 @@ struct CollectionFolderBrowseView: View {
+@@ -760,7 +849,7 @@ struct CollectionFolderBrowseView: View {
      private var gridContent: some View {
          ScrollView {
              LazyVGrid(columns: columns, alignment: .leading, spacing: CollectionFolderGridMetrics.posterGap) {
@@ -4830,7 +4830,7 @@ index 7c9c3b3f..1b70af79 100644
                      CollectionFolderResultCard(
                          meta: item,
                          externalFocus: $focusedItemID,
-@@ -1168,6 +1257,9 @@ private struct CollectionFolderHomeStyleRow: View {
+@@ -1191,6 +1280,9 @@ private struct CollectionFolderHomeStyleRow: View {
      let onApproachEnd: (NuvioMeta) -> Void
      let onLongPress: (NuvioMeta) -> Void
      let onSelect: (NuvioMeta) -> Void
@@ -4840,7 +4840,7 @@ index 7c9c3b3f..1b70af79 100644
  
      /// Stable row id so composite card keys stay unique across strips.
      private var rowId: String { id }
-@@ -1245,8 +1337,28 @@ private struct CollectionFolderHomeStyleRow: View {
+@@ -1268,8 +1360,28 @@ private struct CollectionFolderHomeStyleRow: View {
              let posterCardWidth = TVCollectionFolderCardLayout.cardWidth(shape: rowTileShape, layoutMode: rowHomeLayout, scale: cardSizeScale)
              let rowCardSpacing: CGFloat = rowHomeLayout == "Compact" ? 22.0 : 28.0
              let rowStep = posterCardWidth + rowCardSpacing
@@ -4869,7 +4869,7 @@ index 7c9c3b3f..1b70af79 100644
                  ForEach(items) { item in
                      let cardKey = "\(rowId)\u{1}\(item.id)"
                      PosterCard(
-@@ -1256,7 +1368,8 @@ private struct CollectionFolderHomeStyleRow: View {
+@@ -1279,7 +1391,8 @@ private struct CollectionFolderHomeStyleRow: View {
                          isAlwaysLandscape: rowTileShape == .landscape || item.tileShape == .landscape,
                          tileShape: item.tileShape != .poster ? item.tileShape : rowTileShape,
                          onFocus: { focused in
@@ -4879,7 +4879,7 @@ index 7c9c3b3f..1b70af79 100644
                                  if scrollIndex != index {
                                      let updateScroll = { scrollIndex = index }
                                      if rowSmoothFocus && !rowFastNavigation {
-@@ -1367,6 +1480,65 @@ extension CollectionFolderHomeStyleRow: Equatable {
+@@ -1390,6 +1503,65 @@ extension CollectionFolderHomeStyleRow: Equatable {
      }
  }
  

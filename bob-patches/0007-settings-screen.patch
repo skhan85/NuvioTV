@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift b/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
-index 759f7b7c..ecbd6acb 100644
+index 5fc9c195..1af0b4ff 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
 @@ -1722,17 +1722,23 @@ struct AISubtitleTranslationSettings: Equatable {
@@ -357,7 +357,7 @@ index 759f7b7c..ecbd6acb 100644
                      value: audioLanguageSummary,
                      accentColor: accentColor
                  ) {
-@@ -16651,6 +16866,7 @@ private struct AdvancedSettingsView: View {
+@@ -16697,6 +16912,7 @@ private struct AdvancedSettingsView: View {
  
      @AppStorage(PlaybackTimelineRecorder.enabledKey) private var timelineEnabled = false
      @State private var showingPlaybackHistory = false
@@ -365,7 +365,7 @@ index 759f7b7c..ecbd6acb 100644
      @AppStorage(SettingsKey.fastNavigation) private var fastNavigation = false
      @AppStorage(SettingsKey.playbackDiagnostics) private var playbackDiagnostics = false
      @AppStorage(SettingsKey.playbackDebug) private var playbackDebug = false
-@@ -16709,6 +16925,14 @@ private struct AdvancedSettingsView: View {
+@@ -16755,6 +16971,14 @@ private struct AdvancedSettingsView: View {
                      accentColor: accentColor,
                      action: { showingPlaybackHistory = true }
                  )
@@ -380,7 +380,7 @@ index 759f7b7c..ecbd6acb 100644
                  #endif
  
                  // Whether the app can hand its rows to the Top Shelf extension: a sideloaded
-@@ -16825,6 +17049,9 @@ private struct AdvancedSettingsView: View {
+@@ -16871,6 +17095,9 @@ private struct AdvancedSettingsView: View {
          .fullScreenCover(isPresented: $showingPlaybackHistory) {
              PlaybackDiagnosticHistoryView(accentColor: accentColor)
          }
@@ -390,7 +390,7 @@ index 759f7b7c..ecbd6acb 100644
          #endif
      }
  
-@@ -21253,7 +21480,7 @@ private enum HomeCatalogOrderFocus: Hashable {
+@@ -21299,7 +21526,7 @@ private enum HomeCatalogOrderFocus: Hashable {
  private struct HomeCatalogOrderSection: View {
      let accentColor: Color
      var scrollProxy: ScrollViewProxy? = nil
@@ -399,7 +399,7 @@ index 759f7b7c..ecbd6acb 100644
      private let catalogAutoRefreshOptions = ["Disabled", "15 Minutes", "30 Minutes", "1 Hour", "Always"]
      private let catalogOrderModeOptions = ["Custom Order", "Addon Order"]
      @State private var followAddonCatalogOrder = TVHomeCatalogOrder.isFollowAddonOrderEnabled()
-@@ -22426,8 +22653,7 @@ private enum StreamingServicesCollectionTemplate {
+@@ -22472,8 +22699,7 @@ private enum StreamingServicesCollectionTemplate {
  
      static func resolveLogoURLs() async -> [Int: String] {
          var resolved = fallbackLogoURLs
