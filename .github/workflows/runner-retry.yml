@@ -23,8 +23,27 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ github.event.workflow_run.id }}
           RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -uo pipefail
+          is_superseded() {
+            local branch_sha newer
+            branch_sha="$(gh api "repos/${GITHUB_REPOSITORY}/git/ref/heads/${HEAD_BRANCH}" --jq '.object.sha' 2>/dev/null || true)"
+            if [[ -n "${branch_sha}" && -n "${HEAD_SHA}" && "${branch_sha}" != "${HEAD_SHA}" ]]; then
+              echo "Commit ${HEAD_SHA:0:7} on ${HEAD_BRANCH} is superseded by ${branch_sha:0:7}; skipping stale retry for ${RUN_ID}."
+              return 0
+            fi
+            newer="$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/bob-fork-release.yml/runs?branch=${HEAD_BRANCH}&per_page=10" --jq "[.workflow_runs[] | select(.id > ${RUN_ID} and .conclusion != \"cancelled\")][0].id // empty" 2>/dev/null || true)"
+            if [[ -n "${newer}" ]]; then
+              echo "Newer workflow run ${newer} already exists on ${HEAD_BRANCH}; skipping stale retry for ${RUN_ID}."
+              return 0
+            fi
+            return 1
+          }
+          if is_superseded; then
+            exit 0
+          fi
           job_ids="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${RUN_ID}/jobs" --jq '.jobs[] | select(.conclusion == "cancelled") | .id' 2>/dev/null || true)"
           should_retry=false
           for job_id in ${job_ids}; do
@@ -39,6 +58,9 @@ jobs:
             if (( wait_s > 300 )); then wait_s=300; fi
             echo "Job failed due to GitHub hosted runner pool timeout (attempt ${RUN_ATTEMPT}/6). Waiting ${wait_s}s before retrying..."
             sleep "${wait_s}"
+            if is_superseded; then
+              exit 0
+            fi
             for try in 1 2 3; do
               echo "Retrying failed jobs for run ${RUN_ID} (API try ${try})..."
               if gh run rerun "${RUN_ID}" --failed --repo "${GITHUB_REPOSITORY}"; then
