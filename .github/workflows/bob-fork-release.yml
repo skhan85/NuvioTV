@@ -94,16 +94,14 @@ jobs:
             echo "build=true" >> "$GITHUB_OUTPUT"
           fi
 
-  build:
-    name: Build unsigned tvOS IPA
+  verify:
+    name: Verify patches and branding
     needs: prepare
     if: needs.prepare.outputs.build == 'true'
-    runs-on: xcode-27
-    timeout-minutes: 120
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       GH_TOKEN: ${{ github.token }}
-      TAG: ${{ needs.prepare.outputs.tag }}
-      VERSION: ${{ needs.prepare.outputs.version }}
     steps:
       - name: Check out this repo (patches)
         uses: actions/checkout@v6
@@ -118,12 +116,8 @@ jobs:
           path: src
           fetch-depth: 0
 
-      # Same scheme as the old fork: each patch is committed on top of bob-patches/BASE (where it
-      # always applies), then the stack is rebased onto the commit being built.
-      - name: Apply fork patches
+      - name: Verify fork patches
         working-directory: src
-        env:
-          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
         run: |
           set -uo pipefail
           shopt -s nullglob
@@ -162,6 +156,48 @@ jobs:
             echo "Auto-resolved safe patch conflict(s); triggering auto-rebase-patches.yml to refresh bob-patches."
             gh workflow run auto-rebase-patches.yml --ref main || true
           fi
+
+      - name: Verify KhanFliX rebranding
+        working-directory: src
+        run: |
+          python3 ../fork/branding/test_rebrand.py
+          python3 ../fork/branding/rebrand.py tvos .
+
+  build:
+    name: Build unsigned tvOS IPA
+    needs: [prepare, verify]
+    if: needs.prepare.outputs.build == 'true'
+    runs-on: xcode-27
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+      TAG: ${{ needs.prepare.outputs.tag }}
+      VERSION: ${{ needs.prepare.outputs.version }}
+    steps:
+      - name: Check out this repo (patches)
+        uses: actions/checkout@v6
+        with:
+          path: fork
+
+      - name: Check out tvOS source
+        uses: actions/checkout@v6
+        with:
+          repository: ${{ env.SOURCE_REPO }}
+          ref: ${{ needs.prepare.outputs.source_sha }}
+          path: src
+          fetch-depth: 0
+
+      # Same scheme as the old fork: each patch is committed on top of bob-patches/BASE (where it
+      # always applies), then the stack is rebased onto the commit being built.
+      - name: Apply fork patches
+        working-directory: src
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          target="$(git rev-parse HEAD)"
+          python3 ../fork/scripts/rebase_patches.py apply --repo . --patches ../fork/bob-patches
           git reset -q --soft "${target}"
           # Built-in TMDB key (repository secret), so no key has to be typed on the remote.
           if [[ -n "${TMDB_API_KEY}" && -f tvosApp/NuvioTV/Sources/Fork/ForkSecrets.swift ]]; then
@@ -178,13 +214,19 @@ jobs:
       # and new upstream text is renamed too). See branding/rebrand.py.
       - name: Rename the app to KhanFliX
         working-directory: src
-        run: |
-          python3 ../fork/branding/test_rebrand.py
-          python3 ../fork/branding/rebrand.py tvos .
+        run: python3 ../fork/branding/rebrand.py tvos .
 
       - name: Init MPVKit submodule
         working-directory: src
-        run: git submodule update --init --recursive MPVKit
+        run: |
+          for try in 1 2; do
+            if git submodule update --init --recursive MPVKit; then
+              exit 0
+            fi
+            echo "::warning::MPVKit submodule update failed (attempt ${try}); retrying in 10s..."
+            sleep 10
+          done
+          exit 1
 
       # bobsupra builds with Xcode 27; Xcode 26's compiler gives up on Home's long view body.
       - name: Select the newest Xcode
@@ -207,7 +249,11 @@ jobs:
           rc=0
           mise exec -- tuist generate --no-open 2>&1 | tee tuist.log || rc=$?
           if [[ $rc -ne 0 ]]; then
-            echo "::warning::tuist generate failed once (exit $rc); retrying once in case of transient SPM fetch error."
+            echo "::warning::tuist generate failed once (exit $rc); cleaning Tuist/SPM caches and retrying."
+            rm -rf .build Tuist/.build ~/Library/Caches/org.swift.swiftpm
+            if [[ -f Tuist/Package.swift ]]; then
+              mise exec -- tuist install 2>&1 | tee -a tuist.log || true
+            fi
             rc=0
             mise exec -- tuist generate --no-open 2>&1 | tee tuist.log || rc=$?
           fi
@@ -228,7 +274,17 @@ jobs:
             -archivePath "${RUNNER_TEMP}/NuvioTV.xcarchive" \
             CODE_SIGN_IDENTITY="" CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=NO \
             CODE_SIGN_ENTITLEMENTS="" 2>&1 | tee xcodebuild.log; then
-            grep -E "error: " xcodebuild.log | sort -u | head -40 | sed -e 's/%/%25/g' -e 's/^/::error::/' || true
+            {
+              echo "### xcodebuild archive failed on upstream ${{ needs.prepare.outputs.source_sha }}"
+              echo '```'
+              grep -E "(error|fatal error): " xcodebuild.log | sort -u | head -40 || true
+              echo '```'
+            } >> "${GITHUB_STEP_SUMMARY}"
+            errs="$(grep -E "(error|fatal error): " xcodebuild.log | sort -u | head -40 || true)"
+            if [[ -z "${errs}" ]]; then
+              errs="$(tail -n 30 xcodebuild.log)"
+            fi
+            printf '%s\n' "${errs}" | sed -e 's/%/%25/g' -e 's/^/::error::/'
             exit 1
           fi
 

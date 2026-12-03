@@ -38,11 +38,20 @@ jobs:
       - name: Refresh bob-patches onto upstream HEAD
         id: refresh
         run: |
-          set -euo pipefail
+          set -uo pipefail
+          rc=0
           python3 scripts/rebase_patches.py refresh \
             --upstream-url "${UPSTREAM_URL}" \
             --upstream-branch "${UPSTREAM_BRANCH}" \
-            --patches bob-patches
+            --patches bob-patches || rc=$?
+          if [[ $rc -eq 2 ]]; then
+            echo "::warning::Semantic conflict requires Layer 2 resolver (local auto_patch_agent); leaving bob-patches unchanged."
+            echo "### Semantic conflict requires Layer 2" >> "${GITHUB_STEP_SUMMARY}"
+            echo "Deterministic rebase hit a semantic conflict (rc=2). The local Layer 2 agent will resolve it." >> "${GITHUB_STEP_SUMMARY}"
+            exit 0
+          elif [[ $rc -ne 0 ]]; then
+            exit "$rc"
+          fi
 
       - name: Commit, push, and trigger release build if updated
         run: |
