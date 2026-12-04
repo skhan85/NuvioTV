@@ -197,6 +197,7 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           target="$(git rev-parse HEAD)"
+          export REBASE_NOTES_FILE="${RUNNER_TEMP}/auto-resolved.txt"
           python3 ../fork/scripts/rebase_patches.py apply --repo . --patches ../fork/bob-patches
           git reset -q --soft "${target}"
           # Built-in TMDB key (repository secret), so no key has to be typed on the remote.
@@ -312,6 +313,10 @@ jobs:
         run: |
           notes="NuvioTV built from ${SOURCE_REPO}@${{ needs.prepare.outputs.source_sha }} (${SOURCE_BRANCH}) with fork patches:"
           for patch in fork/bob-patches/*.patch; do notes+=$'\n'"- $(basename "${patch}")"; done
+          if [[ -s "${RUNNER_TEMP}/auto-resolved.txt" ]]; then
+            notes+=$'\n\n'"Patch clashes the build settled on its own (check these first if something looks off):"
+            while IFS= read -r line; do notes+=$'\n'"- ${line}"; done < "${RUNNER_TEMP}/auto-resolved.txt"
+          fi
           gh release create "${TAG}" "NuvioTV-${VERSION}-fork.ipa" \
             --repo "${GITHUB_REPOSITORY}" \
             --target "${{ github.ref_name }}" \

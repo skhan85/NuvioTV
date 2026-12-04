@@ -40,6 +40,7 @@ jobs:
         run: |
           set -uo pipefail
           rc=0
+          export REBASE_NOTES_FILE="${RUNNER_TEMP}/auto-resolved.txt"
           python3 scripts/rebase_patches.py refresh \
             --upstream-url "${UPSTREAM_URL}" \
             --upstream-branch "${UPSTREAM_BRANCH}" \
@@ -64,7 +65,12 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add bob-patches/
-          git commit -m "Auto-rebase bob-patches onto upstream ${new_base}"
+          msg="Auto-rebase bob-patches onto upstream ${new_base}"
+          if [[ -s "${RUNNER_TEMP}/auto-resolved.txt" ]]; then
+            msg+=$'\n\nClashes settled automatically (patch:file (rule)):'
+            while IFS= read -r line; do msg+=$'\n'"- ${line}"; done < "${RUNNER_TEMP}/auto-resolved.txt"
+          fi
+          git commit -m "${msg}"
           git push origin HEAD:main
           # Pushes using GITHUB_TOKEN do not start other workflows automatically.
           gh workflow run bob-fork-release.yml --ref main

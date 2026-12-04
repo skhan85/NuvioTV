@@ -403,7 +403,6 @@ def rebrand_tvos_swift_copy(root: Path):
             ('name: "Nuvio User",', f'name: "{NEW} User",'),
             ('name: remote.name.isEmpty ? "Nuvio User" : remote.name,', f'name: remote.name.isEmpty ? "{NEW} User" : remote.name,'),
             ('"Your Nuvio session expired. Sign in again to resume syncing."', f'"Your {NEW} session expired. Sign in again to resume syncing."'),
-            ('"p_client_name": "Nuvio tvOS"', f'"p_client_name": "{NEW} tvOS"'),
         ],
         "Core/Plex/PlexClient.swift": [
             ('"X-Plex-Device-Name": "Nuvio (Apple TV)"', f'"X-Plex-Device-Name": "{NEW} (Apple TV)"'),
@@ -436,8 +435,13 @@ def rebrand_tvos_swift_copy(root: Path):
         ],
         "Models/PlayerModels.swift": [
             ('case builtIn = "Nuvio (Built-in)"', f'case builtIn = "{NEW} (Built-in)"'),
+            # Settings store the raw value, so a choice saved before the rename (or synced from a
+            # device without it) still means the built-in player.
+            ('guard let rawValue, let player = ExternalPlayer(rawValue: rawValue) else { return .builtIn }',
+             'guard let rawValue, let player = ExternalPlayer(rawValue: rawValue == "Nuvio (Built-in)" ? ExternalPlayer.builtIn.rawValue : rawValue) else { return .builtIn }'),
         ],
         "UI/Settings/SettingsView.swift": [
+            ('externalPlayer == ExternalPlayer.builtIn.rawValue', 'ExternalPlayer.from(externalPlayer) == .builtIn'),
             ('"Leave blank to use Nuvio\'s built-in key, or enter a custom key — stored only on this Apple TV"', f'"Leave blank to use {NEW}\'s built-in key, or enter a custom key — stored only on this Apple TV"'),
             ('next start of Nuvio"', f'next start of {NEW}"'),
             ('and Nuvio adds the addon', f'and {NEW} adds the addon'),
