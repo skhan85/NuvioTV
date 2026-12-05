@@ -1,8 +1,8 @@
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift b/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
-index dad050c5..83c62566 100644
+index 52a26aa5..e6ef4f43 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
 +++ b/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
-@@ -2073,7 +2073,8 @@ final class CinemetaCatalogRepository: CatalogRepository {
+@@ -2090,7 +2090,8 @@ final class CinemetaCatalogRepository: CatalogRepository {
              if let key = TmdbDetailsService.currentApiKey?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty {
                  return key
              }
@@ -12,7 +12,7 @@ index dad050c5..83c62566 100644
          }()
          // A TMDB-backed collection is an explicit source choice, independent
          // of whether optional Details enrichment is enabled.
-@@ -2695,7 +2696,71 @@ final class CinemetaCatalogRepository: CatalogRepository {
+@@ -2712,7 +2713,71 @@ final class CinemetaCatalogRepository: CatalogRepository {
              }
          }
  
@@ -85,7 +85,7 @@ index dad050c5..83c62566 100644
          // with a short deadline (2.5s) so slow/offline add-on hosts never stall search.
          if !candidateURLs.isEmpty {
              let manifests = await loadSearchManifestsWithinDeadline(urls: candidateURLs, seconds: 2.5)
-@@ -2760,50 +2825,19 @@ final class CinemetaCatalogRepository: CatalogRepository {
+@@ -2777,50 +2842,19 @@ final class CinemetaCatalogRepository: CatalogRepository {
              return CatalogSearchOutcome(results: [], isComplete: isComplete, reason: reason)
          }
  
@@ -147,7 +147,7 @@ index dad050c5..83c62566 100644
  
          guard !Task.isCancelled else {
              return CatalogSearchOutcome(results: [], isComplete: false)
-@@ -2812,16 +2846,23 @@ final class CinemetaCatalogRepository: CatalogRepository {
+@@ -2829,16 +2863,23 @@ final class CinemetaCatalogRepository: CatalogRepository {
          // Return fast, deduplicated search results immediately.
          // Background enrichment (SearchResultEnrichment) handles artwork & TMDB localization
          // asynchronously for visible cards without blocking the search spinner.
@@ -175,7 +175,7 @@ index dad050c5..83c62566 100644
          cacheMetadata(deduplicated, context: metadataContext)
          // A search AniList didn't answer is not kept, so asking again reaches AniList.
          let isComplete = missingManifestCount == 0 && failedTargetCount == 0 && !aniListResults.failed
-@@ -3522,15 +3563,25 @@ final class CinemetaCatalogRepository: CatalogRepository {
+@@ -3539,15 +3580,25 @@ final class CinemetaCatalogRepository: CatalogRepository {
                  contentType: source.type,
                  catalogId: source.catalogId
              ) else { continue }
@@ -3057,7 +3057,7 @@ index 00000000..81f6f1f2
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
-index 53bec7fd..7ec769ae 100644
+index 544d2c8c..fd6b5dc1 100644
 --- a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 +++ b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 @@ -9,6 +9,7 @@ import SwiftUI
@@ -4007,7 +4007,7 @@ index 53bec7fd..7ec769ae 100644
          pendingDeferredPublicationTask?.cancel()
          pendingDeferredPublicationTask = nil
          pendingMainPublicationTask?.cancel()
-@@ -17934,6 +18492,7 @@ struct TVCollectionFolderHeroView: View, Equatable {
+@@ -17936,6 +18494,7 @@ struct TVCollectionFolderHeroView: View, Equatable {
  }
  
  struct TVHeroView: View {
@@ -4015,7 +4015,7 @@ index 53bec7fd..7ec769ae 100644
      let meta: NuvioMeta
      /// Continue Watching entry for this title, when one exists. Lets the hero
      /// say which episode is in progress, how much is left, and show the
-@@ -17943,6 +18502,8 @@ struct TVHeroView: View {
+@@ -17945,6 +18504,8 @@ struct TVHeroView: View {
      /// Calendar cards intentionally do not carry spoiler reveal evidence.
      var continueIsNextEpisodeSpoilerRevealable: Bool = false
      var leadingPadding: CGFloat = TVLayout.rowLeading
@@ -4024,7 +4024,7 @@ index 53bec7fd..7ec769ae 100644
      let onSelect: () -> Void
      @AppStorage(SettingsKey.homeLayout) private var homeLayout = "Modern"
      @AppStorage(SettingsKey.hideUnwatchedEpisodeDescriptions) private var hideUnwatchedEpisodeDescriptions = false
-@@ -17991,6 +18552,11 @@ struct TVHeroView: View {
+@@ -17993,6 +18554,11 @@ struct TVHeroView: View {
          // up a line, so the name never has to be cut short in the hero's fixed height.
          let nameBelow = meta.logoUrl == nil ? nil : AniListMetaBuilder.nameUnderLogo(meta)
          VStack(alignment: .leading, spacing: 18) {
@@ -4036,7 +4036,7 @@ index 53bec7fd..7ec769ae 100644
              if let logoUrl = meta.logoUrl {
                  CachedHeroLogo(url: logoUrl, title: meta.name, nameBelow: nameBelow, logoMaxHeight: nameBelow == nil ? 136 : 100)
                      .layoutPriority(nameBelow == nil ? 0 : 1)
-@@ -18001,6 +18567,14 @@ struct TVHeroView: View {
+@@ -18003,6 +18569,14 @@ struct TVHeroView: View {
                      .foregroundColor(.white)
              }
  
@@ -4051,7 +4051,7 @@ index 53bec7fd..7ec769ae 100644
              TVHeroMetaLine(meta: meta, episodeLine: episodeLine, continueItem: continueItem)
  
              if let continueItem {
-@@ -18019,6 +18593,8 @@ struct TVHeroView: View {
+@@ -18021,6 +18595,8 @@ struct TVHeroView: View {
                          .lineLimit(nameBelow == nil ? 4 : 3)
                          .frame(maxWidth: 900, alignment: .leading)
                          .padding(.top, 4)
@@ -4060,7 +4060,7 @@ index 53bec7fd..7ec769ae 100644
                  } else {
                      Text(description.wrappedEveryNWords(9))
                          .font(.appFont(size: 24, weight: .regular))
-@@ -18027,6 +18603,8 @@ struct TVHeroView: View {
+@@ -18029,6 +18605,8 @@ struct TVHeroView: View {
                          .lineLimit(nameBelow == nil ? 4 : 3)
                          .frame(maxWidth: 900, alignment: .leading)
                          .padding(.top, 4)
@@ -4069,7 +4069,7 @@ index 53bec7fd..7ec769ae 100644
                  }
              }
          }
-@@ -18088,6 +18666,7 @@ extension TVHeroView: Equatable {
+@@ -18090,6 +18668,7 @@ extension TVHeroView: Equatable {
              && lhs.revealNextEpisodeSpoilers == rhs.revealNextEpisodeSpoilers
              && lhs.hideUnwatchedEpisodeDescriptions == rhs.hideUnwatchedEpisodeDescriptions
              && lhs.hideUnwatchedEpisodeTitles == rhs.hideUnwatchedEpisodeTitles
@@ -4077,7 +4077,7 @@ index 53bec7fd..7ec769ae 100644
      }
  }
  
-@@ -19542,12 +20121,21 @@ struct TVHeroMetaLine: View {
+@@ -19544,12 +20123,21 @@ struct TVHeroMetaLine: View {
      }
  
      var body: some View {
@@ -4105,7 +4105,7 @@ index 53bec7fd..7ec769ae 100644
  
          let badge = meta.statusBadgeLabel
          let isEpisodeMode = episodeRatingsIdentifier != nil
-@@ -19593,7 +20181,7 @@ struct TVHeroMetaLine: View {
+@@ -19595,7 +20183,7 @@ struct TVHeroMetaLine: View {
              if hasPrimary || showSecondLine {
                  VStack(alignment: .leading, spacing: 10) {
                      if hasPrimary {
@@ -4656,7 +4656,7 @@ index c4b5613a..99294a8e 100644
  
      @ViewBuilder
 diff --git a/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift b/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
-index e5a5cce9..8db32e01 100644
+index 9b5355f9..2211922e 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
 @@ -42,11 +42,16 @@ struct CollectionFolderBrowseView: View {
@@ -4676,7 +4676,7 @@ index e5a5cce9..8db32e01 100644
      @FocusState private var focusedItemID: String?
      @FocusState private var isLoadingFocusActive: Bool
      /// The Retry button of a folder whose titles didn't load, or that has none.
-@@ -141,7 +146,9 @@ struct CollectionFolderBrowseView: View {
+@@ -143,7 +148,9 @@ struct CollectionFolderBrowseView: View {
  
      var body: some View {
          Group {
@@ -4687,7 +4687,7 @@ index e5a5cce9..8db32e01 100644
                  rowsHeroBrowser
              } else if usesCinematicPresentation {
                  cinematicRowsBrowser
-@@ -151,7 +158,7 @@ struct CollectionFolderBrowseView: View {
+@@ -153,7 +160,7 @@ struct CollectionFolderBrowseView: View {
          }
          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
          .ignoresSafeArea(.container, edges: .horizontal)
@@ -4696,7 +4696,7 @@ index e5a5cce9..8db32e01 100644
          .onAppear {
              TVHomeDebugTrace.log("collectionFolder.appear id=\(folder.id) title=\(collectionTitle)")
              requestLoadingFocusIfNeeded()
-@@ -512,7 +519,7 @@ struct CollectionFolderBrowseView: View {
+@@ -514,7 +521,7 @@ struct CollectionFolderBrowseView: View {
                              CollectionFolderHomeStyleRow(
                                  id: row.id,
                                  title: sourceLabel(row.source),
@@ -4705,7 +4705,7 @@ index e5a5cce9..8db32e01 100644
                                  isLoadingMore: row.isLoadingMore,
                                  layoutMode: collectionRowLayoutMode,
                                  cardSizeRaw: cardAppearanceEnv.cardSize,
-@@ -525,7 +532,8 @@ struct CollectionFolderBrowseView: View {
+@@ -527,7 +534,8 @@ struct CollectionFolderBrowseView: View {
                                      loadMoreRowIfNeeded(rowId: row.id, currentItem: item)
                                  },
                                  onLongPress: onLongPress,
@@ -4715,7 +4715,7 @@ index e5a5cce9..8db32e01 100644
                              )
                          }
                      }
-@@ -584,6 +592,86 @@ struct CollectionFolderBrowseView: View {
+@@ -586,6 +594,86 @@ struct CollectionFolderBrowseView: View {
          .allowsHitTesting(false)
      }
  
@@ -4802,7 +4802,7 @@ index e5a5cce9..8db32e01 100644
      /// Keep focus inside the full-screen collection while its network request
      /// is pending, so Menu reaches this view's `onExitCommand` instead of the
      /// Apple TV shell.
-@@ -729,7 +817,7 @@ struct CollectionFolderBrowseView: View {
+@@ -731,7 +819,7 @@ struct CollectionFolderBrowseView: View {
                              CollectionFolderHomeStyleRow(
                                  id: row.id,
                                  title: sourceLabel(row.source),
@@ -4811,7 +4811,7 @@ index e5a5cce9..8db32e01 100644
                                  isLoadingMore: row.isLoadingMore,
                                  layoutMode: collectionRowLayoutMode,
                                  cardSizeRaw: cardAppearanceEnv.cardSize,
-@@ -742,7 +830,8 @@ struct CollectionFolderBrowseView: View {
+@@ -744,7 +832,8 @@ struct CollectionFolderBrowseView: View {
                                      loadMoreRowIfNeeded(rowId: row.id, currentItem: item)
                                  },
                                  onLongPress: onLongPress,
@@ -4821,7 +4821,7 @@ index e5a5cce9..8db32e01 100644
                              )
                              .equatable()
                          }
-@@ -760,7 +849,7 @@ struct CollectionFolderBrowseView: View {
+@@ -762,7 +851,7 @@ struct CollectionFolderBrowseView: View {
      private var gridContent: some View {
          ScrollView {
              LazyVGrid(columns: columns, alignment: .leading, spacing: CollectionFolderGridMetrics.posterGap) {
@@ -4830,7 +4830,7 @@ index e5a5cce9..8db32e01 100644
                      CollectionFolderResultCard(
                          meta: item,
                          externalFocus: $focusedItemID,
-@@ -1191,6 +1280,9 @@ private struct CollectionFolderHomeStyleRow: View {
+@@ -1194,6 +1283,9 @@ private struct CollectionFolderHomeStyleRow: View {
      let onApproachEnd: (NuvioMeta) -> Void
      let onLongPress: (NuvioMeta) -> Void
      let onSelect: (NuvioMeta) -> Void
@@ -4840,7 +4840,7 @@ index e5a5cce9..8db32e01 100644
  
      /// Stable row id so composite card keys stay unique across strips.
      private var rowId: String { id }
-@@ -1268,8 +1360,28 @@ private struct CollectionFolderHomeStyleRow: View {
+@@ -1271,8 +1363,28 @@ private struct CollectionFolderHomeStyleRow: View {
              let posterCardWidth = TVCollectionFolderCardLayout.cardWidth(shape: rowTileShape, layoutMode: rowHomeLayout, scale: cardSizeScale)
              let rowCardSpacing: CGFloat = rowHomeLayout == "Compact" ? 22.0 : 28.0
              let rowStep = posterCardWidth + rowCardSpacing
@@ -4869,7 +4869,7 @@ index e5a5cce9..8db32e01 100644
                  ForEach(items) { item in
                      let cardKey = "\(rowId)\u{1}\(item.id)"
                      PosterCard(
-@@ -1279,7 +1391,8 @@ private struct CollectionFolderHomeStyleRow: View {
+@@ -1282,7 +1394,8 @@ private struct CollectionFolderHomeStyleRow: View {
                          isAlwaysLandscape: rowTileShape == .landscape || item.tileShape == .landscape,
                          tileShape: item.tileShape != .poster ? item.tileShape : rowTileShape,
                          onFocus: { focused in
@@ -4879,7 +4879,7 @@ index e5a5cce9..8db32e01 100644
                                  if scrollIndex != index {
                                      let updateScroll = { scrollIndex = index }
                                      if rowSmoothFocus && !rowFastNavigation {
-@@ -1390,6 +1503,65 @@ extension CollectionFolderHomeStyleRow: Equatable {
+@@ -1393,6 +1506,65 @@ extension CollectionFolderHomeStyleRow: Equatable {
      }
  }
  
@@ -4946,7 +4946,7 @@ index e5a5cce9..8db32e01 100644
  /// Displays a clear focus outline (theme accent color) when navigated to,
  /// and highlights selected tabs.
 diff --git a/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift b/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
-index 438ea3e8..8b24c738 100644
+index d5c8e9c5..fe496af0 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
 @@ -664,6 +664,8 @@ struct TVCatalogRow: View {
@@ -4988,7 +4988,7 @@ index 438ea3e8..8b24c738 100644
          }
      }
  
-@@ -1424,7 +1435,7 @@ struct TVHomeCatalogGridSection: View {
+@@ -1427,7 +1438,7 @@ struct TVHomeCatalogGridSection: View {
      var body: some View {
          VStack(alignment: .leading, spacing: 18) {
              HStack(alignment: .center, spacing: 14) {
@@ -4997,7 +4997,7 @@ index 438ea3e8..8b24c738 100644
                      .font(.appFont(size: 30, weight: .bold))
                      .foregroundColor(.white)
  
-@@ -1461,7 +1472,7 @@ struct TVHomeCatalogGridSection: View {
+@@ -1464,7 +1475,7 @@ struct TVHomeCatalogGridSection: View {
                              ForEach(previewItems, id: \.homeTitleIdentity) { posterCard(for: $0) }
  
                              TVHomeSeeAllCard(
@@ -5006,7 +5006,7 @@ index 438ea3e8..8b24c738 100644
                                  externalFocus: externalFocus,
                                  externalFocusValue: seeAllKey,
                                  retainFocusAppearance: (retainFocusAppearanceForCardKey ?? restrictFocusToCardKey) == seeAllKey,
-@@ -1633,7 +1644,7 @@ struct TVHomeCatalogBrowseView: View {
+@@ -1636,7 +1647,7 @@ struct TVHomeCatalogBrowseView: View {
  
              VStack(alignment: .leading, spacing: 20) {
                  VStack(alignment: .leading, spacing: 6) {
@@ -5015,7 +5015,7 @@ index 438ea3e8..8b24c738 100644
                          .font(.system(size: 42, weight: .bold))
                          .foregroundColor(.white)
                          .lineLimit(1)
-@@ -2352,7 +2363,13 @@ struct TVCollectionFolderCard: View {
+@@ -2355,7 +2366,13 @@ struct TVCollectionFolderCard: View {
  
      @ViewBuilder
      private var artTile: some View {
