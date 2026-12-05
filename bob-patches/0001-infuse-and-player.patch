@@ -1,8 +1,8 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift b/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
-index 303aa0b8..f7064d63 100644
+index dd30318d..703ed00a 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
-@@ -1330,6 +1330,12 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -1348,6 +1348,12 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          checkError(mpv_set_option_string(mpv, "gpu-api", "vulkan"))
          checkError(mpv_set_option_string(mpv, "gpu-context", "moltenvk"))
          checkError(mpv_set_option_string(mpv, "hwdec", "videotoolbox"))
@@ -15,7 +15,7 @@ index 303aa0b8..f7064d63 100644
          checkError(mpv_set_option_string(mpv, "ao", Self.defaultAudioOutput))
          // AVSampleBufferAudioRenderer follows tvOS's active output route without
          // using the failing RemoteIO callback from MPV's AudioUnit backend.
-@@ -1408,11 +1414,10 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -1426,11 +1432,10 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          checkError(mpv_set_option_string(mpv, "keep-open", "yes"))
          checkError(mpv_set_option_string(mpv, "target-colorspace-hint", "yes"))
          checkError(mpv_set_option_string(mpv, "tone-mapping", "auto"))
@@ -30,7 +30,7 @@ index 303aa0b8..f7064d63 100644
          checkError(mpv_set_option_string(mpv, "target-prim", "auto"))
          checkError(mpv_set_option_string(mpv, "target-trc", "auto"))
  
-@@ -1863,11 +1868,59 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -1881,11 +1886,59 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          }
      }
  
@@ -90,7 +90,7 @@ index 303aa0b8..f7064d63 100644
  #if NUVIO_MPV_MEMORY_WATCHDOG && os(tvOS)
          memoryDiagnosticSessionID = UUID().uuidString
          memoryDiagnosticCacheMode = "pending"
-@@ -2770,6 +2823,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -2788,6 +2841,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          // event pump; the nil assignment above makes all later calls no-op.
          eventQueue.async {
              mpv_terminate_destroy(ctx)
@@ -98,7 +98,7 @@ index 303aa0b8..f7064d63 100644
          }
      }
  
-@@ -2785,6 +2839,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -2803,6 +2857,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
              mpv_set_wakeup_callback(ctx, nil, nil)
              eventQueue.async {
                  mpv_terminate_destroy(ctx)
@@ -106,7 +106,7 @@ index 303aa0b8..f7064d63 100644
              }
          }
      }
-@@ -2812,6 +2867,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -2830,6 +2885,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          let seeking = getFlag("seeking")
          isSeekingForWatchParty = seeking
          let bufferingCache = getFlag("paused-for-cache")
@@ -115,7 +115,7 @@ index 303aa0b8..f7064d63 100644
  
          isAtEndOfFile = eofReached
  
-@@ -2992,6 +3049,45 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3012,6 +3069,45 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          chapters = PlaybackChapters.chapters(from: items, totalDuration: duration)
      }
  
@@ -161,7 +161,7 @@ index 303aa0b8..f7064d63 100644
      private func refreshTracks() {
          guard mpv != nil else { return }
          var audio = [PlaybackTrackInfo]()
-@@ -3511,7 +3607,14 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3531,7 +3627,14 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          )
          clearStartupVideoResyncState(clearAnchor: true)
          if shouldPlay {
@@ -176,7 +176,7 @@ index 303aa0b8..f7064d63 100644
          }
          updateState()
      }
-@@ -3686,6 +3789,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3706,6 +3809,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          markStartupVideoDetachedIfNeeded()
          setStringProperty("vid", "no")
  
@@ -184,7 +184,7 @@ index 303aa0b8..f7064d63 100644
          manager.preferredDisplayCriteria = AVDisplayCriteria(
              refreshRate: Float(fps),
              formatDescription: formatDescription
-@@ -3883,6 +3987,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3903,6 +4007,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          }
          isDisplaySwitchInFlight = false
          removeDisplayModeSwitchObservers()
@@ -192,7 +192,7 @@ index 303aa0b8..f7064d63 100644
          setStringProperty("vid", "auto")
          recordMPVRenderContext(event: "display_mode_settled")
          if pendingURL != nil {
-@@ -3901,6 +4006,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3921,6 +4026,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          displaySwitchGeneration &+= 1
          isDisplaySwitchInFlight = false
          removeDisplayModeSwitchObservers()
@@ -201,7 +201,7 @@ index 303aa0b8..f7064d63 100644
          displayCriteriaWindow?.avDisplayManager.preferredDisplayCriteria = nil
          displayCriteriaWindow = nil
          appliedDisplayCriteriaSignature = nil
-@@ -4071,6 +4178,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -4091,6 +4198,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
  #endif
                          self.clearPlaybackError()
                          guard !self.rejectUnsupportedSimulatorCodecIfNeeded() else { return }
@@ -209,7 +209,7 @@ index 303aa0b8..f7064d63 100644
                          self.isPlayerLoading = false
                          self.attachPendingAudioIfNeeded()
                          self.applyPendingLoadConfiguration()
-@@ -4146,6 +4254,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -4166,6 +4274,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
                          self.memoryWatchdog.record(event: "video_reconfig")
  #endif
                          self.recordMPVRenderContext(event: "video_reconfig")
