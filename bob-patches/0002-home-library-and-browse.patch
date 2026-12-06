@@ -500,10 +500,10 @@ index 00000000..3effecf3
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
 new file mode 100644
-index 00000000..c59b68e1
+index 00000000..57cabb2c
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
-@@ -0,0 +1,489 @@
+@@ -0,0 +1,493 @@
 +import SwiftUI
 +
 +// MARK: - Fork: Top 10 numerals
@@ -539,8 +539,12 @@ index 00000000..c59b68e1
 +        .tracking(rank == 10 ? -size * 0.08 : 0)
 +        .lineLimit(1)
 +        .fixedSize()
-+        .shadow(color: .black.opacity(0.6), radius: 6, y: 2)
-+        .offset(x: -cardWidth * 0.12, y: size * 0.18)
++        // Fork: drawn once into a single layer (room left for the outline) instead of nine text
++        // layers plus a shadow pass redrawn every frame the row scrolls. The 4 pt of room is taken
++        // back in the offset so the numeral stays where it was.
++        .padding(4)
++        .drawingGroup()
++        .offset(x: -cardWidth * 0.12 - 4, y: size * 0.18 + 4)
 +        .accessibilityHidden(true)
 +        .allowsHitTesting(false)
 +    }
@@ -1745,10 +1749,11 @@ index 00000000..cb3e4bcc
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift b/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift
 new file mode 100644
-index 00000000..763c4285
+index 00000000..a6743be0
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift
-@@ -0,0 +1,597 @@
+@@ -0,0 +1,612 @@
++import Combine
 +import Foundation
 +import SwiftUI
 +
@@ -1797,8 +1802,11 @@ index 00000000..763c4285
 +        var at: Double
 +    }
 +
-+    /// Bumped (at most twice a second) as badges arrive, so card overlays redraw.
-+    @Published private(set) var revision = 0
++    /// Fork: the titles whose tags arrived, sent at most twice a second. Each card listens for
++    /// its own title only: a store-wide change made every card on Home redraw twice a second
++    /// while tags were loading, which made moving around Home stutter.
++    let updated = PassthroughSubject<Set<String>, Never>()
++    private var pendingUpdates = Set<String>()
 +
 +    private var entries: [String: Entry]
 +    private var inFlight = Set<String>()
@@ -1829,6 +1837,11 @@ index 00000000..763c4285
 +        if let cached = entries[meta.id], now - cached.at < Self.ttl { return cached }
 +        enqueue(meta)
 +        return entries[meta.id]
++    }
++
++    /// The tag already known for a title, without starting a lookup.
++    func cachedEntry(for id: String) -> Entry? {
++        entries[id]
 +    }
 +
 +    /// Looks up tags for the start of every row as Home loads, so they're ready before you
@@ -1871,6 +1884,7 @@ index 00000000..763c4285
 +                )
 +                inFlight.remove(meta.id)
 +                running -= 1
++                pendingUpdates.insert(meta.id)
 +                schedulePublish()
 +                pump()
 +            }
@@ -1883,7 +1897,9 @@ index 00000000..763c4285
 +        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
 +            guard let self else { return }
 +            publishScheduled = false
-+            revision &+= 1
++            let ids = pendingUpdates
++            pendingUpdates.removeAll()
++            if !ids.isEmpty { updated.send(ids) }
 +            schedulePersist()
 +        }
 +    }
@@ -1923,14 +1939,14 @@ index 00000000..763c4285
 +struct ForkCardBadgeOverlay: View {
 +    let meta: NuvioMeta
 +    let landscape: Bool
-+    @ObservedObject private var store = ForkCardBadges.shared
++    /// Fork: this card's tag, updated only when its own title's tag arrives.
++    @State private var entry: ForkCardBadges.Entry?
 +
 +    var body: some View {
-+        let _ = store.revision
 +        let isTop10 = ForkTrendingRows.ranks[meta.id] != nil
-+        let entry = store.entry(for: meta)
 +
 +        ZStack {
++            Color.clear
 +            if landscape {
 +                HStack(alignment: .top, spacing: 8) {
 +                    if isTop10 { top10Tag }
@@ -1954,6 +1970,13 @@ index 00000000..763c4285
 +            }
 +        }
 +        .allowsHitTesting(false)
++        .onAppear { entry = ForkCardBadges.shared.entry(for: meta) }
++        .onChange(of: meta.id) { _, _ in entry = ForkCardBadges.shared.entry(for: meta) }
++        .onReceive(ForkCardBadges.shared.updated) { ids in
++            guard ids.contains(meta.id) else { return }
++            let latest = ForkCardBadges.shared.cachedEntry(for: meta.id)
++            if latest != entry { entry = latest }
++        }
 +    }
 +
 +    /// Fork: "HINDI" on Indian titles.
@@ -1967,7 +1990,6 @@ index 00000000..763c4285
 +            .background(
 +                RoundedRectangle(cornerRadius: 4, style: .continuous).fill(ForkOriginalLanguage.tagColor)
 +            )
-+            .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
 +    }
 +
 +    private var top10Tag: some View {
@@ -1982,7 +2004,6 @@ index 00000000..763c4285
 +        .background(
 +            RoundedRectangle(cornerRadius: 4, style: .continuous).fill(ForkStyle.current.brandColor)
 +        )
-+        .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
 +    }
 +
 +    private func pill(_ primary: String, _ secondary: String?) -> some View {
@@ -2005,7 +2026,6 @@ index 00000000..763c4285
 +        .lineLimit(1)
 +        .fixedSize()
 +        .clipShape(RoundedRectangle(cornerRadius: 4, style: .continuous))
-+        .shadow(color: .black.opacity(0.35), radius: 4, y: 2)
 +    }
 +}
 +
@@ -2025,7 +2045,6 @@ index 00000000..763c4285
 +                .offset(x: size * 0.04)
 +        }
 +        .frame(width: size, height: size)
-+        .shadow(color: .black.opacity(0.4), radius: 6)
 +        .allowsHitTesting(false)
 +    }
 +}
