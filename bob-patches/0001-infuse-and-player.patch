@@ -315,10 +315,10 @@ index c91f31a4..215d272d 100644
              case .sequential where isLiveStream:
                  break
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/PlaybackBackendPolicy.swift b/tvosApp/NuvioTV/Sources/Core/Player/PlaybackBackendPolicy.swift
-index 69823a1d..78c6d200 100644
+index 617b7407..70dd88bd 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/PlaybackBackendPolicy.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/PlaybackBackendPolicy.swift
-@@ -266,13 +266,14 @@ enum PlaybackBackendPolicy {
+@@ -270,13 +270,14 @@ enum PlaybackBackendPolicy {
                      statusMessage: nil
                  )
              }
@@ -1101,7 +1101,7 @@ index 5b172261..4f3e1d93 100644
              withAnimation(.easeInOut(duration: 0.2)) {
                  viewModel.closeSceneDetail()
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
-index aaa0b17a..3aefe36b 100644
+index 6d85b9b9..a5e3703d 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 @@ -492,6 +492,10 @@ class PlayerViewModel: ObservableObject {
@@ -1125,7 +1125,7 @@ index aaa0b17a..3aefe36b 100644
      /// Test hook to override the watchdog window sleep duration without changing reported seconds.
      var loadWatchdogSleepNanosecondsOverride: UInt64?
      /// Upper bound on cumulative startup waiting while an active P2P torrent swarm makes progress.
-@@ -3017,9 +3022,24 @@ class PlayerViewModel: ObservableObject {
+@@ -3020,9 +3025,24 @@ class PlayerViewModel: ObservableObject {
      /// Play the next episode now (the card's Play button).
      func playNextEpisode() {
          guard !isAdvanceInFlight, !isAwaitingStreamStart else { return }
@@ -1150,7 +1150,7 @@ index aaa0b17a..3aefe36b 100644
      func cancelAutoPlay() {
          isAutoPlayCancelled = true
          nextEpisodeCountdown = nil
-@@ -3379,7 +3399,29 @@ class PlayerViewModel: ObservableObject {
+@@ -3382,7 +3402,29 @@ class PlayerViewModel: ObservableObject {
                      && vm.activeStreamURL == targetURL
              }
  
@@ -1181,7 +1181,7 @@ index aaa0b17a..3aefe36b 100644
              guard let self, isStillPending(self) else { return }
              var elapsedTimeout = timeoutSeconds
  
-@@ -3435,7 +3477,7 @@ class PlayerViewModel: ObservableObject {
+@@ -3438,7 +3480,7 @@ class PlayerViewModel: ObservableObject {
                  LastPlaybackStreamStore.remove(metaId: meta.id, season: numbers?.season, episode: numbers?.episode)
              }
              self.attemptFailover(
@@ -1190,7 +1190,7 @@ index aaa0b17a..3aefe36b 100644
                  toast: nil
              )
          }
-@@ -4640,6 +4682,14 @@ class PlayerViewModel: ObservableObject {
+@@ -4643,6 +4685,14 @@ class PlayerViewModel: ObservableObject {
                      }
                  }
                  if autoPlayNextEnabled && !isAutoPlayCancelled {
@@ -1205,7 +1205,7 @@ index aaa0b17a..3aefe36b 100644
                      advance()
                      return
                  }
-@@ -5516,6 +5566,7 @@ class PlayerViewModel: ObservableObject {
+@@ -5519,6 +5569,7 @@ class PlayerViewModel: ObservableObject {
      }
  
      func togglePlayPause() {
@@ -1213,7 +1213,7 @@ index aaa0b17a..3aefe36b 100644
          recordWatchPartyTransportIntent()
          if isScrubbing {
              commitScrub(andPlay: true)
-@@ -6882,6 +6933,8 @@ class PlayerViewModel: ObservableObject {
+@@ -6885,6 +6936,8 @@ class PlayerViewModel: ObservableObject {
      }
  
      func dpadSample(x: Double, y: Double) {
@@ -1222,7 +1222,7 @@ index aaa0b17a..3aefe36b 100644
          for observer in gesturePadObservers.values { observer(x, y) }
          guard !showScenePanel, !isSceneDetailVisible else { return }
          if isScrubbing {
-@@ -6923,6 +6976,8 @@ class PlayerViewModel: ObservableObject {
+@@ -6926,6 +6979,8 @@ class PlayerViewModel: ObservableObject {
      /// Handles GameController buttonA (physical click on Siri Remote touchpad).
      /// On 1st Gen Siri Remotes (black remote), clicks on the left/right sides trigger discrete seek or hold-to-seek.
      func handleGCButtonA(isPressed: Bool, pad: GCMicroGamepad? = nil, touchX: Double? = nil) {
