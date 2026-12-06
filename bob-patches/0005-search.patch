@@ -78,7 +78,7 @@ index 288e9753..8cfd1fc0 100644
  
      @ViewBuilder
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift
-index cb0b9952..73aa9870 100644
+index a8da1618..faba522b 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift
 @@ -59,7 +59,7 @@ class NetflixSearchViewModel: ObservableObject {
@@ -91,7 +91,7 @@ index cb0b9952..73aa9870 100644
                  self?.performSearch(query: text)
              }
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift
-index b33286ed..76bc7756 100644
+index 941dca90..14d32b0c 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift
 @@ -80,7 +80,7 @@ class SearchViewModel: ObservableObject {

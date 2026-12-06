@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift b/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
-index d66d845f..32525380 100644
+index 7776ef2a..537104cc 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
 @@ -1725,17 +1725,23 @@ struct AISubtitleTranslationSettings: Equatable {
@@ -301,7 +301,7 @@ index d66d845f..32525380 100644
                  SettingsToggleRow(
                      title: L10n.string(
                          "tvos_layout_full_dates",
-@@ -8170,7 +8376,7 @@ private struct IntegrationSettingsView: View {
+@@ -8171,7 +8377,7 @@ private struct IntegrationSettingsView: View {
      }
  
      private var tmdbHasApiKey: Bool {
@@ -310,7 +310,7 @@ index d66d845f..32525380 100644
      }
  
      /// A key, or the connected MDBList account: either one can fetch ratings.
-@@ -10186,7 +10392,7 @@ private struct TmdbOptionsSheet: View {
+@@ -10187,7 +10393,7 @@ private struct TmdbOptionsSheet: View {
      }
  
      private var tmdbHasApiKey: Bool {
@@ -319,7 +319,7 @@ index d66d845f..32525380 100644
      }
  
      private var tmdbControlsEnabled: Bool {
-@@ -13939,6 +14145,7 @@ private struct PlaybackSettingsView: View {
+@@ -13940,6 +14146,7 @@ private struct PlaybackSettingsView: View {
      @AppStorage(SettingsKey.autoSkipRecap) private var autoSkipRecap = false
      @AppStorage(SettingsKey.autoSkipOutro) private var autoSkipOutro = false
      @AppStorage(SettingsKey.autoSkipMovieCredits) private var autoSkipMovieCredits = false
@@ -327,7 +327,7 @@ index d66d845f..32525380 100644
      @AppStorage(SettingsKey.streamAutoPlayPreferBingeGroup) private var streamAutoPlayPreferBingeGroup = true
      @AppStorage(SettingsKey.streamAutoPlayReuseBingeGroup) private var streamAutoPlayReuseBingeGroup = true
      @AppStorage(SettingsKey.seekPreviewEnabled) private var seekPreviewEnabled = true
-@@ -14327,6 +14534,16 @@ private struct PlaybackSettingsView: View {
+@@ -14328,6 +14535,16 @@ private struct PlaybackSettingsView: View {
                      accentColor: accentColor
                  )
  
@@ -344,7 +344,7 @@ index d66d845f..32525380 100644
                  SettingsToggleRow(
                      title: L10n.string("tvos_settings_post_play_recommendations", fallback: "Post-Play Recommendations"),
                      subtitle: L10n.string(
-@@ -14721,10 +14938,8 @@ private struct PlaybackSettingsView: View {
+@@ -14722,10 +14939,8 @@ private struct PlaybackSettingsView: View {
              ) {
                  SettingsActionRow(
                      title: L10n.string("tvos_playback_preferred_audio", fallback: "Preferred Audio"),
@@ -357,7 +357,7 @@ index d66d845f..32525380 100644
                      value: audioLanguageSummary,
                      accentColor: accentColor
                  ) {
-@@ -16725,6 +16940,7 @@ private struct AdvancedSettingsView: View {
+@@ -16726,6 +16941,7 @@ private struct AdvancedSettingsView: View {
  
      @AppStorage(PlaybackTimelineRecorder.enabledKey) private var timelineEnabled = false
      @State private var showingPlaybackHistory = false
@@ -365,7 +365,7 @@ index d66d845f..32525380 100644
      @AppStorage(SettingsKey.fastNavigation) private var fastNavigation = false
      @AppStorage(SettingsKey.playbackDiagnostics) private var playbackDiagnostics = false
      @AppStorage(SettingsKey.playbackDebug) private var playbackDebug = false
-@@ -16783,6 +16999,14 @@ private struct AdvancedSettingsView: View {
+@@ -16784,6 +17000,14 @@ private struct AdvancedSettingsView: View {
                      accentColor: accentColor,
                      action: { showingPlaybackHistory = true }
                  )
@@ -380,7 +380,7 @@ index d66d845f..32525380 100644
                  #endif
  
                  // Whether the app can hand its rows to the Top Shelf extension: a sideloaded
-@@ -16899,6 +17123,9 @@ private struct AdvancedSettingsView: View {
+@@ -16900,6 +17124,9 @@ private struct AdvancedSettingsView: View {
          .fullScreenCover(isPresented: $showingPlaybackHistory) {
              PlaybackDiagnosticHistoryView(accentColor: accentColor)
          }
@@ -390,7 +390,7 @@ index d66d845f..32525380 100644
          #endif
      }
  
-@@ -21327,7 +21554,7 @@ private enum HomeCatalogOrderFocus: Hashable {
+@@ -22162,7 +22389,7 @@ private enum HomeCatalogOrderFocus: Hashable {
  private struct HomeCatalogOrderSection: View {
      let accentColor: Color
      var scrollProxy: ScrollViewProxy? = nil
@@ -399,7 +399,7 @@ index d66d845f..32525380 100644
      private let catalogAutoRefreshOptions = ["Disabled", "15 Minutes", "30 Minutes", "1 Hour", "Always"]
      private let catalogOrderModeOptions = ["Custom Order", "Addon Order"]
      @State private var followAddonCatalogOrder = TVHomeCatalogOrder.isFollowAddonOrderEnabled()
-@@ -22500,8 +22727,7 @@ private enum StreamingServicesCollectionTemplate {
+@@ -23335,8 +23562,7 @@ private enum StreamingServicesCollectionTemplate {
  
      static func resolveLogoURLs() async -> [Int: String] {
          var resolved = fallbackLogoURLs
