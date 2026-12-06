@@ -54,7 +54,7 @@ index 789b1018..adce0c2a 100644
  
      private var visibleResultIDs: [String] { visibleResults.map(\.id) }
 diff --git a/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift b/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift
-index 288e9753..8cfd1fc0 100644
+index a9174778..34c9313e 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift
 @@ -49,6 +49,7 @@ struct SearchView: View {
