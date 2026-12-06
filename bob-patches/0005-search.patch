@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift b/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift
-index a69b9123..0d471d53 100644
+index f1a2fe3a..3afe328a 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift
 @@ -287,6 +287,7 @@ struct NativeSearchView: View {
@@ -10,7 +10,7 @@ index a69b9123..0d471d53 100644
  
      var effectiveLayoutMode: TVOSKeyboardLayoutMode {
          if let forced = forcedLayoutMode {
-@@ -904,12 +905,16 @@ struct NativeSearchView: View {
+@@ -910,12 +911,16 @@ struct NativeSearchView: View {
  
      private var visibleResults: [NuvioMeta] {
          resultsMemo.update(viewModel.results, revision: viewModel.resultsRevision, hideUnreleased: hideUnreleased)
@@ -28,9 +28,9 @@ index a69b9123..0d471d53 100644
 +        return visibleResults.map(\.id) // Fork: matches the cinema-only filter above.
      }
  
-     private var gridSuggestionTitles: [String] {
+     private var isShowingBlockingLoading: Bool {
 diff --git a/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift b/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift
-index 789b1018..adce0c2a 100644
+index 8d36b97b..245082e2 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift
 @@ -133,6 +133,7 @@ struct NetflixSearchView: View {
@@ -41,7 +41,7 @@ index 789b1018..adce0c2a 100644
  
      @AppStorage("nuvio.keyboard.detectedLayout") private var detectedKeyboardMode: TVOSKeyboardLayoutMode = .linear
      @AppStorage(SettingsKey.useTopNavigation) private var useTopNavigation = false
-@@ -855,7 +856,10 @@ struct NetflixSearchView: View {
+@@ -861,7 +862,10 @@ struct NetflixSearchView: View {
  
      private var visibleResults: [NuvioMeta] {
          guard hideUnreleased else { return viewModel.results }
@@ -52,9 +52,9 @@ index 789b1018..adce0c2a 100644
 +        }
      }
  
-     private var visibleResultIDs: [String] { visibleResults.map(\.id) }
+     private var isShowingBlockingLoading: Bool {
 diff --git a/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift b/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift
-index a9174778..34c9313e 100644
+index a65ddccc..ab544cd1 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift
 @@ -49,6 +49,7 @@ struct SearchView: View {
@@ -65,7 +65,7 @@ index a9174778..34c9313e 100644
  
      init(viewModel: SearchViewModel, showDiscover: Bool = true, onContentClick: @escaping (String, String) -> Void, onLongPress: ((NuvioMeta) -> Void)? = nil) {
          _viewModel = StateObject(wrappedValue: viewModel)
-@@ -258,7 +259,10 @@ struct SearchView: View {
+@@ -264,7 +265,10 @@ struct SearchView: View {
  
      private var visibleResults: [NuvioMeta] {
          guard hideUnreleased else { return viewModel.results }
@@ -76,30 +76,30 @@ index a9174778..34c9313e 100644
 +        }
      }
  
-     @ViewBuilder
+     private var isShowingBlockingLoading: Bool {
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift
-index a8da1618..faba522b 100644
+index 4bb1aa0f..c53f6cd3 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift
-@@ -59,7 +59,7 @@ class NetflixSearchViewModel: ObservableObject {
- 
+@@ -64,7 +64,7 @@ class NetflixSearchViewModel: ObservableObject {
          $searchText
+             .dropFirst()
              .removeDuplicates()
--            .debounce(for: .milliseconds(350), scheduler: DispatchQueue.main)
-+            .debounce(for: .milliseconds(700), scheduler: DispatchQueue.main) // Fork: 0.7 s (was 350 ms) so remote typing does not search every letter, without the full second's wait
+-            .debounce(for: .milliseconds(200), scheduler: DispatchQueue.main)
++            .debounce(for: .milliseconds(700), scheduler: DispatchQueue.main) // Fork: 0.7 s (upstream 200 ms, was 350 ms) so remote typing does not search every letter, without the full second's wait
              .sink { [weak self] text in
                  self?.performSearch(query: text)
              }
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift
-index 941dca90..14d32b0c 100644
+index 9d71a508..66916cbb 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift
-@@ -80,7 +80,7 @@ class SearchViewModel: ObservableObject {
- 
+@@ -85,7 +85,7 @@ class SearchViewModel: ObservableObject {
          $searchText
+             .dropFirst()
              .removeDuplicates()
--            .debounce(for: .milliseconds(350), scheduler: DispatchQueue.main)
-+            .debounce(for: .milliseconds(700), scheduler: DispatchQueue.main) // Fork: 0.7 s (was 350 ms) so remote typing does not search every letter, without the full second's wait
+-            .debounce(for: .milliseconds(200), scheduler: DispatchQueue.main)
++            .debounce(for: .milliseconds(700), scheduler: DispatchQueue.main) // Fork: 0.7 s (upstream 200 ms, was 350 ms) so remote typing does not search every letter, without the full second's wait
              .sink { [weak self] text in
                  self?.performSearch(query: text)
              }

@@ -1,8 +1,8 @@
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift b/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
-index 377a0f32..4713116f 100644
+index 11eac981..bd50a09e 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
 +++ b/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
-@@ -2096,7 +2096,8 @@ final class CinemetaCatalogRepository: CatalogRepository {
+@@ -2153,7 +2153,8 @@ final class CinemetaCatalogRepository: CatalogRepository {
              if let key = TmdbDetailsService.currentApiKey?.trimmingCharacters(in: .whitespacesAndNewlines), !key.isEmpty {
                  return key
              }
@@ -12,170 +12,38 @@ index 377a0f32..4713116f 100644
          }()
          // A TMDB-backed collection is an explicit source choice, independent
          // of whether optional Details enrichment is enabled.
-@@ -2718,7 +2719,71 @@ final class CinemetaCatalogRepository: CatalogRepository {
-             }
-         }
+@@ -2922,6 +2923,12 @@ final class CinemetaCatalogRepository: CatalogRepository {
+                     return aniListResults.items + Self.deduplicatedSearchResults(addonResults)
+                 }
  
--        // 2. Discover search-capable targets from configured add-ons in parallel
-+        // Fork: query the targets known right now (Cinemeta) straight away instead of first
-+        // waiting up to 2.5 s for every add-on manifest; add-on search catalogs found below
-+        // are queried as soon as their manifests arrive. Results keep the original order.
-+        typealias TargetResult = (index: Int, items: [NuvioMeta], succeeded: Bool)
-+        func runTargets(_ list: [SearchTarget], offset: Int) async -> [TargetResult] {
-+            guard !list.isEmpty else { return [] }
-+            return await withTaskGroup(of: TargetResult.self, returning: [TargetResult].self) { group in
-+                for (index, target) in list.enumerated() {
-+                    group.addTask {
-+                        guard !Task.isCancelled else { return (offset + index, [], false) }
-+                        do {
-+                            let items: [NuvioMeta] = try await withThrowingTaskGroup(of: [NuvioMeta].self) { fetchGroup in
-+                                fetchGroup.addTask {
-+                                    try await self.fetchCatalog(
-+                                        sourceBaseURL: target.baseURL,
-+                                        type: target.type,
-+                                        catalogId: target.catalogId,
-+                                        skip: nil,
-+                                        search: trimmed,
-+                                        genre: nil
-+                                    )
-+                                }
-+                                fetchGroup.addTask {
-+                                    try await Task.sleep(nanoseconds: 5_000_000_000)
-+                                    try Task.checkCancellation()
-+                                    throw URLError(.timedOut)
-+                                }
-+                                guard let first = try await fetchGroup.next() else { return [] }
-+                                fetchGroup.cancelAll()
-+                                return first
-+                            }
-+                            let tagged = target.isAddon ? items.map { $0.withIsFromAddon(true) } : items
-+                            return (offset + index, tagged, true)
-+                        } catch {
-+                            return (offset + index, [], false)
-+                        }
-+                    }
++                // Fork: kids rating limit — wait for the (few) ratings, then drop anything above PG / TV-PG.
++                func kidsFiltered(_ items: [NuvioMeta]) async -> [NuvioMeta] {
++                    guard await MainActor.run(body: { ForkKidsFilter.isActive }) else { return items }
++                    return await ForkKidsFilter.shared.resolvedVisible(items)
 +                }
-+                var indexed: [TargetResult] = []
-+                // Once any source has answered with titles, wait at most 1.5 s more for the
-+                // rest, then show what has arrived. The grace marker is index -1. Targets cut
-+                // off by the grace period are missing from the list and count as not finished.
-+                var graceStarted = false
-+                while let result = await group.next() {
-+                    if result.index == -1 {
-+                        group.cancelAll()
-+                        break
-+                    }
-+                    indexed.append(result)
-+                    if !graceStarted, !result.items.isEmpty {
-+                        graceStarted = true
-+                        group.addTask {
-+                            try? await Task.sleep(nanoseconds: 1_500_000_000)
-+                            return (-1, [], true)
-+                        }
-+                    }
-+                }
-+                return indexed
-+            }
-+        }
 +
-+        let immediateTargets = targets
-+        let immediateSearch = Task { await runTargets(immediateTargets, offset: 0) }
-+
-+        // 2. Meanwhile, discover search-capable targets from configured add-ons in parallel
-         // with a short deadline (2.5s) so slow/offline add-on hosts never stall search.
-         if !candidateURLs.isEmpty {
-             let manifests = await loadSearchManifestsWithinDeadline(urls: candidateURLs, seconds: 2.5)
-@@ -2783,50 +2848,19 @@ final class CinemetaCatalogRepository: CatalogRepository {
-             return CatalogSearchOutcome(results: [], isComplete: isComplete, reason: reason)
-         }
+                 for await event in events {
+                     guard !Task.isCancelled else { break }
+                     var hasNewItems = false
+@@ -2947,7 +2954,7 @@ final class CinemetaCatalogRepository: CatalogRepository {
+                     }
  
--        guard !Task.isCancelled else {
--            return CatalogSearchOutcome(results: [], isComplete: false)
-+        // 3. Query the add-on targets (bounded timeout per target, 5s) while the immediate
-+        // Cinemeta search finishes.
-+        let addonTargets = Array(targets.dropFirst(immediateTargets.count))
-+        var addonResults: [TargetResult] = []
-+        if !Task.isCancelled {
-+            addonResults = await runTargets(addonTargets, offset: immediateTargets.count)
-         }
--
--        // 3. Query all targets concurrently with bounded timeout per target (5s)
--        typealias TargetResult = (index: Int, items: [NuvioMeta], succeeded: Bool)
--        let targetResults = await withTaskGroup(of: TargetResult.self, returning: [TargetResult].self) { group in
--            for (index, target) in targets.enumerated() {
--                group.addTask {
--                    guard !Task.isCancelled else { return (index, [], false) }
--                    do {
--                        let items: [NuvioMeta] = try await withThrowingTaskGroup(of: [NuvioMeta].self) { fetchGroup in
--                            fetchGroup.addTask {
--                                try await self.fetchCatalog(
--                                    sourceBaseURL: target.baseURL,
--                                    type: target.type,
--                                    catalogId: target.catalogId,
--                                    skip: nil,
--                                    search: trimmed,
--                                    genre: nil
--                                )
--                            }
--                            fetchGroup.addTask {
--                                try await Task.sleep(nanoseconds: 5_000_000_000)
--                                try Task.checkCancellation()
--                                throw URLError(.timedOut)
--                            }
--                            guard let first = try await fetchGroup.next() else { return [] }
--                            fetchGroup.cancelAll()
--                            return first
--                        }
--                        let tagged = target.isAddon ? items.map { $0.withIsFromAddon(true) } : items
--                        return (index, tagged, true)
--                    } catch {
--                        return (index, [], false)
--                    }
--                }
--            }
--            var completed: [TargetResult] = []
--            for await result in group {
--                completed.append(result)
--            }
--            return completed.sorted { $0.index < $1.index }
-+        let immediateResults = await withTaskCancellationHandler {
-+            await immediateSearch.value
-+        } onCancel: {
-+            immediateSearch.cancel()
-         }
-+        let targetResults = (immediateResults + addonResults).sorted { $0.index < $1.index }
+                     if hasNewItems, !Task.isCancelled {
+-                        let current = mergedResults()
++                        let current = await kidsFiltered(mergedResults())
+                         if !current.isEmpty {
+                             self.cacheMetadata(current, context: metadataContext)
+                             continuation.yield(CatalogSearchProgress(
+@@ -2965,7 +2972,7 @@ final class CinemetaCatalogRepository: CatalogRepository {
+                     return
+                 }
  
-         guard !Task.isCancelled else {
-             return CatalogSearchOutcome(results: [], isComplete: false)
-@@ -2835,16 +2869,23 @@ final class CinemetaCatalogRepository: CatalogRepository {
-         // Return fast, deduplicated search results immediately.
-         // Background enrichment (SearchResultEnrichment) handles artwork & TMDB localization
-         // asynchronously for visible cards without blocking the search spinner.
--        let failedTargetCount = targetResults.filter { !$0.succeeded }.count
-+        // Fork: targets cut off by the search grace period never reported back; count them
-+        // as failed too so a partial result is not cached as complete.
-+        let failedTargetCount = targets.count - targetResults.filter { $0.succeeded }.count
-         let aniListResults = await aniListSearch
--        var addonResults = targetResults.flatMap { $0.items }
-+        // Fork: named addonItems because the fork's target split above already uses addonResults.
-+        var addonItems = targetResults.flatMap { $0.items }
-         if AniListSettings.hidesCinemetaDuplicates, !aniListResults.items.isEmpty {
-             // Cinemeta's copy of an anime AniList found too.
--            addonResults.removeAll { $0.isFromAddon != true && aniListResults.matches($0) }
-+            addonItems.removeAll { $0.isFromAddon != true && aniListResults.matches($0) }
-         }
-         // AniList's cards keep their own id and nothing else: merging them with an add-on's
-         // copy would hand them its IMDb id.
--        let deduplicated = aniListResults.items + Self.deduplicatedSearchResults(addonResults)
-+        var deduplicated = aniListResults.items + Self.deduplicatedSearchResults(addonItems)
-+        // Fork: kids rating limit — wait for the (few) ratings, then drop anything above PG / TV-PG.
-+        if await MainActor.run(body: { ForkKidsFilter.isActive }) {
-+            deduplicated = await ForkKidsFilter.shared.resolvedVisible(deduplicated)
-+        }
-         cacheMetadata(deduplicated, context: metadataContext)
-         // A search AniList didn't answer is not kept, so asking again reaches AniList.
-         let isComplete = missingManifestCount == 0 && failedTargetCount == 0 && !aniListResults.failed
-@@ -3545,15 +3586,25 @@ final class CinemetaCatalogRepository: CatalogRepository {
+-                let deduplicated = mergedResults()
++                let deduplicated = await kidsFiltered(mergedResults())
+                 if !deduplicated.isEmpty {
+                     self.cacheMetadata(deduplicated, context: metadataContext)
+                 }
+@@ -3703,15 +3710,25 @@ final class CinemetaCatalogRepository: CatalogRepository {
                  contentType: source.type,
                  catalogId: source.catalogId
              ) else { continue }
