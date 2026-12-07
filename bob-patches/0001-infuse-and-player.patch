@@ -444,10 +444,10 @@ index 7aae4366..e449bdbc 100644
      enum Engine: String, Codable, Sendable { case aether, mpv }
 diff --git a/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift b/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift
 new file mode 100644
-index 00000000..be5857cf
+index 00000000..a6453b58
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift
-@@ -0,0 +1,484 @@
+@@ -0,0 +1,500 @@
 +import Foundation
 +import SwiftUI
 +
@@ -631,7 +631,8 @@ index 00000000..be5857cf
 +// MARK: - Fork: Up Next after Infuse
 +
 +/// Fork: Infuse plays one file and calls back when it stops. When it hands back an episode at its end,
-+/// Home offers the next aired episode and opens its sources after ten seconds unless cancelled.
++/// Home offers the next aired episode, finds its sources during the ten-second countdown, and plays it
++/// when the countdown ends (or at once with Play Now) unless cancelled.
 +enum InfuseUpNext {
 +    static let countdownSeconds = 10
 +    /// `fork_upnext_same_source` = false: Up Next opens the source list instead of playing.
@@ -649,13 +650,17 @@ index 00000000..be5857cf
 +        }
 +    }
 +
-+    /// Infuse stopped at (or near) the end: 90% in, or within the last 5 minutes (end credits; the
++    /// Share of the runtime after which a title counts as finished. 85% rather than 90%, so
++    /// stopping during a finale's long end credits still counts.
++    static let finishedFraction = 0.85
++
++    /// Infuse stopped at (or near) the end: 85% in, or within the last 5 minutes (end credits; the
 +    /// runtime is the metadata's, so the file can run past it).
 +    static func reachedEnd(progress: Double?, position: Double?, duration: Double?) -> Bool {
 +        if let position, let duration, position.isFinite, duration > 0, position > 0 {
-+            return position >= duration * 0.9 || position >= duration - 300
++            return position >= duration * finishedFraction || position >= duration - 300
 +        }
-+        if let progress, progress.isFinite { return progress >= 0.9 }
++        if let progress, progress.isFinite { return progress >= finishedFraction }
 +        return false
 +    }
 +
@@ -817,6 +822,17 @@ index 00000000..be5857cf
 +}
 +
 +extension ForkDetailPrefetch {
++    /// Starts the next episode's stream search while Up Next counts down after Infuse, so its
++    /// source is usually ready by the time the countdown ends or Play Now is pressed.
++    /// Uses the same stream id as `resolveNextEpisodeStream`, so that search joins this one.
++    @MainActor static func prefetchUpNext(meta: NuvioMeta, video: NuvioVideo) {
++        let videoId = meta.canonicalEpisodeStreamId(for: video)
++        guard shouldRun(key: "\(meta.id)|\(videoId)") else { return }
++        StreamsRepository.shared.load(type: "series", videoId: videoId, season: video.season, episode: video.episode)
++        ForkStreamWarmup.shared.warmTopStreams()
++        ForkSubtitlePrefetch.shared.prefetch(contentId: videoId, type: "series")
++    }
++
 +    /// Starts the shared stream search and the subtitle fetch for a Continue Watching item.
 +    @MainActor static func prefetch(item: ContinueWatchingItem) {
 +        let meta = item.meta

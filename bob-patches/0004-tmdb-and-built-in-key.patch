@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift b/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
-index 4920be66..45087981 100644
+index 4920be66..3f0f2183 100644
 --- a/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
 @@ -238,8 +238,8 @@ enum TmdbDetailsService {
@@ -490,6 +490,32 @@ index 4920be66..45087981 100644
      /// Fetches full season and episode listings from TMDB, enabling unreleased/TBD episodes
      /// and accurate episode thumbnails/titles for ongoing and announced TV series.
      static func fetchEpisodes(for meta: NuvioMeta) async -> [NuvioVideo]? {
+@@ -3021,3 +3464,25 @@ private struct TmdbVideoResult: Decodable {
+     }
+ }
+ 
++
++// MARK: - Fork: recommendations with genres
++
++extension TmdbDetailsService {
++    /// Fork: TMDB's recommendations for `meta` with their genres (which More Like This leaves
++    /// out), so "Because you watched" rows can be spread across genres and the kids filter can
++    /// see them. Empty when More Like This is off or TMDB has no match.
++    static func forkRecommendations(for meta: NuvioMeta, limit: Int = 20) async -> [NuvioMeta] {
++        if requestContext == nil {
++            return await withRequestContext { await forkRecommendations(for: meta, limit: limit) }
++        }
++        guard useMoreLikeThis, let apiKey, let resolved = await resolveTmdbId(for: meta) else { return [] }
++        let type = resolved.mediaType == "tv" ? "series" : "movie"
++        let titles = await surpriseMeTitles(
++            path: "\(resolved.mediaType)/\(resolved.id)/recommendations",
++            query: [:],
++            apiKey: apiKey,
++            type: type
++        )
++        return Array(titles.prefix(limit))
++    }
++}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/ForkSecrets.swift b/tvosApp/NuvioTV/Sources/Fork/ForkSecrets.swift
 new file mode 100644
 index 00000000..4e8c1b71
