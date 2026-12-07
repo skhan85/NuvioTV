@@ -29,8 +29,11 @@ and `.agents/`) came with the repo this fork started from and is not part of the
 - A patch conflict gets a 24-hour grace period, counted from the first upstream commit missing
   from the newest release: inside it the run is cancelled quietly with a warning; after it the
   run fails so GitHub emails Saad.
-- `auto-rebase-patches.yml` (05:15 and 17:15 UTC): refreshes BASE and the patches onto upstream
-  when the script can do it alone, commits, and starts a release build.
+- `auto-rebase-patches.yml`: switched off in GitHub (Dec 2026) to cut Mac builds after GitHub
+  disabled Actions on the forks for heavy use. Its job is done by Saad's VPS script
+  (`/home/ubuntu/nuvio-fork-patches/auto_patch_agent.py`, cron :10 and :40), which rebases the
+  patches, pushes them with `[skip ci]` so the scheduled release build picks them up, and repairs
+  failed builds. Keep build triggers few.
 - `runner-retry.yml`: re-runs a build when GitHub never assigned a runner. Leave it alone.
 
 ## Rules
