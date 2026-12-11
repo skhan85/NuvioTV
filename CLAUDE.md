@@ -16,6 +16,8 @@ and `.agents/`) came with the repo this fork started from and is not part of the
   commit being built. It settles simple clashes on its own (both sides adding lines, re-indents,
   else-if chains, …); a real conflict exits with code 2. Settled spots are written to the commit
   message and the release notes. Tests: `python3 scripts/test_rebase_patches.py`.
+- `scripts/rebase_patches.py` and `scripts/test_rebase_patches.py` are kept byte-identical with
+  skhan85/NuvioMobile: change both repos together. The test warns (never fails) when the copies drift.
 - `branding/rebrand.py tvos <source>` renames the app to KhanFliX and installs the artwork after
   the patches are applied. Bundle ID, storage keys, backend URLs and the sync client name stay as
   upstream has them. Tests: `python3 branding/test_rebrand.py`.
