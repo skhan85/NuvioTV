@@ -1,4 +1,4 @@
-# Sideloading NuvioTV
+# Sideloading KhanFliX TV
 
 This guide walks you through installing NuvioTV on your Apple TV using a free Apple ID. No paid developer account needed, just a computer, your Apple TV, and about 10 minutes.
 
@@ -8,7 +8,7 @@ This guide walks you through installing NuvioTV on your Apple TV using a free Ap
 - A **Mac or Windows** computer
 - A **free Apple ID** (your normal one works; some people prefer a separate one just for sideloading. Create one at [account.apple.com](https://account.apple.com))
 - **Sideloadly**, the tool that installs the app ([download here](https://sideloadly.io/))
-- **NuvioTV.ipa**, downloaded from the [latest release](https://github.com/youngchris29-art/NuvioTV/releases/latest)
+- **The IPA** (`NuvioTV-<version>-fork.ipa`), downloaded from the [latest release](https://github.com/skhan85/NuvioTV/releases/latest)
 - **WiFi**, with your computer and Apple TV on the same network
 
 ## Quick Start with Sideloadly
@@ -24,7 +24,7 @@ Download and install Sideloadly from [sideloadly.io](https://sideloadly.io/) on 
 ### 3. Sideload the App
 
 1. Open **Sideloadly**.
-2. Click the **plus icon** to select the NuvioTV.ipa file you downloaded.
+2. Click the **plus icon** to select the IPA file you downloaded.
 3. Select **your Apple TV** from the device list on the right (detects via WiFi automatically).
 4. Enter your **free Apple ID email** and password when prompted.
 5. Click **Start**.

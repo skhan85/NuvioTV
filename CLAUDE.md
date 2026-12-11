@@ -1,9 +1,10 @@
 # KhanFliX TV (Saad's Apple TV fork of Nuvio)
 
 This repo builds KhanFliX TV: bobsupra/NuvioTVOS (branch `main`) plus Saad's patches, renamed
-to KhanFliX at build time. The app itself is not stored here. Everything else in this repo
-(`NuvioMobile/`, `docs/`, `marketing/`, `scaffolding/`, `design/`, the skills under `.claude/`
-and `.agents/`) came with the repo this fork started from and is not part of the build.
+to KhanFliX at build time. The app itself is not stored here. The skills under `.claude/` and
+`.agents/` came with the repo this fork started from and are not part of the build. (Its other
+leftovers, `NuvioMobile/`, `docs/`, `design/`, `marketing/` and `scaffolding/`, were removed in
+Dec 2026; they are in the git history.)
 
 ## How a build is made
 
