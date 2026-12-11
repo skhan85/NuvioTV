@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift b/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
-index 4920be66..3f0f2183 100644
+index 4920be66..447787e0 100644
 --- a/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
 @@ -238,8 +238,8 @@ enum TmdbDetailsService {
@@ -43,7 +43,7 @@ index 4920be66..3f0f2183 100644
      }
  
      static var preferredLanguage: String {
-@@ -642,6 +645,446 @@ enum TmdbDetailsService {
+@@ -642,6 +645,474 @@ enum TmdbDetailsService {
          return result
      }
  
@@ -487,10 +487,38 @@ index 4920be66..3f0f2183 100644
 +            }
 +    }
 +
++    /// Fork: one episode's own runtime in seconds (TMDB lists it in minutes), so an Infuse hand-back is
++    /// measured against that episode's length instead of the show's usual one (Picard S2 is listed at
++    /// 50 min, but S2E5 runs 41:18).
++    static func fetchEpisodeRuntime(for meta: NuvioMeta, season: Int, episode: Int) async -> Double? {
++        if requestContext == nil {
++            return await withRequestContext { await fetchEpisodeRuntime(for: meta, season: season, episode: episode) }
++        }
++        guard season > 0, episode > 0, let apiKey, let resolved = await resolveTmdbId(for: meta),
++              resolved.mediaType == "tv" else { return nil }
++        struct Episode: Decodable {
++            let runtime: Int?
++        }
++        var components = URLComponents(
++            url: apiBase.appendingPathComponent("tv/\(resolved.id)/season/\(season)/episode/\(episode)"),
++            resolvingAgainstBaseURL: false
++        )!
++        components.queryItems = [URLQueryItem(name: "api_key", value: apiKey)]
++        guard let url = components.url,
++              let (body, response) = try? await data(for: url),
++              let http = response as? HTTPURLResponse,
++              (200...299).contains(http.statusCode),
++              let decoded = try? JSONDecoder().decode(Episode.self, from: body),
++              let minutes = decoded.runtime, minutes > 0 else {
++            return nil
++        }
++        return Double(minutes) * 60
++    }
++
      /// Fetches full season and episode listings from TMDB, enabling unreleased/TBD episodes
      /// and accurate episode thumbnails/titles for ongoing and announced TV series.
      static func fetchEpisodes(for meta: NuvioMeta) async -> [NuvioVideo]? {
-@@ -3021,3 +3464,25 @@ private struct TmdbVideoResult: Decodable {
+@@ -3021,3 +3492,25 @@ private struct TmdbVideoResult: Decodable {
      }
  }
  

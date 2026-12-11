@@ -446,10 +446,10 @@ index 7aae4366..e449bdbc 100644
      enum Engine: String, Codable, Sendable { case aether, mpv }
 diff --git a/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift b/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift
 new file mode 100644
-index 00000000..a6453b58
+index 00000000..5408bc32
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift
-@@ -0,0 +1,500 @@
+@@ -0,0 +1,565 @@
 +import Foundation
 +import SwiftUI
 +
@@ -682,6 +682,71 @@ index 00000000..a6453b58
 +        formatter.dateFormat = "yyyy-MM-dd"
 +        formatter.timeZone = TimeZone(identifier: "UTC")
 +        return String(released.prefix(10)) <= formatter.string(from: today)
++    }
++}
++
++// MARK: - Fork: an episode ends at its own length
++
++/// Fork: Infuse hands back only a position, so whether an episode was watched used to be judged against
++/// the show's listed runtime. An episode shorter than that (Picard S2E5 runs 41:18; the show is listed at
++/// 50 min) came back short of 85% and short of the last 5 minutes, so it kept a resume point at its very
++/// last second. Every later play then opened Infuse at the end, which closed straight away and dropped
++/// back to Nuvio, on every device the progress synced to.
++///
++/// Now an episode is measured against its own runtime from TMDB, looked up while Infuse plays and kept
++/// per episode, and counts as watched once handed back within its last 2 minutes. An episode that was
++/// already stuck that way (Infuse handed it back right where it was told to resume, late in the episode)
++/// is marked watched as well. Films keep `InfuseUpNext.reachedEnd`.
++enum ForkEpisodeRuntime {
++    /// Handed back within this many seconds of the episode's end counts as watched.
++    static let finishedWithinSeconds: Double = 120
++    /// A resume point at least this far in, with nothing played after it, means the episode was over.
++    static let resumeAtEndFraction = 0.8
++    /// How close to the resume point the hand-back must be to count as "nothing played", in seconds.
++    static let resumeTolerance: Double = 2
++    private static let storeKey = "fork_episode_runtimes_v1"
++    private static let maxEntries = 400
++
++    static func key(meta: NuvioMeta, season: Int, episode: Int) -> String {
++        "\(meta.streamId):\(season):\(episode)"
++    }
++
++    /// The episode's own runtime in seconds, if it has been looked up.
++    static func cached(meta: NuvioMeta, season: Int, episode: Int) -> Double? {
++        let stored = UserDefaults.standard.dictionary(forKey: storeKey) as? [String: Double]
++        return stored?[key(meta: meta, season: season, episode: episode)].flatMap { $0 > 0 ? $0 : nil }
++    }
++
++    /// Looks the runtime up on TMDB (once per episode) while Infuse plays, so it is ready when Infuse
++    /// hands back. The cache survives tvOS closing Nuvio in the meantime.
++    static func prefetch(meta: NuvioMeta, season: Int, episode: Int) {
++        guard season > 0, episode > 0, cached(meta: meta, season: season, episode: episode) == nil else { return }
++        let entry = key(meta: meta, season: season, episode: episode)
++        Task.detached(priority: .utility) {
++            guard let runtime = await TmdbDetailsService.fetchEpisodeRuntime(
++                for: meta, season: season, episode: episode
++            ) else { return }
++            var stored = (UserDefaults.standard.dictionary(forKey: storeKey) as? [String: Double]) ?? [:]
++            if stored.count >= maxEntries { stored.removeAll() }
++            stored[entry] = runtime
++            UserDefaults.standard.set(stored, forKey: storeKey)
++        }
++    }
++
++    /// Handed back within the last 2 minutes of `runtime` (or past it).
++    static func finished(position: Double?, runtime: Double?) -> Bool {
++        guard let position, position.isFinite, position > 0,
++              let runtime, runtime.isFinite, runtime > 0 else { return false }
++        return position >= runtime - finishedWithinSeconds
++    }
++
++    /// Infuse handed back where it was asked to resume (nothing played), and that resume point was late
++    /// in the episode: it was at the end, so the episode is over.
++    static func endedAtResume(position: Double?, start: Double?, runtime: Double?) -> Bool {
++        guard let position, position.isFinite, let start, start > 0,
++              abs(position - start) <= resumeTolerance,
++              let runtime, runtime.isFinite, runtime > 0 else { return false }
++        return start >= runtime * resumeAtEndFraction
 +    }
 +}
 +
