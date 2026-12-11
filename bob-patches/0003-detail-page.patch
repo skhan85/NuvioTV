@@ -1,3 +1,45 @@
+diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift b/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift
+index babc2cc3..5697c98c 100644
+--- a/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift
++++ b/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift
+@@ -35,6 +35,19 @@ final class StreamsRepository: ObservableObject {
+     private var activeRequestKey: String?
+     private var activeAddonManifestURLs: [URL]?
+     private var activeProfileID: String?
++    /// When the current request started. Its links are reused for the same episode
++    /// only while they are younger than `maxListReuseAge`: many sources hand out
++    /// signed links that stop working a few hours after they are made, and the app can
++    /// stay open for days (an episode opened again hours later failed in Infuse with
++    /// 403/404 until the Apple TV was restarted).
++    private var activeRequestStartedAt: Date?
++    nonisolated static let maxListReuseAge: TimeInterval = 30 * 60
++
++    /// True when a finished link list started at `startedAt` is too old to reuse.
++    nonisolated static func listIsTooOldToReuse(startedAt: Date?, now: Date = Date()) -> Bool {
++        guard let startedAt else { return true }
++        return now.timeIntervalSince(startedAt) > maxListReuseAge
++    }
+     nonisolated(unsafe) private var profileChangeObserver: NSObjectProtocol?
+     /// Counts discovery runs, so work left over from an earlier run of the
+     /// same request key can't change a newer one.
+@@ -384,11 +397,15 @@ final class StreamsRepository: ObservableObject {
+             activeProfileID: activeProfileID,
+             currentProfileID: currentProfileID),
+            current.hasResolvedTargets || current.isAnyLoading || current.emptyStateReason != nil {
+-            print("[StreamsRepo] skip reload key=\(key) groups=\(current.groups.count) loading=\(current.isAnyLoading)")
+-            return
++            if current.isAnyLoading || !Self.listIsTooOldToReuse(startedAt: activeRequestStartedAt) {
++                print("[StreamsRepo] skip reload key=\(key) groups=\(current.groups.count) loading=\(current.isAnyLoading)")
++                return
++            }
++            print("[StreamsRepo] reload key=\(key): the link list is over \(Int(Self.maxListReuseAge / 60)) min old")
+         }
+ 
+         activeRequestKey = key
++        activeRequestStartedAt = Date()
+         activeAddonManifestURLs = addonManifestURLs
+         activeProfileID = currentProfileID
+         state = StreamsDiscoveryState(
 diff --git a/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift b/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
 index 98ba548e..fe5bb494 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
@@ -780,3 +822,22 @@ index db3c6d39..0ca616b9 100644
  
          let targetId: String = {
              if let episode {
+diff --git a/tvosApp/NuvioTVTests/StreamsDiscoveryTests.swift b/tvosApp/NuvioTVTests/StreamsDiscoveryTests.swift
+index 58465779..e9a94073 100644
+--- a/tvosApp/NuvioTVTests/StreamsDiscoveryTests.swift
++++ b/tvosApp/NuvioTVTests/StreamsDiscoveryTests.swift
+@@ -454,6 +454,14 @@ final class StreamsDiscoveryTests: XCTestCase {
+             activeAddonManifestURLs: [], configuredAddonManifestURLs: [providerURL]))
+     }
+ 
++    func testLinkListIsReloadedOnceItIsOld() {
++        let start = Date(timeIntervalSince1970: 1_800_000_000)
++        XCTAssertTrue(StreamsRepository.listIsTooOldToReuse(startedAt: nil, now: start))
++        XCTAssertFalse(StreamsRepository.listIsTooOldToReuse(startedAt: start, now: start.addingTimeInterval(29 * 60)))
++        XCTAssertTrue(StreamsRepository.listIsTooOldToReuse(startedAt: start, now: start.addingTimeInterval(31 * 60)))
++        XCTAssertTrue(StreamsRepository.listIsTooOldToReuse(startedAt: start, now: start.addingTimeInterval(5 * 3600)))
++    }
++
+     func testSeasonEpisodeParsedFromVideoId() {
+         let se = StreamsRepository.seasonEpisode(fromVideoId: "tt0944947:2:5")
+         XCTAssertEqual(se.season, 2)
