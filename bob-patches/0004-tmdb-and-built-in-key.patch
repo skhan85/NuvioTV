@@ -1,38 +1,38 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift b/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
-index 4920be66..447787e0 100644
+index c50ccc41..452dcc0e 100644
 --- a/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
-@@ -238,8 +238,8 @@ enum TmdbDetailsService {
+@@ -238,7 +238,8 @@ enum TmdbDetailsService {
      ) async -> T {
          if requestContext != nil { return await operation() }
          let store = defaults ?? ProfileSettings.current
--        let rawKey = ProviderCredentialStore.string(forKey: SettingsKey.tmdbApiKey, in: store)?
--            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+-        let resolvedKey = Self.resolvedApiKey(in: store)
 +        // Fork: the snapshot also falls back to the built-in TMDB key.
-+        let rawKey = ForkSecrets.tmdbKey(ProviderCredentialStore.string(forKey: SettingsKey.tmdbApiKey, in: store))
++        let rawKey = ForkSecrets.tmdbKey(Self.resolvedApiKey(in: store))
          let keys = [
              SettingsKey.tmdbUseTrailers, SettingsKey.tmdbUseArtwork,
              SettingsKey.tmdbUseBasicInfo, SettingsKey.tmdbUseDetails,
-@@ -253,7 +253,8 @@ enum TmdbDetailsService {
+@@ -251,8 +252,9 @@ enum TmdbDetailsService {
+             (key, (store.object(forKey: key) as? Bool) ?? (key != SettingsKey.tmdbApplyToHome))
          })
          let context = RequestContext(
-             apiKey: rawKey.isEmpty ? nil : rawKey,
+-            apiKey: resolvedKey,
 -            isEnabled: (store.object(forKey: SettingsKey.tmdbEnabled) as? Bool) ?? false,
++            apiKey: rawKey.isEmpty ? nil : rawKey,
 +            // Fork: TMDB is on by default when a built-in key exists.
 +            isEnabled: (store.object(forKey: SettingsKey.tmdbEnabled) as? Bool) ?? !ForkSecrets.tmdbApiKey.isEmpty,
              language: TmdbMetadataLanguage.resolvedLanguage(in: store),
              flags: flags
          )
-@@ -294,14 +295,16 @@ enum TmdbDetailsService {
+@@ -308,12 +310,16 @@ enum TmdbDetailsService {
      static var currentApiKey: String? { apiKey }
      private static var apiKey: String? {
          if let requestContext { return requestContext.apiKey }
--        let key = ProviderCredentialStore.string(forKey: SettingsKey.tmdbApiKey, in: ProfileSettings.current)?
--            .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+-        return resolvedApiKey(in: ProfileSettings.current)
 +        // Fork: falls back to the TMDB key built into this fork (repository secret), so no key
 +        // has to be typed on the remote.
-+        let key = ForkSecrets.tmdbKey(ProviderCredentialStore.string(forKey: SettingsKey.tmdbApiKey, in: ProfileSettings.current))
-         return key.isEmpty ? nil : key
++        let key = ForkSecrets.tmdbKey(resolvedApiKey(in: ProfileSettings.current))
++        return key.isEmpty ? nil : key
      }
  
      private static var isEnabled: Bool {
@@ -43,7 +43,7 @@ index 4920be66..447787e0 100644
      }
  
      static var preferredLanguage: String {
-@@ -642,6 +645,474 @@ enum TmdbDetailsService {
+@@ -654,6 +660,474 @@ enum TmdbDetailsService {
          return result
      }
  
@@ -518,7 +518,7 @@ index 4920be66..447787e0 100644
      /// Fetches full season and episode listings from TMDB, enabling unreleased/TBD episodes
      /// and accurate episode thumbnails/titles for ongoing and announced TV series.
      static func fetchEpisodes(for meta: NuvioMeta) async -> [NuvioVideo]? {
-@@ -3021,3 +3492,25 @@ private struct TmdbVideoResult: Decodable {
+@@ -3032,3 +3506,25 @@ private struct TmdbVideoResult: Decodable {
      }
  }
  
