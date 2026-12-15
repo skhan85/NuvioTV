@@ -1,8 +1,11 @@
 name: Retry Runner Allocation Timeout
 
-# Automatically retries the build job if GitHub Actions hosted macOS runner pool
-# times out before allocating a runner ("The job was not acquired by Runner of type hosted").
-# Retries up to 6 attempts with progressive cooldown (2-5 minutes).
+# Automatically retries the build job when no GitHub Mac took it: either bob-fork-release.yml's
+# mac-watchdog cancelled the run after waiting (a cancelled run sends no failure email), or
+# GitHub dropped the job ("The job was not acquired by Runner of type hosted").
+# Retries up to 6 times with progressive cooldown (2-5 minutes). The watchdog leaves the last
+# attempt (7) to GitHub, so a long Mac outage still ends in one failure email; keep the two
+# numbers in step (LAST_ATTEMPT in bob-fork-release.yml).
 
 on:
   workflow_run:
@@ -16,7 +19,7 @@ permissions:
 jobs:
   auto-retry:
     runs-on: ubuntu-latest
-    if: github.event.workflow_run.conclusion == 'failure' && github.event.workflow_run.run_attempt <= 6
+    if: (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'cancelled') && github.event.workflow_run.run_attempt <= 6
     steps:
       - name: Check for runner allocation timeout and retry
         env:
@@ -48,7 +51,9 @@ jobs:
           should_retry=false
           for job_id in ${job_ids}; do
             msg="$(gh api "repos/${GITHUB_REPOSITORY}/check-runs/${job_id}/annotations" --jq '.[].message' 2>/dev/null || true)"
-            if echo "${msg}" | grep -qi "not acquired by Runner"; then
+            # GitHub's own message, or the watchdog's when it cancelled the run for a retry. Other
+            # cancels (the patch-conflict grace period, by hand) carry neither and are left alone.
+            if echo "${msg}" | grep -qiE "not acquired by Runner|No GitHub Mac took this build"; then
               should_retry=true
               break
             fi
@@ -56,7 +61,7 @@ jobs:
           if [[ "${should_retry}" == "true" ]]; then
             wait_s=$(( 120 * RUN_ATTEMPT ))
             if (( wait_s > 300 )); then wait_s=300; fi
-            echo "Job failed due to GitHub hosted runner pool timeout (attempt ${RUN_ATTEMPT}/6). Waiting ${wait_s}s before retrying..."
+            echo "No GitHub Mac took the build (attempt ${RUN_ATTEMPT}/7). Waiting ${wait_s}s before retrying..."
             sleep "${wait_s}"
             if is_superseded; then
               exit 0
@@ -70,4 +75,4 @@ jobs:
             done
             exit 1
           fi
-          echo "Failure was not due to runner allocation timeout; not retrying automatically."
+          echo "The run did not end for want of a Mac; not retrying automatically."
