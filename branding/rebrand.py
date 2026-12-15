@@ -480,6 +480,25 @@ def ios(root: Path):
         rebrand_strings_xml(xml)
 
 
+# Upstream (bobsupra/NuvioTVOS 651b209, Dec 2026) plays Nuvio's Lottie launch animation over the
+# launch splash: the Nuvio play symbol forms and the letters N-U-V-I-O are drawn in. It is vector
+# data, so the artwork copied above can't cover it. The file stays (the project lists it as a
+# resource), but its content is swapped for a stub that the splash can't read as an animation,
+# so the splash falls back to the still launch banner (tv-launch-banner.png, KhanFliX) or, with
+# Nuvio Branding off, the still wordmark (KhanFliX).
+TV_LAUNCH_ANIMATION = "tvosApp/NuvioTV/Resources/LaunchAnimation/NuvioLaunchAnimation.json"
+TV_LAUNCH_ANIMATION_STUB = '{"khanflix": "The Nuvio launch animation is removed at build time; the still KhanFliX splash shows instead."}\n'
+
+
+def rebrand_tvos_launch_animation(root: Path):
+    path = root / TV_LAUNCH_ANIMATION
+    if not path.is_file():
+        return
+    if path.read_text(encoding="utf-8") != TV_LAUNCH_ANIMATION_STUB:
+        path.write_text(TV_LAUNCH_ANIMATION_STUB, encoding="utf-8")
+        note(path, 1)
+
+
 def tvos(root: Path):
     app = root / "tvosApp/NuvioTV"
     brand = "tvosApp/NuvioTV/Images.xcassets/AppIcon.brandassets"
@@ -534,6 +553,7 @@ def tvos(root: Path):
         rebrand_swift(swift)
     rebrand_tvos_theme(root)
     rebrand_tvos_swift_copy(root)
+    rebrand_tvos_launch_animation(root)
 
 
 def main():
