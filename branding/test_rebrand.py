@@ -183,5 +183,26 @@ struct Demo {
             self.assertEqual(login_out.count("RadialGradient("), 1)
 
 
+    def test_tvos_nuvio_launch_animation_is_replaced_with_a_stub_the_splash_cannot_play(self):
+        import json
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            anim = root / rebrand.TV_LAUNCH_ANIMATION
+            anim.parent.mkdir(parents=True)
+            anim.write_text('{"v":"5.7.4","fr":60,"ip":0,"op":72,"w":1080,"h":1080,'
+                            '"layers":[{"nm":"N"},{"nm":"U"},{"nm":"V"},{"nm":"I"},{"nm":"O"},{"nm":"Aqua"}]}',
+                            encoding="utf-8")
+            rebrand.changed.clear()
+            rebrand.rebrand_tvos_launch_animation(root)
+            rebrand.rebrand_tvos_launch_animation(root)
+            data = json.loads(anim.read_text(encoding="utf-8"))
+            # No layers: the splash's wordmark animation needs the N-U-V-I-O layers, and Lottie
+            # needs version, frame and layer keys, so both fall back to the still KhanFliX art.
+            self.assertNotIn("layers", data)
+            self.assertNotIn("v", data)
+            self.assertEqual(rebrand.changed[str(anim)], 1)
+            # A tree without the file (older upstream) is left alone.
+            rebrand.rebrand_tvos_launch_animation(Path(d) / "missing")
+
 if __name__ == "__main__":
     unittest.main()

@@ -20,5 +20,10 @@ banners and the launch-screen logo). `assets/icon-source-1024.png` is the origin
 `make_assets.py` is the script that made the other sizes from it (run it in a folder holding
 that file as `khanflix-icon-1024.png`, with the path to Inter in it adjusted).
 
+On Apple TV, upstream also plays Nuvio's Lottie launch animation over the splash (the Nuvio
+symbol and the letters N-U-V-I-O). Being vector data, artwork can't cover it, so `rebrand.py`
+swaps that JSON for a stub the app can't play, and the still KhanFliX banner (or, with Nuvio
+Branding off, the KhanFliX wordmark) shows instead.
+
 The launch-screen logo and Top Shelf banners use the triangle-K logo, redrawn as shapes by
 `mark.py` (saved as `assets/logo-mark.png`) next to white "KHANFLIX" lettering.
