@@ -45,6 +45,7 @@ jobs:
             --upstream-url "${UPSTREAM_URL}" \
             --upstream-branch "${UPSTREAM_BRANCH}" \
             --patches bob-patches || rc=$?
+          python3 scripts/patch_health_summary.py "${rc}" || true
           if [[ $rc -eq 2 ]]; then
             echo "::warning::Semantic conflict requires Layer 2 resolver (local auto_patch_agent); leaving bob-patches unchanged."
             echo "### Semantic conflict requires Layer 2" >> "${GITHUB_STEP_SUMMARY}"
