@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift b/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
-index 63ef1704..a3a39995 100644
+index 63ef1704..c0a03a1c 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
 @@ -109,6 +109,7 @@ final class ASSRenderCoordinator {
@@ -18,34 +18,14 @@ index 63ef1704..a3a39995 100644
          reloadInFlightRevision = nil
          requiredReloadPasses = 0
          loadedDialogueTimeline.removeAll(keepingCapacity: false)
-@@ -673,7 +675,15 @@ final class ASSRenderCoordinator {
+@@ -673,7 +675,6 @@ final class ASSRenderCoordinator {
          lastPublishedSnapshot = nil
          lastPublishedTarget = nil
      }
-+    private func rememberPublishedSnapshot(_ snapshot: ASSRenderSnapshot, target: RenderTarget) {
-+        lastPublishedSnapshot = snapshot
-+        lastPublishedTarget = target
-+    }
- 
-+    private func resetPublishedSnapshot() {
-+        lastPublishedSnapshot = nil
-+        lastPublishedTarget = nil
-+    }
+-
      private func resetSnapshotCache() {
          latestRequestedTarget = nil
      }
-@@ -817,6 +827,11 @@ final class ASSRenderCoordinator {
-         return clock
-     }
- 
-+    private var isSettlingJump: Bool {
-+        guard let jump = lastJump else { return false }
-+        return CACurrentMediaTime() - jump.at < Self.jumpSettleSeconds
-+    }
-+
-     private func recordJump(from: Double, to: Double) {
-         lastJump = (from, to, CACurrentMediaTime())
-         playbackRevision &+= 1
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift b/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
 index 954172dd..832f7eb5 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
