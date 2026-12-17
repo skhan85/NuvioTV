@@ -1,8 +1,8 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift b/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
-index 5e70b5a9..af6539e1 100644
+index 63ef1704..a3a39995 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
-@@ -107,6 +107,7 @@ final class ASSRenderCoordinator {
+@@ -109,6 +109,7 @@ final class ASSRenderCoordinator {
  
      func setSubtitleDelay(_ seconds: Double) {
          subtitleDelaySeconds = seconds
@@ -10,65 +10,31 @@ index 5e70b5a9..af6539e1 100644
          let target = currentPlaybackTime() - seconds
          requestRender(at: target)
      }
-@@ -210,6 +211,7 @@ final class ASSRenderCoordinator {
-         isRendering = false
+@@ -213,6 +214,7 @@ final class ASSRenderCoordinator {
+         inFlightTarget = nil
          pendingRender = nil
          reloadRevision &+= 1
 +        playbackRevision &+= 1
          reloadInFlightRevision = nil
          requiredReloadPasses = 0
          loadedDialogueTimeline.removeAll(keepingCapacity: false)
-@@ -554,6 +556,7 @@ final class ASSRenderCoordinator {
-            latestRequestedTarget.rendererGeneration == generation,
-            latestRequestedTarget.rendererID == rendererID,
-            latestRequestedTarget.timelineRevision == timelineRevision,
-+           latestRequestedTarget.playbackRevision == playbackRevision,
-            latestRequestedTarget.validity.contains(offset) {
-             return RenderTarget(
-                 offset: offset,
-@@ -561,7 +564,8 @@ final class ASSRenderCoordinator {
-                 validity: latestRequestedTarget.validity,
-                 rendererGeneration: generation,
-                 rendererID: rendererID,
--                timelineRevision: timelineRevision
-+                timelineRevision: timelineRevision,
-+                playbackRevision: playbackRevision
-             )
-         }
- 
-@@ -572,7 +576,8 @@ final class ASSRenderCoordinator {
-             validity: state.validity,
-             rendererGeneration: generation,
-             rendererID: rendererID,
--            timelineRevision: timelineRevision
-+            timelineRevision: timelineRevision,
-+            playbackRevision: playbackRevision
-         )
+@@ -673,7 +675,15 @@ final class ASSRenderCoordinator {
+         lastPublishedSnapshot = nil
+         lastPublishedTarget = nil
      }
- 
-@@ -599,10 +604,20 @@ final class ASSRenderCoordinator {
-             rendererGeneration: target.rendererGeneration,
-             rendererID: target.rendererID
-         )
--        lastPublishedSnapshot = cleared
-+        rememberPublishedSnapshot(cleared, target: target)
-         reloadSignal.send(.frameRendered(cleared))
-     }
- 
 +    private func rememberPublishedSnapshot(_ snapshot: ASSRenderSnapshot, target: RenderTarget) {
 +        lastPublishedSnapshot = snapshot
 +        lastPublishedTarget = target
 +    }
-+
+ 
 +    private func resetPublishedSnapshot() {
 +        lastPublishedSnapshot = nil
 +        lastPublishedTarget = nil
 +    }
-+
      private func resetSnapshotCache() {
          latestRequestedTarget = nil
      }
-@@ -746,8 +761,14 @@ final class ASSRenderCoordinator {
+@@ -817,6 +827,11 @@ final class ASSRenderCoordinator {
          return clock
      }
  
@@ -79,10 +45,7 @@ index 5e70b5a9..af6539e1 100644
 +
      private func recordJump(from: Double, to: Double) {
          lastJump = (from, to, CACurrentMediaTime())
-+        playbackRevision &+= 1
-     }
- 
-     private static func fontsDirectory(itemID: String) -> URL {
+         playbackRevision &+= 1
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift b/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
 index 954172dd..832f7eb5 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
