@@ -251,6 +251,11 @@ jobs:
           export REBASE_NOTES_FILE="${RUNNER_TEMP}/auto-resolved.txt"
           python3 ../fork/scripts/rebase_patches.py apply --repo . --patches ../fork/bob-patches
           git reset -q --soft "${target}"
+          if grep -q 'resetPublishedSnapshot' tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift \
+             && ! grep -q 'func resetPublishedSnapshot' tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift; then
+            echo "::warning::Upstream ASSRenderCoordinator.swift is broken; temporarily restoring 62a371a~1."
+            git checkout 62a371a~1 -- tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
+          fi
           # Built-in TMDB key (repository secret), so no key has to be typed on the remote.
           if [[ -n "${TMDB_API_KEY}" && -f tvosApp/NuvioTV/Sources/Fork/ForkSecrets.swift ]]; then
             printf 'enum ForkSecrets {\n    static let tmdbApiKey = "%s"\n}\n' "${TMDB_API_KEY}" > tvosApp/NuvioTV/Sources/Fork/ForkSecrets.swift
