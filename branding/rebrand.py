@@ -526,7 +526,10 @@ def tvos(root: Path):
     alt_art = {
         "tv-wordmark-wide.png": [f"{xc}/NuvioWordmark.imageset/NuvioWordmark.png"],
         "tv-launch-banner.png": ["tvosApp/NuvioTV/NuvioLaunchBanner.png"],
-        "tv-player-icon.png": [f"{xc}/player_nuvio.imageset/player_nuvio.png"],
+        "tv-player-icon.png": [
+            f"{xc}/player_nuvio.imageset/player_nuvio.png",
+            f"{xc}/player_nuvio_liquidglass.imageset/player_nuvio_liquidglass.png",
+        ],
         "tv-player-icon-original.png": [f"{xc}/player_nuvio_original.imageset/player_nuvio_original.png"],
         "tv-player-icon-arctic-blue.png": [f"{xc}/player_nuvio_arcticblue.imageset/player_nuvio_arcticblue.png"],
         "tv-player-icon-copper.png": [f"{xc}/player_nuvio_copper.imageset/player_nuvio_copper.png"],
@@ -539,10 +542,26 @@ def tvos(root: Path):
         "tv-icon-emerald-256.png": [f"{xc}/NuvioIconPreviewEmerald.imageset/preview.png"],
         "tv-icon-graphite-256.png": [f"{xc}/NuvioIconPreviewGraphite.imageset/preview.png"],
         "tv-icon-rose-gold-256.png": [f"{xc}/NuvioIconPreviewRoseGold.imageset/preview.png"],
-        "tv-icon-back.png": [f"{xc}/NuvioIcon{v}.imagestack/Back.{layer}/content.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold")],
-        "tv-icon@2x-back.png": [f"{xc}/NuvioIcon{v}.imagestack/Back.{layer}/content@2x.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold")],
-        "tv-icon-front.png": [f"{xc}/NuvioIcon{v}.imagestack/Front.{layer}/content.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold")],
-        "tv-icon@2x-front.png": [f"{xc}/NuvioIcon{v}.imagestack/Front.{layer}/content@2x.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold")],
+        "tv-icon-back.png": [
+            f"{xc}/BrandIconSeasonal.imagestack/Back.{layer}/content.png",
+            *[f"{xc}/NuvioIcon{v}.imagestack/Back.{layer}/content.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold", "LiquidGlass")],
+            *[f"{xc}/NuvioIcon{v}Seasonal.imagestack/Back.{layer}/content.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold", "LiquidGlass")],
+        ],
+        "tv-icon@2x-back.png": [
+            f"{xc}/BrandIconSeasonal.imagestack/Back.{layer}/content@2x.png",
+            *[f"{xc}/NuvioIcon{v}.imagestack/Back.{layer}/content@2x.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold", "LiquidGlass")],
+            *[f"{xc}/NuvioIcon{v}Seasonal.imagestack/Back.{layer}/content@2x.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold", "LiquidGlass")],
+        ],
+        "tv-icon-front.png": [
+            f"{xc}/BrandIconSeasonal.imagestack/Front.{layer}/content.png",
+            *[f"{xc}/NuvioIcon{v}.imagestack/Front.{layer}/content.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold", "LiquidGlass")],
+            *[f"{xc}/NuvioIcon{v}Seasonal.imagestack/Front.{layer}/content.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold", "LiquidGlass")],
+        ],
+        "tv-icon@2x-front.png": [
+            f"{xc}/BrandIconSeasonal.imagestack/Front.{layer}/content@2x.png",
+            *[f"{xc}/NuvioIcon{v}.imagestack/Front.{layer}/content@2x.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold", "LiquidGlass")],
+            *[f"{xc}/NuvioIcon{v}Seasonal.imagestack/Front.{layer}/content@2x.png" for v in ("Original", "ArcticBlue", "Copper", "Emerald", "Graphite", "RoseGold", "LiquidGlass")],
+        ],
     }
     install_art(root, alt_art, optional=set(alt_art.keys()) | {t for ts in alt_art.values() for t in ts})
     must_replace(app / "Info.plist", "<string>Nuvio TV</string>", f"<string>{NEW}</string>")
