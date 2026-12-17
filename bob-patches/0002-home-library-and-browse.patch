@@ -1,5 +1,90 @@
+diff --git a/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift b/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
+index 5e70b5a9..af6539e1 100644
+--- a/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
++++ b/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
+@@ -107,6 +107,7 @@ final class ASSRenderCoordinator {
+ 
+     func setSubtitleDelay(_ seconds: Double) {
+         subtitleDelaySeconds = seconds
++        playbackRevision &+= 1
+         let target = currentPlaybackTime() - seconds
+         requestRender(at: target)
+     }
+@@ -210,6 +211,7 @@ final class ASSRenderCoordinator {
+         isRendering = false
+         pendingRender = nil
+         reloadRevision &+= 1
++        playbackRevision &+= 1
+         reloadInFlightRevision = nil
+         requiredReloadPasses = 0
+         loadedDialogueTimeline.removeAll(keepingCapacity: false)
+@@ -554,6 +556,7 @@ final class ASSRenderCoordinator {
+            latestRequestedTarget.rendererGeneration == generation,
+            latestRequestedTarget.rendererID == rendererID,
+            latestRequestedTarget.timelineRevision == timelineRevision,
++           latestRequestedTarget.playbackRevision == playbackRevision,
+            latestRequestedTarget.validity.contains(offset) {
+             return RenderTarget(
+                 offset: offset,
+@@ -561,7 +564,8 @@ final class ASSRenderCoordinator {
+                 validity: latestRequestedTarget.validity,
+                 rendererGeneration: generation,
+                 rendererID: rendererID,
+-                timelineRevision: timelineRevision
++                timelineRevision: timelineRevision,
++                playbackRevision: playbackRevision
+             )
+         }
+ 
+@@ -572,7 +576,8 @@ final class ASSRenderCoordinator {
+             validity: state.validity,
+             rendererGeneration: generation,
+             rendererID: rendererID,
+-            timelineRevision: timelineRevision
++            timelineRevision: timelineRevision,
++            playbackRevision: playbackRevision
+         )
+     }
+ 
+@@ -599,10 +604,20 @@ final class ASSRenderCoordinator {
+             rendererGeneration: target.rendererGeneration,
+             rendererID: target.rendererID
+         )
+-        lastPublishedSnapshot = cleared
++        rememberPublishedSnapshot(cleared, target: target)
+         reloadSignal.send(.frameRendered(cleared))
+     }
+ 
++    private func rememberPublishedSnapshot(_ snapshot: ASSRenderSnapshot, target: RenderTarget) {
++        lastPublishedSnapshot = snapshot
++        lastPublishedTarget = target
++    }
++
++    private func resetPublishedSnapshot() {
++        lastPublishedSnapshot = nil
++        lastPublishedTarget = nil
++    }
++
+     private func resetSnapshotCache() {
+         latestRequestedTarget = nil
+     }
+@@ -746,8 +761,14 @@ final class ASSRenderCoordinator {
+         return clock
+     }
+ 
++    private var isSettlingJump: Bool {
++        guard let jump = lastJump else { return false }
++        return CACurrentMediaTime() - jump.at < Self.jumpSettleSeconds
++    }
++
+     private func recordJump(from: Double, to: Double) {
+         lastJump = (from, to, CACurrentMediaTime())
++        playbackRevision &+= 1
+     }
+ 
+     private static func fontsDirectory(itemID: String) -> URL {
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift b/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
-index 954172dda..832f7eb5c 100644
+index 954172dd..832f7eb5 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
 +++ b/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
 @@ -2267,7 +2267,8 @@ final class CinemetaCatalogRepository: CatalogRepository {
@@ -72,7 +157,7 @@ index 954172dda..832f7eb5c 100644
                      guard seen.insert(meta.id).inserted else { continue }
                      cacheCatalogMetadata(meta)
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift b/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift
-index 95d4ec175..557861add 100644
+index 95d4ec17..557861ad 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift
 +++ b/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift
 @@ -491,7 +491,7 @@ struct CollectionSourceResolver {
@@ -86,7 +171,7 @@ index 95d4ec175..557861add 100644
  
 diff --git a/tvosApp/NuvioTV/Sources/Fork/BillboardFork.swift b/tvosApp/NuvioTV/Sources/Fork/BillboardFork.swift
 new file mode 100644
-index 000000000..ce85e7f40
+index 00000000..ce85e7f4
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/BillboardFork.swift
 @@ -0,0 +1,182 @@
@@ -274,7 +359,7 @@ index 000000000..ce85e7f40
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/FeedbackFork.swift b/tvosApp/NuvioTV/Sources/Fork/FeedbackFork.swift
 new file mode 100644
-index 000000000..3effecf38
+index 00000000..3effecf3
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/FeedbackFork.swift
 @@ -0,0 +1,88 @@
@@ -368,7 +453,7 @@ index 000000000..3effecf38
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
 new file mode 100644
-index 000000000..060f93266
+index 00000000..060f9326
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
 @@ -0,0 +1,526 @@
@@ -900,7 +985,7 @@ index 000000000..060f93266
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift b/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift
 new file mode 100644
-index 000000000..f7933e1bb
+index 00000000..f7933e1b
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift
 @@ -0,0 +1,418 @@
@@ -1324,7 +1409,7 @@ index 000000000..f7933e1bb
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/KidsFork.swift b/tvosApp/NuvioTV/Sources/Fork/KidsFork.swift
 new file mode 100644
-index 000000000..eae7d8bb1
+index 00000000..eae7d8bb
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/KidsFork.swift
 @@ -0,0 +1,153 @@
@@ -1483,7 +1568,7 @@ index 000000000..eae7d8bb1
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/LanguagesFork.swift b/tvosApp/NuvioTV/Sources/Fork/LanguagesFork.swift
 new file mode 100644
-index 000000000..cb3e4bcc1
+index 00000000..cb3e4bcc
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/LanguagesFork.swift
 @@ -0,0 +1,175 @@
@@ -1664,7 +1749,7 @@ index 000000000..cb3e4bcc1
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift b/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift
 new file mode 100644
-index 000000000..a6743be07
+index 00000000..a6743be0
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift
 @@ -0,0 +1,612 @@
@@ -2282,7 +2367,7 @@ index 000000000..a6743be07
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/PlaySomethingFork.swift b/tvosApp/NuvioTV/Sources/Fork/PlaySomethingFork.swift
 new file mode 100644
-index 000000000..ebcc52023
+index 00000000..ebcc5202
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/PlaySomethingFork.swift
 @@ -0,0 +1,91 @@
@@ -2379,7 +2464,7 @@ index 000000000..ebcc52023
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/SpeedFork.swift b/tvosApp/NuvioTV/Sources/Fork/SpeedFork.swift
 new file mode 100644
-index 000000000..df14cfb1d
+index 00000000..df14cfb1
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/SpeedFork.swift
 @@ -0,0 +1,241 @@
@@ -2626,7 +2711,7 @@ index 000000000..df14cfb1d
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/StyleFork.swift b/tvosApp/NuvioTV/Sources/Fork/StyleFork.swift
 new file mode 100644
-index 000000000..30193e4ed
+index 00000000..30193e4e
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/StyleFork.swift
 @@ -0,0 +1,219 @@
@@ -2851,7 +2936,7 @@ index 000000000..30193e4ed
 +#endif
 diff --git a/tvosApp/NuvioTV/Sources/Fork/WhatsNewFork.swift b/tvosApp/NuvioTV/Sources/Fork/WhatsNewFork.swift
 new file mode 100644
-index 000000000..81f6f1f24
+index 00000000..81f6f1f2
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/WhatsNewFork.swift
 @@ -0,0 +1,135 @@
@@ -2991,7 +3076,7 @@ index 000000000..81f6f1f24
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
-index f2923dc6c..c89f90354 100644
+index f2923dc6..c89f9035 100644
 --- a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 +++ b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 @@ -9,6 +9,7 @@ import SwiftUI
@@ -4084,7 +4169,7 @@ index f2923dc6c..c89f90354 100644
                              .foregroundColor(.white.opacity(contrast.secondaryTextOpacity(0.66)))
                              .lineLimit(1)
 diff --git a/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift b/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
-index 7224631fc..f78e5d432 100644
+index 7224631f..f78e5d43 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
 @@ -20,7 +20,9 @@ struct NativeTopBarClock: View {
@@ -4243,7 +4328,7 @@ index 7224631fc..f78e5d432 100644
                          container.trailingAnchor.constraint(lessThanOrEqualTo: target.trailingAnchor)
                      ]
 diff --git a/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift b/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
-index e797643dd..f26b8e15d 100644
+index e797643d..f26b8e15 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
 @@ -270,6 +270,9 @@ struct PosterCard: View {
@@ -4603,7 +4688,7 @@ index e797643dd..f26b8e15d 100644
              }
          }
 diff --git a/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift b/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
-index 0eeee9ebd..e7d0b7d76 100644
+index 0eeee9eb..e7d0b7d7 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
 @@ -48,6 +48,7 @@ struct DiscoverSection: View {
@@ -4627,7 +4712,7 @@ index 0eeee9ebd..e7d0b7d76 100644
  
      @ViewBuilder
 diff --git a/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift b/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
-index 7e8bae773..4b29d4e26 100644
+index 7e8bae77..4b29d4e2 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
 @@ -39,6 +39,8 @@ struct CollectionFolderBrowseView: View {
@@ -4649,7 +4734,7 @@ index 7e8bae773..4b29d4e26 100644
                          meta: item,
                          externalFocus: $focusedItemID,
 diff --git a/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift b/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
-index 3fdd85de0..7c450eb4b 100644
+index 3fdd85de..7c450eb4 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
 @@ -827,6 +827,8 @@ struct TVCatalogRow: View {
@@ -4734,7 +4819,7 @@ index 3fdd85de0..7c450eb4b 100644
          } else if usesEmojiCover {
              emojiGlassCover
 diff --git a/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift b/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift
-index 07672d4b3..de1923f3b 100644
+index 07672d4b..de1923f3 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift
 @@ -270,6 +270,8 @@ public struct LibraryView: View {
