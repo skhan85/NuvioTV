@@ -1,8 +1,8 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift b/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
-index a69716ff..33d5dfb5 100644
+index 3294cc20..bbf245c2 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
-@@ -114,6 +114,7 @@ final class ASSRenderCoordinator {
+@@ -116,6 +116,7 @@ final class ASSRenderCoordinator {
  
      func setSubtitleDelay(_ seconds: Double) {
          subtitleDelaySeconds = seconds
@@ -10,7 +10,7 @@ index a69716ff..33d5dfb5 100644
          let target = currentPlaybackTime() - seconds
          requestRender(at: target)
      }
-@@ -220,6 +221,7 @@ final class ASSRenderCoordinator {
+@@ -223,6 +224,7 @@ final class ASSRenderCoordinator {
          inFlightTarget = nil
          pendingRender = nil
          reloadRevision &+= 1
@@ -18,7 +18,7 @@ index a69716ff..33d5dfb5 100644
          reloadInFlightRevision = nil
          requiredReloadPasses = 0
          installedFontKeys.removeAll(keepingCapacity: false)
-@@ -679,7 +681,6 @@ final class ASSRenderCoordinator {
+@@ -710,7 +712,6 @@ final class ASSRenderCoordinator {
          lastPublishedSnapshot = nil
          lastPublishedTarget = nil
      }
@@ -3019,7 +3019,7 @@ index 00000000..81f6f1f2
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
-index 79f45e34..c3fc986d 100644
+index 9045a52e..823d8fef 100644
 --- a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 +++ b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 @@ -9,6 +9,7 @@ import SwiftUI
@@ -3994,7 +3994,7 @@ index 79f45e34..c3fc986d 100644
      /// Featured titles for Grid View's automatic hero. Start with one item from
      /// each catalog for variety, then fill any remaining carousel slots from
      /// the catalog order without duplicates.
-@@ -18777,6 +19363,7 @@ final class TVHomeStore: ObservableObject {
+@@ -18778,6 +19364,7 @@ final class TVHomeStore: ObservableObject {
          plexCollectionSections: [TVHomeSection] = [],
          resetFocusIfEmpty: Bool
      ) async {
@@ -4002,7 +4002,7 @@ index 79f45e34..c3fc986d 100644
          pendingDeferredPublicationTask?.cancel()
          pendingDeferredPublicationTask = nil
          pendingMainPublicationTask?.cancel()
-@@ -19195,6 +19782,7 @@ struct TVCollectionFolderHeroView: View, Equatable {
+@@ -19196,6 +19783,7 @@ struct TVCollectionFolderHeroView: View, Equatable {
  }
  
  struct TVHeroView: View {
@@ -4010,7 +4010,7 @@ index 79f45e34..c3fc986d 100644
      let meta: NuvioMeta
      /// Continue Watching entry for this title, when one exists. Lets the hero
      /// say which episode is in progress, how much is left, and show the
-@@ -19204,6 +19792,8 @@ struct TVHeroView: View {
+@@ -19205,6 +19793,8 @@ struct TVHeroView: View {
      /// Calendar cards intentionally do not carry spoiler reveal evidence.
      var continueIsNextEpisodeSpoilerRevealable: Bool = false
      var leadingPadding: CGFloat = TVLayout.rowLeading
@@ -4019,7 +4019,7 @@ index 79f45e34..c3fc986d 100644
      let onSelect: () -> Void
      @Environment(\.colorSchemeContrast) private var contrast
      @AppStorage(SettingsKey.homeLayout) private var homeLayout = "Modern"
-@@ -19253,6 +19843,11 @@ struct TVHeroView: View {
+@@ -19254,6 +19844,11 @@ struct TVHeroView: View {
          // up a line, so the name never has to be cut short in the hero's fixed height.
          let nameBelow = meta.logoUrl == nil ? nil : AniListMetaBuilder.nameUnderLogo(meta)
          VStack(alignment: .leading, spacing: 18) {
@@ -4031,7 +4031,7 @@ index 79f45e34..c3fc986d 100644
              if let logoUrl = meta.logoUrl {
                  CachedHeroLogo(url: logoUrl, title: meta.name, nameBelow: nameBelow, logoMaxHeight: nameBelow == nil ? 136 : 100)
                      .layoutPriority(nameBelow == nil ? 0 : 1)
-@@ -19263,6 +19858,14 @@ struct TVHeroView: View {
+@@ -19264,6 +19859,14 @@ struct TVHeroView: View {
                      .foregroundColor(.white)
              }
  
@@ -4046,7 +4046,7 @@ index 79f45e34..c3fc986d 100644
              TVHeroMetaLine(meta: meta, episodeLine: episodeLine, continueItem: continueItem)
  
              if let continueItem {
-@@ -19281,6 +19884,8 @@ struct TVHeroView: View {
+@@ -19282,6 +19885,8 @@ struct TVHeroView: View {
                          .lineLimit(nameBelow == nil ? 4 : 3)
                          .frame(maxWidth: 900, alignment: .leading)
                          .padding(.top, 4)
@@ -4055,7 +4055,7 @@ index 79f45e34..c3fc986d 100644
                  } else {
                      Text(description.wrappedEveryNWords(9))
                          .font(.appFont(size: 24, weight: .regular))
-@@ -19289,6 +19894,8 @@ struct TVHeroView: View {
+@@ -19290,6 +19895,8 @@ struct TVHeroView: View {
                          .lineLimit(nameBelow == nil ? 4 : 3)
                          .frame(maxWidth: 900, alignment: .leading)
                          .padding(.top, 4)
@@ -4064,7 +4064,7 @@ index 79f45e34..c3fc986d 100644
                  }
              }
          }
-@@ -19350,6 +19957,7 @@ extension TVHeroView: Equatable {
+@@ -19351,6 +19958,7 @@ extension TVHeroView: Equatable {
              && lhs.revealNextEpisodeSpoilers == rhs.revealNextEpisodeSpoilers
              && lhs.hideUnwatchedEpisodeDescriptions == rhs.hideUnwatchedEpisodeDescriptions
              && lhs.hideUnwatchedEpisodeTitles == rhs.hideUnwatchedEpisodeTitles
@@ -4072,7 +4072,7 @@ index 79f45e34..c3fc986d 100644
      }
  }
  
-@@ -20805,12 +21413,21 @@ struct TVHeroMetaLine: View {
+@@ -20806,12 +21414,21 @@ struct TVHeroMetaLine: View {
      }
  
      var body: some View {
@@ -4100,7 +4100,7 @@ index 79f45e34..c3fc986d 100644
  
          let badge = meta.statusBadgeLabel
          let isEpisodeMode = episodeRatingsIdentifier != nil
-@@ -20856,7 +21473,7 @@ struct TVHeroMetaLine: View {
+@@ -20857,7 +21474,7 @@ struct TVHeroMetaLine: View {
              if hasPrimary || showSecondLine {
                  VStack(alignment: .leading, spacing: 10) {
                      if hasPrimary {
