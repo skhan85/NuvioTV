@@ -536,7 +536,11 @@ def tvos(root: Path):
         "tv-player-icon-emerald.png": [f"{xc}/player_nuvio_emerald.imageset/player_nuvio_emerald.png"],
         "tv-player-icon-graphite.png": [f"{xc}/player_nuvio_graphite.imageset/player_nuvio_graphite.png"],
         "tv-player-icon-rose-gold.png": [f"{xc}/player_nuvio_rosegold.imageset/player_nuvio_rosegold.png"],
-        "tv-icon-original-256.png": [f"{xc}/NuvioIconPreviewOriginal.imageset/preview.png"],
+        "tv-icon-original-256.png": [
+            f"{xc}/NuvioIconPreviewOriginal.imageset/preview.png",
+            f"{xc}/NuvioIconPreviewClassic.imageset/preview.png",
+            f"{xc}/NuvioIconPreviewLiquidGlass.imageset/preview.png",
+        ],
         "tv-icon-arctic-blue-256.png": [f"{xc}/NuvioIconPreviewArcticBlue.imageset/preview.png"],
         "tv-icon-copper-256.png": [f"{xc}/NuvioIconPreviewCopper.imageset/preview.png"],
         "tv-icon-emerald-256.png": [f"{xc}/NuvioIconPreviewEmerald.imageset/preview.png"],
