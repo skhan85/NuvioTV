@@ -446,10 +446,10 @@ index 7aae4366..e449bdbc 100644
      enum Engine: String, Codable, Sendable { case aether, mpv }
 diff --git a/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift b/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift
 new file mode 100644
-index 00000000..5408bc32
+index 00000000..8fbff8b2
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift
-@@ -0,0 +1,565 @@
+@@ -0,0 +1,630 @@
 +import Foundation
 +import SwiftUI
 +
@@ -747,6 +747,71 @@ index 00000000..5408bc32
 +              abs(position - start) <= resumeTolerance,
 +              let runtime, runtime.isFinite, runtime > 0 else { return false }
 +        return start >= runtime * resumeAtEndFraction
++    }
++}
++
++// MARK: - Fork: end credits from IntroDB decide "finished"
++
++/// Fork: when IntroDB knows where a title's end credits start, an Infuse hand-back counts as
++/// finished only once it reached them: stopping in the credits marks it watched and offers Up Next,
++/// stopping in the last scene before them does not. Looked up while Infuse plays (like
++/// `ForkEpisodeRuntime`) and kept across launches. Without a usable time the older rules apply.
++enum ForkCreditsTiming {
++    /// Seconds before the credits start that still count as reaching them.
++    static let leadSeconds: Double = 10
++    private static let storeKey = "fork_credits_start_v1"
++    private static let maxEntries = 400
++
++    static func key(meta: NuvioMeta, season: Int?, episode: Int?) -> String {
++        if let season, let episode { return "\(meta.streamId):\(season):\(episode)" }
++        return meta.streamId
++    }
++
++    /// Where the end credits start, in seconds, if IntroDB had them. 0 is stored for "looked up,
++    /// none", so a title is asked about once.
++    static func cached(meta: NuvioMeta, season: Int?, episode: Int?) -> Double? {
++        let stored = UserDefaults.standard.dictionary(forKey: storeKey) as? [String: Double]
++        return stored?[key(meta: meta, season: season, episode: episode)].flatMap { $0 > 0 ? $0 : nil }
++    }
++
++    private static func isLookedUp(_ entry: String) -> Bool {
++        (UserDefaults.standard.dictionary(forKey: storeKey) as? [String: Double])?[entry] != nil
++    }
++
++    static func prefetch(meta: NuvioMeta, season: Int?, episode: Int?) {
++        let imdbId = meta.imdbId ?? (meta.id.hasPrefix("tt") ? meta.id : nil)
++        guard let imdbId else { return }
++        let entry = key(meta: meta, season: season, episode: episode)
++        guard !isLookedUp(entry) else { return }
++        let isMovie = !meta.isSeries
++        if !isMovie, season == nil || episode == nil { return }
++        Task.detached(priority: .utility) {
++            let intervals = await IntroDBSkipService.shared.intervals(
++                imdbId: imdbId, season: season, episode: episode, duration: nil, isMovie: isMovie
++            )
++            // Only IntroDB's own timings for this exact title, not ones guessed from the season.
++            let start = intervals
++                .filter { $0.provider == "introdb" && ($0.isEnding || $0.isMovieCredits) }
++                .map(\.startTime)
++                .min() ?? 0
++            var stored = (UserDefaults.standard.dictionary(forKey: storeKey) as? [String: Double]) ?? [:]
++            if stored.count >= maxEntries { stored.removeAll() }
++            stored[entry] = start
++            UserDefaults.standard.set(stored, forKey: storeKey)
++        }
++    }
++
++    /// Whether `position` reached the credits; nil when there is no usable credits time, so the
++    /// caller falls back to its own rule. A time outside the title's second half (another cut of
++    /// it) is not used.
++    static func finished(position: Double?, creditsStart: Double?, runtime: Double?) -> Bool? {
++        guard let position, position.isFinite, position > 0,
++              let creditsStart, creditsStart.isFinite, creditsStart > 0 else { return nil }
++        if let runtime, runtime.isFinite, runtime > 0,
++           creditsStart < runtime * 0.5 || creditsStart > runtime + 300 {
++            return nil
++        }
++        return position >= creditsStart - leadSeconds
 +    }
 +}
 +
