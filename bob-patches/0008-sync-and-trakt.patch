@@ -42,7 +42,7 @@ index 1f0f1cec..fe7097d4 100644
  
          let preferredLang = TmdbDetailsService.preferredLanguage
 diff --git a/tvosApp/NuvioTV/Sources/Core/Trakt/TraktAuthService.swift b/tvosApp/NuvioTV/Sources/Core/Trakt/TraktAuthService.swift
-index b5f3971e..4b646106 100644
+index 808d0488..9810bd19 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Trakt/TraktAuthService.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Trakt/TraktAuthService.swift
 @@ -1149,9 +1149,8 @@ enum RemoteTrackingState {

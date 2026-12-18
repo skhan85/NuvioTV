@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift b/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift
-index f8fb546d..c48c79a3 100644
+index 3f164d2d..308af905 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift
 @@ -287,6 +287,7 @@ struct NativeSearchView: View {
@@ -10,7 +10,7 @@ index f8fb546d..c48c79a3 100644
  
      var effectiveLayoutMode: TVOSKeyboardLayoutMode {
          if let forced = forcedLayoutMode {
-@@ -910,12 +911,16 @@ struct NativeSearchView: View {
+@@ -921,12 +922,16 @@ struct NativeSearchView: View {
  
      private var visibleResults: [NuvioMeta] {
          resultsMemo.update(viewModel.results, revision: viewModel.resultsRevision, hideUnreleased: hideUnreleased)
@@ -30,7 +30,7 @@ index f8fb546d..c48c79a3 100644
  
      private var isShowingBlockingLoading: Bool {
 diff --git a/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift b/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift
-index 3b2f13c7..201e1bc3 100644
+index ed5300ca..0db39bac 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift
 @@ -133,6 +133,7 @@ struct NetflixSearchView: View {
@@ -41,7 +41,7 @@ index 3b2f13c7..201e1bc3 100644
  
      @AppStorage("nuvio.keyboard.detectedLayout") private var detectedKeyboardMode: TVOSKeyboardLayoutMode = .linear
      @AppStorage(SettingsKey.useTopNavigation) private var useTopNavigation = false
-@@ -861,7 +862,10 @@ struct NetflixSearchView: View {
+@@ -907,7 +908,10 @@ struct NetflixSearchView: View {
  
      private var visibleResults: [NuvioMeta] {
          guard hideUnreleased else { return viewModel.results }

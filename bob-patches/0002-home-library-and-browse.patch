@@ -3019,7 +3019,7 @@ index 00000000..81f6f1f2
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
-index a6527ae0..efcabb43 100644
+index 79f45e34..c3fc986d 100644
 --- a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 +++ b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 @@ -9,6 +9,7 @@ import SwiftUI
@@ -4110,7 +4110,7 @@ index a6527ae0..efcabb43 100644
                              .foregroundColor(.white.opacity(contrast.secondaryTextOpacity(0.66)))
                              .lineLimit(1)
 diff --git a/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift b/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
-index 7224631f..f78e5d43 100644
+index 70b288ed..0f12b11b 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
 @@ -20,7 +20,9 @@ struct NativeTopBarClock: View {
@@ -4629,10 +4629,10 @@ index e797643d..f26b8e15 100644
              }
          }
 diff --git a/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift b/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
-index 0eeee9eb..e7d0b7d7 100644
+index 07f7c507..8578369d 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
-@@ -48,6 +48,7 @@ struct DiscoverSection: View {
+@@ -50,6 +50,7 @@ struct DiscoverSection: View {
      @Binding private var parentTransitionActive: Bool
      @AppStorage(SettingsKey.hideUnreleased) private var hideUnreleased = false
      @Environment(\.cardAppearance) private var cardAppearance
@@ -4640,7 +4640,7 @@ index 0eeee9eb..e7d0b7d7 100644
  
      init(
          onContentClick: @escaping (String, String) -> Void,
-@@ -276,7 +277,10 @@ struct DiscoverSection: View {
+@@ -319,7 +320,10 @@ struct DiscoverSection: View {
  
      private var visibleItems: [NuvioMeta] {
          itemsMemo.update(viewModel.items, revision: viewModel.itemsRevision, hideUnreleased: hideUnreleased)
