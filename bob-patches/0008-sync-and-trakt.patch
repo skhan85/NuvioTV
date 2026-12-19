@@ -1,8 +1,8 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/Sync/NuvioSyncService.swift b/tvosApp/NuvioTV/Sources/Core/Sync/NuvioSyncService.swift
-index 1f0f1cec..fe7097d4 100644
+index f6b335d6..2befc90f 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Sync/NuvioSyncService.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Sync/NuvioSyncService.swift
-@@ -4313,6 +4313,20 @@ final class NuvioAPIClient {
+@@ -4315,6 +4315,20 @@ final class NuvioAPIClient {
          }
      }
  
@@ -23,7 +23,7 @@ index 1f0f1cec..fe7097d4 100644
      func pushLibrary(
          session: AuthSession,
          remoteProfileId: Int,
-@@ -4328,7 +4342,7 @@ final class NuvioAPIClient {
+@@ -4330,7 +4344,7 @@ final class NuvioAPIClient {
                  "poster_shape": "POSTER",
                  "background": Self.jsonValue(item.meta.backgroundUrl),
                  "description": Self.jsonValue(item.meta.description),
@@ -32,7 +32,7 @@ index 1f0f1cec..fe7097d4 100644
                  "genres": item.meta.genres ?? [],
                  "addon_base_url": NSNull(),
                  "added_at": Self.milliseconds(from: item.addedAt)
-@@ -5387,7 +5401,7 @@ enum EpisodeMetadataEnrichment {
+@@ -5393,7 +5407,7 @@ enum EpisodeMetadataEnrichment {
              return nil
          }
  
