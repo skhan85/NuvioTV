@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift b/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
-index 64773278..c5202196 100644
+index 6477327..f7972a1 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
 @@ -2005,17 +2005,23 @@ struct AISubtitleTranslationSettings: Equatable {
@@ -357,7 +357,7 @@ index 64773278..c5202196 100644
                      value: audioLanguageSummary,
                      accentColor: accentColor
                  ) {
-@@ -19451,6 +19666,7 @@ private struct AdvancedSettingsView: View {
+@@ -19451,12 +19666,15 @@ private struct AdvancedSettingsView: View {
  
      @AppStorage(PlaybackTimelineRecorder.enabledKey) private var timelineEnabled = false
      @State private var showingPlaybackHistory = false
@@ -365,7 +365,15 @@ index 64773278..c5202196 100644
      @AppStorage(SettingsKey.fastNavigation) private var fastNavigation = false
      @AppStorage(SettingsKey.essentialModeEnabled) private var essentialModeEnabled = false
      @AppStorage(SettingsKey.playbackDiagnostics) private var playbackDiagnostics = false
-@@ -19534,6 +19750,14 @@ private struct AdvancedSettingsView: View {
+     @AppStorage(SettingsKey.playbackDebug) private var playbackDebug = false
+     @State private var isClearingCache = false
+     @State private var clearedCacheStatus: String?
++    @State private var forkFolderCacheSummary: String = ForkFolderCache.shared.statsSummary
++    @State private var forkFolderCacheCleared = false
+     @AppStorage(SettingsKey.focusHighlighter) private var focusHighlighter = false
+     @State private var continueWatchingRowDiagnostic: String?
+     @State private var lastTrailerDiagnostic: String = TrailerPlaybackDiagnostics.shared.settingsSummary
+@@ -19534,6 +19752,14 @@ private struct AdvancedSettingsView: View {
                      accentColor: accentColor,
                      action: { showingPlaybackHistory = true }
                  )
@@ -380,7 +388,23 @@ index 64773278..c5202196 100644
                  #endif
  
                  // Whether the app can hand its rows to the Top Shelf extension: a sideloaded
-@@ -19650,6 +19874,9 @@ private struct AdvancedSettingsView: View {
+@@ -19634,6 +19860,15 @@ private struct AdvancedSettingsView: View {
+                     accentColor: accentColor,
+                     action: clearCache
+                 )
++
++                // Fork: expose ForkFolderCache stats and clear action.
++                SettingsActionRow(
++                    title: "Folder Cache",
++                    subtitle: "In-memory cache for collection subfolders (\(forkFolderCacheSummary))",
++                    value: forkFolderCacheCleared ? "Cleared" : (ForkFolderCache.shared.entryCount == 0 ? "Empty" : "Clear"),
++                    accentColor: accentColor,
++                    action: clearForkFolderCache
++                )
+             }
+ 
+             SettingsGroup(title: L10n.string("subtitle_style_reset", fallback: "Reset"), subtitle: L10n.string("tvos_settings_clear_local_tvos_settings_saved_by_this_screen", fallback: "Clear local tvOS settings saved by this screen")) {
+@@ -19650,7 +19885,13 @@ private struct AdvancedSettingsView: View {
              .fullScreenCover(isPresented: $showingPlaybackHistory) {
                  PlaybackDiagnosticHistoryView(accentColor: accentColor)
              }
@@ -388,9 +412,30 @@ index 64773278..c5202196 100644
 +                ForkSpeedReportView()
 +            }
              #endif
++            .onAppear {
++                forkFolderCacheSummary = ForkFolderCache.shared.statsSummary
++            }
          }
      }
-@@ -25668,7 +25895,7 @@ private enum HomeCatalogOrderFocus: Hashable {
+ 
+@@ -19677,6 +19918,16 @@ private struct AdvancedSettingsView: View {
+         }
+     }
+ 
++    private func clearForkFolderCache() {
++        ForkFolderCache.shared.clear()
++        forkFolderCacheSummary = ForkFolderCache.shared.statsSummary
++        forkFolderCacheCleared = true
++        Task { @MainActor in
++            try? await Task.sleep(nanoseconds: 2_000_000_000)
++            forkFolderCacheCleared = false
++        }
++    }
++
+     private func resetSettings() {
+         // Reset only the active profile's settings, not other profiles'.
+         let defaults = ProfileSettings.current
+@@ -25668,7 +25919,7 @@ private enum HomeCatalogOrderFocus: Hashable {
  private struct HomeCatalogOrderSection: View {
      let accentColor: Color
      var scrollProxy: ScrollViewProxy? = nil
@@ -399,7 +444,7 @@ index 64773278..c5202196 100644
      @AppStorage(SettingsKey.homeAddonCatalogsVisible) private var showsAddonCatalogs = true
      private let catalogAutoRefreshOptions = ["Disabled", "15 Minutes", "30 Minutes", "1 Hour", "Always"]
      private let catalogOrderModeOptions = ["Custom Order", "Addon Order"]
-@@ -26921,8 +27148,7 @@ private enum StreamingServicesCollectionTemplate {
+@@ -26921,8 +27172,7 @@ private enum StreamingServicesCollectionTemplate {
  
      static func resolveLogoURLs() async -> [Int: String] {
          var resolved = fallbackLogoURLs
