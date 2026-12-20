@@ -1,8 +1,8 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift b/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
-index 3294cc20..bbf245c2 100644
+index 8dbbd2ed..ff76569c 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
-@@ -116,6 +116,7 @@ final class ASSRenderCoordinator {
+@@ -135,6 +135,7 @@ final class ASSRenderCoordinator {
  
      func setSubtitleDelay(_ seconds: Double) {
          subtitleDelaySeconds = seconds
@@ -10,15 +10,15 @@ index 3294cc20..bbf245c2 100644
          let target = currentPlaybackTime() - seconds
          requestRender(at: target)
      }
-@@ -223,6 +224,7 @@ final class ASSRenderCoordinator {
-         inFlightTarget = nil
-         pendingRender = nil
+@@ -250,6 +251,7 @@ final class ASSRenderCoordinator {
+         readyFrames.removeAll()
+         latestRequestIsScheduled = false
          reloadRevision &+= 1
 +        playbackRevision &+= 1
          reloadInFlightRevision = nil
          requiredReloadPasses = 0
          installedFontKeys.removeAll(keepingCapacity: false)
-@@ -710,7 +712,6 @@ final class ASSRenderCoordinator {
+@@ -1078,7 +1080,6 @@ final class ASSRenderCoordinator {
          lastPublishedSnapshot = nil
          lastPublishedTarget = nil
      }

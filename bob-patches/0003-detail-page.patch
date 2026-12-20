@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift b/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift
-index b9358f83..8057200b 100644
+index f65b8e69..37ce5316 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift
 +++ b/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift
 @@ -36,6 +36,19 @@ final class StreamsRepository: ObservableObject {
