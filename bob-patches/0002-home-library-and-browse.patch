@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift b/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
-index 8dbbd2ed..ff76569c 100644
+index 8dbbd2ed2..ff76569c7 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
 @@ -135,6 +135,7 @@ final class ASSRenderCoordinator {
@@ -27,7 +27,7 @@ index 8dbbd2ed..ff76569c 100644
          latestRequestedTarget = nil
      }
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift b/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
-index 954172dd..832f7eb5 100644
+index 954172dda..832f7eb5c 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
 +++ b/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
 @@ -2267,7 +2267,8 @@ final class CinemetaCatalogRepository: CatalogRepository {
@@ -100,7 +100,7 @@ index 954172dd..832f7eb5 100644
                      guard seen.insert(meta.id).inserted else { continue }
                      cacheCatalogMetadata(meta)
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift b/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift
-index 95d4ec17..557861ad 100644
+index 95d4ec175..557861add 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift
 +++ b/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift
 @@ -491,7 +491,7 @@ struct CollectionSourceResolver {
@@ -114,7 +114,7 @@ index 95d4ec17..557861ad 100644
  
 diff --git a/tvosApp/NuvioTV/Sources/Fork/BillboardFork.swift b/tvosApp/NuvioTV/Sources/Fork/BillboardFork.swift
 new file mode 100644
-index 00000000..ce85e7f4
+index 000000000..ce85e7f40
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/BillboardFork.swift
 @@ -0,0 +1,182 @@
@@ -302,7 +302,7 @@ index 00000000..ce85e7f4
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/FeedbackFork.swift b/tvosApp/NuvioTV/Sources/Fork/FeedbackFork.swift
 new file mode 100644
-index 00000000..3effecf3
+index 000000000..3effecf38
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/FeedbackFork.swift
 @@ -0,0 +1,88 @@
@@ -396,10 +396,10 @@ index 00000000..3effecf3
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
 new file mode 100644
-index 00000000..060f9326
+index 000000000..b8846c287
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
-@@ -0,0 +1,526 @@
+@@ -0,0 +1,553 @@
 +import SwiftUI
 +
 +// MARK: - Fork: Top 10 numerals
@@ -619,8 +619,9 @@ index 00000000..060f9326
 +            // films and shows alternating.
 +            async let kidsShows = TmdbDetailsService.fetchKidsPopular(mediaType: "tv")
 +            async let kidsMovies = TmdbDetailsService.fetchKidsPopular(mediaType: "movie")
-+            let allShows = await kidsShows.map(\.asMeta)
-+            let allMovies = await kidsMovies.map(\.asMeta)
++            let today = ContentReleasePolicy.todayIsoDay()
++            let allShows = await CinemaOnlyReleases.keepingOutAtHome(kidsShows.map(\.asMeta), today: today)
++            let allMovies = await CinemaOnlyReleases.keepingOutAtHome(kidsMovies.map(\.asMeta), today: today)
 +            shows = Array(allShows.prefix(10))
 +            movies = Array(allMovies.prefix(10))
 +            let moreShows = Array(allShows.dropFirst(10))
@@ -630,13 +631,13 @@ index 00000000..060f9326
 +                 index < moreShows.count ? moreShows[index] : nil].compactMap { $0 }
 +            }
 +        } else {
-+            async let showsList = TmdbDetailsService.fetchTrending(mediaType: "tv", window: "day", limit: 10)
-+            // Fork: films still in cinemas or not out yet don't count (all 20 of the day's
-+            // trending films are checked so ten home releases are usually left).
++            // Fork: shows not aired yet and films still in cinemas or not out yet don't count
++            // (all 20 of the day's trending titles are checked so ten home releases are usually left).
++            async let showsList = TmdbDetailsService.fetchTrending(mediaType: "tv", window: "day", limit: 20)
 +            async let moviesList = TmdbDetailsService.fetchTrending(mediaType: "movie", window: "day", limit: 20)
 +            async let weekList = TmdbDetailsService.fetchTrending(mediaType: "all", window: "week", limit: 20)
 +            let today = ContentReleasePolicy.todayIsoDay()
-+            shows = await showsList.map(\.asMeta)
++            shows = Array(await CinemaOnlyReleases.keepingOutAtHome(showsList.map(\.asMeta), today: today).prefix(10))
 +            movies = Array(await CinemaOnlyReleases.keepingOutAtHome(moviesList.map(\.asMeta), today: today).prefix(10))
 +            let topIds = Set((shows + movies).map(\.id))
 +            week = await CinemaOnlyReleases.keepingOutAtHome(
@@ -874,17 +875,43 @@ index 00000000..060f9326
 +        return !atHome
 +    }
 +
-+    /// Fork: the Top 10 Movies and Trending Now rows only list films people can watch at home:
-+    /// TMDB must show a digital, physical or TV release (types 4-6) on or before today. Films
-+    /// first out more than `windowDays` ago, and films TMDB can't answer for, stay in.
++    /// Fork: the Top 10 and Trending Now rows only list titles people can watch at home:
++    /// - Shows must have aired on or before today (`first_air_date <= today`).
++    /// - Films must have a TMDB digital, physical (DVD/Blu-ray/VHS) or TV release (types 4-6)
++    ///   on or before today. Older films (> `windowDays`) without TMDB home-release dates, and
++    ///   titles TMDB can't answer for (unless clearly unreleased), stay in.
 +    nonisolated static func isOutAtHome(_ meta: NuvioMeta, today: String) async -> Bool {
-+        guard meta.type.lowercased() == "movie", let todayDate = day(today) else { return true }
-+        guard let releases = await TmdbDetailsService.fetchMovieReleaseDates(for: meta) else { return true }
++        guard let todayDate = day(today) else { return true }
++        let type = meta.type.lowercased()
++        if type == "series" || type == "tv" {
++            if let aired = day(meta.released) ?? day(meta.releaseInfo) {
++                return aired <= todayDate
++            }
++            if let year = meta.year ?? meta.releaseInfo.flatMap({ Int($0.prefix(4)) }),
++               let currentYear = Int(today.prefix(4)) {
++                return year < currentYear
++            }
++            return false
++        }
++        guard type == "movie" else { return true }
++        guard let releases = await TmdbDetailsService.fetchMovieReleaseDates(for: meta) else {
++            return !ContentReleasePolicy.isUnreleased(meta, today: today)
++        }
 +        let days = releases.compactMap { release in day(release.date).map { (release.type, $0) } }
-+        guard let firstRelease = days.map(\.1).min() else { return true }
 +        if days.contains(where: { $0.0 >= 4 && $0.1 <= todayDate }) { return true }
++        if days.isEmpty {
++            if let released = day(meta.released) ?? day(meta.releaseInfo) {
++                return released <= todayDate && daysBetween(released, todayDate) > windowDays
++            }
++            if let year = meta.year ?? meta.releaseInfo.flatMap({ Int($0.prefix(4)) }),
++               let currentYear = Int(today.prefix(4)) {
++                return year < currentYear - 1
++            }
++            return false
++        }
 +        // Not out anywhere yet, or only in cinemas so far.
-+        return firstRelease <= todayDate && daysBetween(firstRelease, todayDate) > windowDays
++        let anchor = days.filter { $0.0 == 2 || $0.0 == 3 }.map(\.1).min() ?? days.map(\.1).min()!
++        return anchor <= todayDate && daysBetween(anchor, todayDate) > windowDays
 +    }
 +
 +    /// `metas` in their order, films not yet out at home left out (checked all at once).
@@ -928,7 +955,7 @@ index 00000000..060f9326
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift b/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift
 new file mode 100644
-index 00000000..f7933e1b
+index 000000000..f7933e1bb
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift
 @@ -0,0 +1,418 @@
@@ -1352,7 +1379,7 @@ index 00000000..f7933e1b
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/KidsFork.swift b/tvosApp/NuvioTV/Sources/Fork/KidsFork.swift
 new file mode 100644
-index 00000000..eae7d8bb
+index 000000000..eae7d8bb1
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/KidsFork.swift
 @@ -0,0 +1,153 @@
@@ -1511,7 +1538,7 @@ index 00000000..eae7d8bb
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/LanguagesFork.swift b/tvosApp/NuvioTV/Sources/Fork/LanguagesFork.swift
 new file mode 100644
-index 00000000..cb3e4bcc
+index 000000000..cb3e4bcc1
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/LanguagesFork.swift
 @@ -0,0 +1,175 @@
@@ -1692,7 +1719,7 @@ index 00000000..cb3e4bcc
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift b/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift
 new file mode 100644
-index 00000000..5ccf8fc0
+index 000000000..5ccf8fc02
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift
 @@ -0,0 +1,670 @@
@@ -2368,7 +2395,7 @@ index 00000000..5ccf8fc0
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/PlaySomethingFork.swift b/tvosApp/NuvioTV/Sources/Fork/PlaySomethingFork.swift
 new file mode 100644
-index 00000000..ebcc5202
+index 000000000..ebcc52023
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/PlaySomethingFork.swift
 @@ -0,0 +1,91 @@
@@ -2465,7 +2492,7 @@ index 00000000..ebcc5202
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/SpeedFork.swift b/tvosApp/NuvioTV/Sources/Fork/SpeedFork.swift
 new file mode 100644
-index 00000000..df14cfb1
+index 000000000..df14cfb1d
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/SpeedFork.swift
 @@ -0,0 +1,241 @@
@@ -2712,7 +2739,7 @@ index 00000000..df14cfb1
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/StyleFork.swift b/tvosApp/NuvioTV/Sources/Fork/StyleFork.swift
 new file mode 100644
-index 00000000..30193e4e
+index 000000000..30193e4ed
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/StyleFork.swift
 @@ -0,0 +1,219 @@
@@ -2937,7 +2964,7 @@ index 00000000..30193e4e
 +#endif
 diff --git a/tvosApp/NuvioTV/Sources/Fork/WhatsNewFork.swift b/tvosApp/NuvioTV/Sources/Fork/WhatsNewFork.swift
 new file mode 100644
-index 00000000..81f6f1f2
+index 000000000..81f6f1f24
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/WhatsNewFork.swift
 @@ -0,0 +1,135 @@
@@ -3077,7 +3104,7 @@ index 00000000..81f6f1f2
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
-index 734d973e..912d9353 100644
+index 734d973e2..912d9353b 100644
 --- a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 +++ b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 @@ -9,6 +9,7 @@ import SwiftUI
@@ -4201,7 +4228,7 @@ index 734d973e..912d9353 100644
                              .foregroundColor(.white.opacity(contrast.secondaryTextOpacity(0.66)))
                              .lineLimit(1)
 diff --git a/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift b/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
-index 70b288ed..0f12b11b 100644
+index 70b288ed9..0f12b11b3 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
 @@ -20,7 +20,9 @@ struct NativeTopBarClock: View {
@@ -4360,7 +4387,7 @@ index 70b288ed..0f12b11b 100644
                          container.trailingAnchor.constraint(lessThanOrEqualTo: target.trailingAnchor)
                      ]
 diff --git a/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift b/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
-index 75e8d9f7..0c3aeee9 100644
+index 75e8d9f71..0c3aeee9c 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
 @@ -270,6 +270,9 @@ struct PosterCard: View {
@@ -4747,7 +4774,7 @@ index 75e8d9f7..0c3aeee9 100644
              }
          }
 diff --git a/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift b/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
-index 07f7c507..8578369d 100644
+index 07f7c507c..8578369d6 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
 @@ -50,6 +50,7 @@ struct DiscoverSection: View {
@@ -4771,7 +4798,7 @@ index 07f7c507..8578369d 100644
  
      @ViewBuilder
 diff --git a/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift b/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
-index 7e8bae77..ea9ac8fb 100644
+index 7e8bae773..ea9ac8fb1 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
 @@ -39,6 +39,8 @@ struct CollectionFolderBrowseView: View {
@@ -4856,7 +4883,7 @@ index 7e8bae77..ea9ac8fb 100644
                  }
                  .frame(
 diff --git a/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift b/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
-index b3c62c0e..32b45b46 100644
+index b3c62c0eb..32b45b464 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
 @@ -1121,6 +1121,8 @@ struct TVCatalogRow: View {
@@ -4941,7 +4968,7 @@ index b3c62c0e..32b45b46 100644
          } else if usesEmojiCover {
              emojiGlassCover
 diff --git a/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift b/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift
-index b6b585db..9fa4788c 100644
+index b6b585dbc..9fa4788cc 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift
 @@ -270,6 +270,8 @@ public struct LibraryView: View {

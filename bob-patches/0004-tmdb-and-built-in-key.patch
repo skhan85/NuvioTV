@@ -1,8 +1,43 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift b/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
-index c50ccc41..452dcc0e 100644
+index c50ccc416..f983e3948 100644
 --- a/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
-@@ -238,7 +238,8 @@ enum TmdbDetailsService {
+@@ -120,6 +120,7 @@ struct RelatedTitle: Identifiable, Equatable {
+     /// Shown under the name in place of the type and year: an AniList role
+     /// ("Tanjiro Kamado · 2019").
+     let caption: String?
++    let released: String?
+ 
+     init(
+         id: String,
+@@ -130,7 +131,8 @@ struct RelatedTitle: Identifiable, Equatable {
+         rating: Double?,
+         overview: String?,
+         backdropURL: String? = nil,
+-        caption: String? = nil
++        caption: String? = nil,
++        released: String? = nil
+     ) {
+         self.id = id
+         self.type = type
+@@ -141,6 +143,7 @@ struct RelatedTitle: Identifiable, Equatable {
+         self.overview = overview
+         self.backdropURL = backdropURL
+         self.caption = caption
++        self.released = released
+     }
+ 
+     var asMeta: NuvioMeta {
+@@ -168,7 +171,7 @@ struct RelatedTitle: Identifiable, Equatable {
+             writer: nil,
+             certification: nil,
+             country: nil,
+-            released: nil,
++            released: released,
+             status: nil,
+             videos: nil,
+             trailerYtIds: nil
+@@ -238,7 +241,8 @@ enum TmdbDetailsService {
      ) async -> T {
          if requestContext != nil { return await operation() }
          let store = defaults ?? ProfileSettings.current
@@ -12,7 +47,7 @@ index c50ccc41..452dcc0e 100644
          let keys = [
              SettingsKey.tmdbUseTrailers, SettingsKey.tmdbUseArtwork,
              SettingsKey.tmdbUseBasicInfo, SettingsKey.tmdbUseDetails,
-@@ -251,8 +252,9 @@ enum TmdbDetailsService {
+@@ -251,8 +255,9 @@ enum TmdbDetailsService {
              (key, (store.object(forKey: key) as? Bool) ?? (key != SettingsKey.tmdbApplyToHome))
          })
          let context = RequestContext(
@@ -24,7 +59,7 @@ index c50ccc41..452dcc0e 100644
              language: TmdbMetadataLanguage.resolvedLanguage(in: store),
              flags: flags
          )
-@@ -308,12 +310,16 @@ enum TmdbDetailsService {
+@@ -308,12 +313,16 @@ enum TmdbDetailsService {
      static var currentApiKey: String? { apiKey }
      private static var apiKey: String? {
          if let requestContext { return requestContext.apiKey }
@@ -43,7 +78,7 @@ index c50ccc41..452dcc0e 100644
      }
  
      static var preferredLanguage: String {
-@@ -654,6 +660,474 @@ enum TmdbDetailsService {
+@@ -654,6 +663,474 @@ enum TmdbDetailsService {
          return result
      }
  
@@ -518,7 +553,27 @@ index c50ccc41..452dcc0e 100644
      /// Fetches full season and episode listings from TMDB, enabling unreleased/TBD episodes
      /// and accurate episode thumbnails/titles for ongoing and announced TV series.
      static func fetchEpisodes(for meta: NuvioMeta) async -> [NuvioVideo]? {
-@@ -3032,3 +3506,25 @@ private struct TmdbVideoResult: Decodable {
+@@ -1389,7 +1866,8 @@ enum TmdbDetailsService {
+             : (item.mediaType?.lowercased() == "movie") ? "movie"
+             : (defaultType == "series" ? "tv" : "movie")
+         let nuvioType = mediaType == "tv" ? "series" : "movie"
+-        let year = (item.releaseDate ?? item.firstAirDate).flatMap { String($0.prefix(4)) }
++        let rawReleased = item.releaseDate ?? item.firstAirDate
++        let year = rawReleased.flatMap { String($0.prefix(4)) }
+         let poster = imageURL(item.posterPath, size: "w500")
+             ?? imageURL(item.backdropPath, size: "w780")
+ 
+@@ -1401,7 +1879,8 @@ enum TmdbDetailsService {
+             year: year,
+             rating: item.voteAverage.flatMap { $0 > 0 ? $0 : nil },
+             overview: item.overview?.trimmingCharacters(in: .whitespacesAndNewlines),
+-            backdropURL: imageURL(item.backdropPath, size: "w1280")
++            backdropURL: imageURL(item.backdropPath, size: "w1280"),
++            released: rawReleased
+         )
+     }
+ 
+@@ -3032,3 +3511,25 @@ private struct TmdbVideoResult: Decodable {
      }
  }
  
@@ -546,7 +601,7 @@ index c50ccc41..452dcc0e 100644
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/ForkSecrets.swift b/tvosApp/NuvioTV/Sources/Fork/ForkSecrets.swift
 new file mode 100644
-index 00000000..4e8c1b71
+index 000000000..4e8c1b71c
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/ForkSecrets.swift
 @@ -0,0 +1,5 @@
