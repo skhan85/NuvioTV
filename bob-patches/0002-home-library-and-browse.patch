@@ -3104,7 +3104,7 @@ index 00000000..81f6f1f2
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
-index 734d973e..44f02e99 100644
+index ed6b1256..a6b90d01 100644
 --- a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 +++ b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 @@ -9,6 +9,7 @@ import SwiftUI
@@ -4188,7 +4188,7 @@ index 734d973e..44f02e99 100644
      }
  }
  
-@@ -21483,12 +22115,21 @@ struct TVHeroMetaLine: View {
+@@ -21640,12 +22272,21 @@ struct TVHeroMetaLine: View {
      }
  
      var body: some View {
@@ -4216,7 +4216,7 @@ index 734d973e..44f02e99 100644
  
          let badge = meta.statusBadgeLabel
          let isEpisodeMode = episodeRatingsIdentifier != nil
-@@ -21534,7 +22175,7 @@ struct TVHeroMetaLine: View {
+@@ -21691,7 +22332,7 @@ struct TVHeroMetaLine: View {
              if hasPrimary || showSecondLine {
                  VStack(alignment: .leading, spacing: 10) {
                      if hasPrimary {
