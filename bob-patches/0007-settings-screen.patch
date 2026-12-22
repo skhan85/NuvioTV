@@ -1,8 +1,8 @@
 diff --git a/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift b/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
-index b5502541..14ba8daa 100644
+index 5e5731d8..5e97fb35 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
-@@ -2327,17 +2327,23 @@ struct AISubtitleTranslationSettings: Equatable {
+@@ -2330,17 +2330,23 @@ struct AISubtitleTranslationSettings: Equatable {
  }
  
  enum SettingsAccent: String, CaseIterable, Identifiable {
@@ -26,7 +26,7 @@ index b5502541..14ba8daa 100644
          case .white: return .white
          case .sky: return Color(red: 0.25, green: 0.62, blue: 0.96)
          case .emerald: return Color(red: 0.19, green: 0.78, blue: 0.48)
-@@ -2355,6 +2361,7 @@ enum SettingsAccent: String, CaseIterable, Identifiable {
+@@ -2358,6 +2364,7 @@ enum SettingsAccent: String, CaseIterable, Identifiable {
  /// Dark background tints for the app body. Distinct from `SettingsAccent`
  /// (which are bright focus/accent colors unsuitable as a full-screen fill).
  enum SettingsBackground: String, CaseIterable, Identifiable {
@@ -34,7 +34,7 @@ index b5502541..14ba8daa 100644
      case charcoal = "Charcoal"
      case black = "Black"
      case midnight = "Midnight"
-@@ -2367,11 +2374,16 @@ enum SettingsBackground: String, CaseIterable, Identifiable {
+@@ -2370,11 +2377,16 @@ enum SettingsBackground: String, CaseIterable, Identifiable {
      case crimson = "Crimson"
      case rust = "Rust"
      case teal = "Teal"
@@ -51,7 +51,7 @@ index b5502541..14ba8daa 100644
          case .charcoal: return Color(red: 13.0 / 255.0, green: 13.0 / 255.0, blue: 13.0 / 255.0)
          case .black: return .black
          case .midnight: return Color(red: 0.020, green: 0.030, blue: 0.065)
-@@ -2390,6 +2402,7 @@ enum SettingsBackground: String, CaseIterable, Identifiable {
+@@ -2393,6 +2405,7 @@ enum SettingsBackground: String, CaseIterable, Identifiable {
      /// A slightly brighter swatch fill so dark tints stay visible in the picker.
      var swatchColor: Color {
          switch self {
@@ -59,7 +59,7 @@ index b5502541..14ba8daa 100644
          case .charcoal: return Color(red: 0.16, green: 0.16, blue: 0.18)
          case .black: return Color(red: 0.07, green: 0.07, blue: 0.07)
          case .midnight: return Color(red: 0.12, green: 0.18, blue: 0.34)
-@@ -2402,6 +2415,8 @@ enum SettingsBackground: String, CaseIterable, Identifiable {
+@@ -2405,6 +2418,8 @@ enum SettingsBackground: String, CaseIterable, Identifiable {
          case .crimson: return Color(red: 0.64, green: 0.11, blue: 0.14)
          case .rust: return Color(red: 0.56, green: 0.27, blue: 0.09)
          case .teal: return Color(red: 0.07, green: 0.42, blue: 0.39)
@@ -68,7 +68,7 @@ index b5502541..14ba8daa 100644
          }
      }
  
-@@ -8389,6 +8404,30 @@ private struct LayoutDiscoverySettingsView: View {
+@@ -8392,6 +8407,30 @@ private struct LayoutDiscoverySettingsView: View {
      @AppStorage(SettingsKey.showLiveTVHomeRow) private var showLiveTVHomeRow = true
      @AppStorage(SettingsKey.essentialModeEnabled) private var essentialModeEnabled = false
      @AppStorage(SettingsKey.hideUnreleased) private var hideUnreleased = false
@@ -99,7 +99,7 @@ index b5502541..14ba8daa 100644
      @AppStorage(SettingsKey.showFullDates) private var showFullDates = true
      @AppStorage(SettingsKey.focusedPosterBackdropEnabled) private var focusedPosterBackdropEnabled = true
      @AppStorage(SettingsKey.focusedPosterBackdropDelay) private var focusedPosterBackdropDelay = 3
-@@ -8407,6 +8446,46 @@ private struct LayoutDiscoverySettingsView: View {
+@@ -8410,6 +8449,46 @@ private struct LayoutDiscoverySettingsView: View {
      @State private var detailsSectionsActiveCount = TVDetailsSectionOrder.activeSectionCount()
  
      private var layouts: [String] { HomeLayoutOption.sorted }
@@ -146,7 +146,7 @@ index b5502541..14ba8daa 100644
      // Search is the only screen that currently hosts the full Discover surface.
      // Do not offer Home/Library as dead selections that merely hide Discover.
      private let discoverLocations = ["Search", "Off"]
-@@ -8422,6 +8501,16 @@ private struct LayoutDiscoverySettingsView: View {
+@@ -8425,6 +8504,16 @@ private struct LayoutDiscoverySettingsView: View {
                      fallback: "How the home screen presents rows and artwork"
                  )
              ) {
@@ -163,7 +163,7 @@ index b5502541..14ba8daa 100644
                  HomeLayoutLivePreview(
                      layout: homeLayout,
                      heroEnabled: heroEnabled,
-@@ -8584,6 +8673,8 @@ private struct LayoutDiscoverySettingsView: View {
+@@ -8587,6 +8676,8 @@ private struct LayoutDiscoverySettingsView: View {
                  )
                  .settingsLeaf(.cw, section: "NEXT UP BEHAVIOR")
  
@@ -172,7 +172,7 @@ index b5502541..14ba8daa 100644
                  SettingsToggleRow(
                      title: L10n.string("tvos_layout_poster_labels", fallback: "Poster Labels"),
                      subtitle: L10n.string(
-@@ -8594,6 +8685,7 @@ private struct LayoutDiscoverySettingsView: View {
+@@ -8597,6 +8688,7 @@ private struct LayoutDiscoverySettingsView: View {
                      accentColor: accentColor
                  )
                  .settingsLeaf(.poster, section: "POSTER CARD STYLE")
@@ -180,7 +180,7 @@ index b5502541..14ba8daa 100644
  
                  SettingsToggleRow(
                      title: L10n.string(
-@@ -8953,6 +9045,120 @@ private struct LayoutDiscoverySettingsView: View {
+@@ -8956,6 +9048,120 @@ private struct LayoutDiscoverySettingsView: View {
                  )
                  .settingsLeaf(.home, section: "HOME LAYOUT")
  
@@ -301,7 +301,7 @@ index b5502541..14ba8daa 100644
                  SettingsToggleRow(
                      title: L10n.string(
                          "tvos_layout_full_dates",
-@@ -11054,7 +11260,7 @@ private struct IntegrationSettingsView: View {
+@@ -11064,7 +11270,7 @@ private struct IntegrationSettingsView: View {
      }
  
      private var tmdbHasApiKey: Bool {
@@ -310,7 +310,7 @@ index b5502541..14ba8daa 100644
      }
  
      /// A key, or the connected MDBList account: either one can fetch ratings.
-@@ -13075,7 +13281,7 @@ private struct TmdbOptionsSheet: View {
+@@ -13085,7 +13291,7 @@ private struct TmdbOptionsSheet: View {
      }
  
      private var tmdbHasApiKey: Bool {
@@ -319,7 +319,7 @@ index b5502541..14ba8daa 100644
      }
  
      private var tmdbControlsEnabled: Bool {
-@@ -17053,6 +17259,7 @@ private struct PlaybackSettingsView: View {
+@@ -17063,6 +17269,7 @@ private struct PlaybackSettingsView: View {
      @AppStorage(SettingsKey.autoSkipRecap) private var autoSkipRecap = false
      @AppStorage(SettingsKey.autoSkipOutro) private var autoSkipOutro = false
      @AppStorage(SettingsKey.autoSkipMovieCredits) private var autoSkipMovieCredits = false
@@ -327,7 +327,7 @@ index b5502541..14ba8daa 100644
      @AppStorage(SettingsKey.streamAutoPlayPreferBingeGroup) private var streamAutoPlayPreferBingeGroup = true
      @AppStorage(SettingsKey.streamAutoPlayReuseBingeGroup) private var streamAutoPlayReuseBingeGroup = true
      @AppStorage(SettingsKey.seekPreviewEnabled) private var seekPreviewEnabled = true
-@@ -17484,6 +17691,16 @@ private struct PlaybackSettingsView: View {
+@@ -17494,6 +17701,16 @@ private struct PlaybackSettingsView: View {
                  .settingsLeaf(.pbUpnext, section: "NEXT EPISODE")
                  .settingsEntryAnchor(essentialModeEnabled)
  
@@ -344,7 +344,7 @@ index b5502541..14ba8daa 100644
                  if !essentialModeEnabled {
                      SettingsToggleRow(
                          title: L10n.string("tvos_settings_still_watching_prompt", fallback: "Still Watching Prompt"),
-@@ -17948,10 +18165,8 @@ private struct PlaybackSettingsView: View {
+@@ -17958,10 +18175,8 @@ private struct PlaybackSettingsView: View {
              ) {
                  SettingsActionRow(
                      title: L10n.string("tvos_playback_preferred_audio", fallback: "Preferred Audio"),
@@ -357,7 +357,7 @@ index b5502541..14ba8daa 100644
                      value: audioLanguageSummary,
                      accentColor: accentColor
                  ) {
-@@ -20264,12 +20479,15 @@ private struct AdvancedSettingsView: View {
+@@ -20357,12 +20572,15 @@ private struct AdvancedSettingsView: View {
  
      @AppStorage(PlaybackTimelineRecorder.enabledKey) private var timelineEnabled = false
      @State private var showingPlaybackHistory = false
@@ -373,7 +373,7 @@ index b5502541..14ba8daa 100644
      @AppStorage(SettingsKey.focusHighlighter) private var focusHighlighter = false
      @State private var continueWatchingRowDiagnostic: String?
      @State private var lastTrailerDiagnostic: String = TrailerPlaybackDiagnostics.shared.settingsSummary
-@@ -20353,6 +20571,14 @@ private struct AdvancedSettingsView: View {
+@@ -20446,6 +20664,14 @@ private struct AdvancedSettingsView: View {
                      action: { showingPlaybackHistory = true }
                  )
                  .settingsLeaf(.adv, section: "DIAGNOSTICS")
@@ -388,7 +388,7 @@ index b5502541..14ba8daa 100644
                  #endif
  
                  // Whether the app can hand its rows to the Top Shelf extension: a sideloaded
-@@ -20462,6 +20688,15 @@ private struct AdvancedSettingsView: View {
+@@ -20555,6 +20781,15 @@ private struct AdvancedSettingsView: View {
                      action: clearCache
                  )
                  .settingsLeaf(.adv, section: "CACHE")
@@ -404,7 +404,7 @@ index b5502541..14ba8daa 100644
              }
              .settingsPlaces([SettingsPlace(.adv, "CACHE")])
  
-@@ -20481,7 +20716,13 @@ private struct AdvancedSettingsView: View {
+@@ -20574,7 +20809,13 @@ private struct AdvancedSettingsView: View {
              .fullScreenCover(isPresented: $showingPlaybackHistory) {
                  PlaybackDiagnosticHistoryView(accentColor: accentColor)
              }
@@ -418,7 +418,7 @@ index b5502541..14ba8daa 100644
          }
      }
  
-@@ -20508,6 +20749,16 @@ private struct AdvancedSettingsView: View {
+@@ -20601,6 +20842,16 @@ private struct AdvancedSettingsView: View {
          }
      }
  
@@ -435,7 +435,7 @@ index b5502541..14ba8daa 100644
      private func resetSettings() {
          // Reset only the active profile's settings, not other profiles'.
          let defaults = ProfileSettings.current
-@@ -26674,7 +26925,7 @@ private enum HomeCatalogOrderFocus: Hashable {
+@@ -26767,7 +27018,7 @@ private enum HomeCatalogOrderFocus: Hashable {
  private struct HomeCatalogOrderSection: View {
      let accentColor: Color
      var scrollProxy: ScrollViewProxy? = nil
@@ -444,7 +444,7 @@ index b5502541..14ba8daa 100644
      @AppStorage(SettingsKey.homeAddonCatalogsVisible) private var showsAddonCatalogs = true
      private let catalogAutoRefreshOptions = ["Disabled", "15 Minutes", "30 Minutes", "1 Hour", "Always"]
      private let catalogOrderModeOptions = ["Custom Order", "Addon Order"]
-@@ -27929,8 +28180,7 @@ private enum StreamingServicesCollectionTemplate {
+@@ -28022,8 +28273,7 @@ private enum StreamingServicesCollectionTemplate {
  
      static func resolveLogoURLs() async -> [Int: String] {
          var resolved = fallbackLogoURLs
