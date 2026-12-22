@@ -449,7 +449,7 @@ new file mode 100644
 index 00000000..97a8be49
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift
-@@ -0,0 +1,827 @@
+@@ -0,0 +1,839 @@
 +import Foundation
 +import SwiftUI
 +
@@ -726,10 +726,12 @@ index 00000000..97a8be49
 +            guard let runtime = await TmdbDetailsService.fetchEpisodeRuntime(
 +                for: meta, season: season, episode: episode
 +            ) else { return }
-+            var stored = (UserDefaults.standard.dictionary(forKey: storeKey) as? [String: Double]) ?? [:]
-+            if stored.count >= maxEntries { stored.removeAll() }
-+            stored[entry] = runtime
-+            UserDefaults.standard.set(stored, forKey: storeKey)
++            await MainActor.run {
++                var stored = (UserDefaults.standard.dictionary(forKey: storeKey) as? [String: Double]) ?? [:]
++                if stored.count >= maxEntries { stored.removeAll() }
++                stored[entry] = runtime
++                UserDefaults.standard.set(stored, forKey: storeKey)
++            }
 +        }
 +    }
 +
@@ -794,10 +796,12 @@ index 00000000..97a8be49
 +                .filter { $0.provider == "introdb" && ($0.isEnding || $0.isMovieCredits) }
 +                .map(\.startTime)
 +                .min() ?? 0
-+            var stored = (UserDefaults.standard.dictionary(forKey: storeKey) as? [String: Double]) ?? [:]
-+            if stored.count >= maxEntries { stored.removeAll() }
-+            stored[entry] = start
-+            UserDefaults.standard.set(stored, forKey: storeKey)
++            await MainActor.run {
++                var stored = (UserDefaults.standard.dictionary(forKey: storeKey) as? [String: Double]) ?? [:]
++                if stored.count >= maxEntries { stored.removeAll() }
++                stored[entry] = start
++                UserDefaults.standard.set(stored, forKey: storeKey)
++            }
 +        }
 +    }
 +
@@ -996,6 +1000,8 @@ index 00000000..97a8be49
 +
 +    @Published private(set) var dead: Set<String> = []
 +    private var warmed: [String: Date] = [:]
++    private var currentTask: Task<Void, Never>?
++    private var currentURL: String?
 +    private let session: URLSession = {
 +        let config = URLSessionConfiguration.ephemeral
 +        config.timeoutIntervalForRequest = 12
@@ -1007,30 +1013,36 @@ index 00000000..97a8be49
 +              urlString.hasPrefix("http://") || urlString.hasPrefix("https://"),
 +              let url = URL(string: urlString) else { return }
 +        if let at = warmed[urlString], Date().timeIntervalSince(at) < 300 { return }
-+        if warmed.count > 200 { warmed.removeAll() }
-+        warmed[urlString] = Date()
-+        var request = URLRequest(url: url)
-+        request.setValue("bytes=0-0", forHTTPHeaderField: "Range")
-+        headers.forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
++        if currentURL != urlString {
++            currentTask?.cancel()
++            currentURL = urlString
++        }
 +        let session = self.session
 +        let originalHost = url.host
-+        Task { @MainActor [weak self] in
++        currentTask = Task { @MainActor [weak self] in
++            try? await Task.sleep(nanoseconds: 600_000_000)
++            guard !Task.isCancelled, let self else { return }
++            if self.warmed.count > 200 { self.warmed.removeAll() }
++            self.warmed[urlString] = Date()
++            var request = URLRequest(url: url)
++            request.setValue("bytes=0-0", forHTTPHeaderField: "Range")
++            headers.forEach { request.setValue($0.value, forHTTPHeaderField: $0.key) }
 +            guard let result = try? await session.bytes(for: request) else { return }
 +            let (bytes, response) = result
 +            bytes.task.cancel()
 +            guard let http = response as? HTTPURLResponse else { return }
 +            let status = http.statusCode
 +            if status >= 400, status != 416 {
-+                self?.dead.insert(urlString)
++                self.dead.insert(urlString)
 +                return
 +            }
 +            // Fork: also read the start and the end of the file from the final download address, so the
 +            // host has the file's header and index ready (a cold open of a very large file took about
 +            // 7 s, a warm one about 3 s) and the player starts from a hot cache.
-+            guard let finalURL = http.url, let total = Self.totalSize(from: http) else { return }
++            guard !Task.isCancelled, let finalURL = http.url, let total = Self.totalSize(from: http) else { return }
 +            await Self.readRange(finalURL, headers: headers, originalHost: originalHost,
 +                                 range: "bytes=0-4194303", session: session)
-+            if total > 16_777_216 {
++            if total > 16_777_216, !Task.isCancelled {
 +                await Self.readRange(finalURL, headers: headers, originalHost: originalHost,
 +                                     range: "bytes=\(total - 4_194_304)-\(total - 1)", session: session)
 +            }
