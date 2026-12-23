@@ -3124,7 +3124,7 @@ index 00000000..81f6f1f2
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
-index 8f4bc9de..d0133c76 100644
+index 57cd54f9..ea16a87a 100644
 --- a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 +++ b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 @@ -9,6 +9,7 @@ import SwiftUI
@@ -4138,7 +4138,7 @@ index 8f4bc9de..d0133c76 100644
          pendingDeferredPublicationTask?.cancel()
          pendingDeferredPublicationTask = nil
          pendingMainPublicationTask?.cancel()
-@@ -20204,6 +20815,7 @@ struct TVCollectionFolderHeroView: View, Equatable {
+@@ -20206,6 +20817,7 @@ struct TVCollectionFolderHeroView: View, Equatable {
  }
  
  struct TVHeroView: View {
@@ -4146,7 +4146,7 @@ index 8f4bc9de..d0133c76 100644
      let meta: NuvioMeta
      /// Continue Watching entry for this title, when one exists. Lets the hero
      /// say which episode is in progress, how much is left, and show the
-@@ -20213,6 +20825,8 @@ struct TVHeroView: View {
+@@ -20215,6 +20827,8 @@ struct TVHeroView: View {
      /// Calendar cards intentionally do not carry spoiler reveal evidence.
      var continueIsNextEpisodeSpoilerRevealable: Bool = false
      var leadingPadding: CGFloat = TVLayout.rowLeading
@@ -4155,7 +4155,7 @@ index 8f4bc9de..d0133c76 100644
      let onSelect: () -> Void
      @Environment(\.colorSchemeContrast) private var contrast
      @AppStorage(SettingsKey.homeLayout) private var homeLayout = "Modern"
-@@ -20262,6 +20876,11 @@ struct TVHeroView: View {
+@@ -20264,6 +20878,11 @@ struct TVHeroView: View {
          // up a line, so the name never has to be cut short in the hero's fixed height.
          let nameBelow = meta.logoUrl == nil ? nil : AniListMetaBuilder.nameUnderLogo(meta)
          VStack(alignment: .leading, spacing: 18) {
@@ -4167,7 +4167,7 @@ index 8f4bc9de..d0133c76 100644
              if let logoUrl = meta.logoUrl {
                  CachedHeroLogo(url: logoUrl, title: meta.name, nameBelow: nameBelow, logoMaxHeight: nameBelow == nil ? 136 : 100)
                      .layoutPriority(nameBelow == nil ? 0 : 1)
-@@ -20272,6 +20891,14 @@ struct TVHeroView: View {
+@@ -20274,6 +20893,14 @@ struct TVHeroView: View {
                      .foregroundColor(.white)
              }
  
@@ -4182,7 +4182,7 @@ index 8f4bc9de..d0133c76 100644
              TVHeroMetaLine(meta: meta, episodeLine: episodeLine, continueItem: continueItem)
  
              if let continueItem {
-@@ -20290,6 +20917,8 @@ struct TVHeroView: View {
+@@ -20292,6 +20919,8 @@ struct TVHeroView: View {
                          .lineLimit(nameBelow == nil ? 4 : 3)
                          .frame(maxWidth: 900, alignment: .leading)
                          .padding(.top, 4)
@@ -4191,7 +4191,7 @@ index 8f4bc9de..d0133c76 100644
                  } else {
                      Text(description.wrappedEveryNWords(9))
                          .font(.appFont(size: 24, weight: .regular))
-@@ -20298,6 +20927,8 @@ struct TVHeroView: View {
+@@ -20300,6 +20929,8 @@ struct TVHeroView: View {
                          .lineLimit(nameBelow == nil ? 4 : 3)
                          .frame(maxWidth: 900, alignment: .leading)
                          .padding(.top, 4)
@@ -4200,7 +4200,7 @@ index 8f4bc9de..d0133c76 100644
                  }
              }
          }
-@@ -20359,6 +20990,7 @@ extension TVHeroView: Equatable {
+@@ -20361,6 +20992,7 @@ extension TVHeroView: Equatable {
              && lhs.revealNextEpisodeSpoilers == rhs.revealNextEpisodeSpoilers
              && lhs.hideUnwatchedEpisodeDescriptions == rhs.hideUnwatchedEpisodeDescriptions
              && lhs.hideUnwatchedEpisodeTitles == rhs.hideUnwatchedEpisodeTitles
@@ -4208,7 +4208,7 @@ index 8f4bc9de..d0133c76 100644
      }
  }
  
-@@ -21946,12 +22578,21 @@ struct TVHeroMetaLine: View {
+@@ -21948,12 +22580,21 @@ struct TVHeroMetaLine: View {
      }
  
      var body: some View {
@@ -4236,7 +4236,7 @@ index 8f4bc9de..d0133c76 100644
  
          let badge = meta.statusBadgeLabel
          let isEpisodeMode = episodeRatingsIdentifier != nil
-@@ -21997,7 +22638,7 @@ struct TVHeroMetaLine: View {
+@@ -21999,7 +22640,7 @@ struct TVHeroMetaLine: View {
              if hasPrimary || showSecondLine {
                  VStack(alignment: .leading, spacing: 10) {
                      if hasPrimary {

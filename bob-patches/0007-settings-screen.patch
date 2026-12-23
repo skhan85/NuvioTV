@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift b/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
-index 5fd16af9..47cc6aa9 100644
+index e4460cc5..7e59ca2f 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Settings/SettingsView.swift
 @@ -2344,17 +2344,23 @@ struct AISubtitleTranslationSettings: Equatable {
@@ -435,7 +435,7 @@ index 5fd16af9..47cc6aa9 100644
      private func resetSettings() {
          // Reset only the active profile's settings, not other profiles'.
          let defaults = ProfileSettings.current
-@@ -26922,7 +27173,7 @@ private enum HomeCatalogOrderFocus: Hashable {
+@@ -26928,7 +27179,7 @@ private enum HomeCatalogOrderFocus: Hashable {
  private struct HomeCatalogOrderSection: View {
      let accentColor: Color
      var scrollProxy: ScrollViewProxy? = nil
@@ -444,7 +444,7 @@ index 5fd16af9..47cc6aa9 100644
      @AppStorage(SettingsKey.homeAddonCatalogsVisible) private var showsAddonCatalogs = true
      private let catalogAutoRefreshOptions = ["Disabled", "15 Minutes", "30 Minutes", "1 Hour", "Always"]
      private let catalogOrderModeOptions = ["Custom Order", "Addon Order"]
-@@ -28177,8 +28428,7 @@ private enum StreamingServicesCollectionTemplate {
+@@ -28183,8 +28434,7 @@ private enum StreamingServicesCollectionTemplate {
  
      static func resolveLogoURLs() async -> [Int: String] {
          var resolved = fallbackLogoURLs
