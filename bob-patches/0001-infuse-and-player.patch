@@ -1,8 +1,8 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift b/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
-index 1d742e72..d4279695 100644
+index 51e181d8..05d00099 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
-@@ -1392,6 +1392,12 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -1463,6 +1463,12 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          checkError(mpv_set_option_string(mpv, "gpu-api", "vulkan"))
          checkError(mpv_set_option_string(mpv, "gpu-context", "moltenvk"))
          checkError(mpv_set_option_string(mpv, "hwdec", "videotoolbox"))
@@ -15,7 +15,7 @@ index 1d742e72..d4279695 100644
          checkError(mpv_set_option_string(mpv, "ao", Self.defaultAudioOutput))
          // AVSampleBufferAudioRenderer follows tvOS's active output route without
          // using the failing RemoteIO callback from MPV's AudioUnit backend.
-@@ -1470,11 +1476,10 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -1541,11 +1547,10 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          checkError(mpv_set_option_string(mpv, "keep-open", "yes"))
          checkError(mpv_set_option_string(mpv, "target-colorspace-hint", "yes"))
          checkError(mpv_set_option_string(mpv, "tone-mapping", "auto"))
@@ -30,7 +30,7 @@ index 1d742e72..d4279695 100644
          checkError(mpv_set_option_string(mpv, "target-prim", "auto"))
          checkError(mpv_set_option_string(mpv, "target-trc", "auto"))
  
-@@ -1939,6 +1944,52 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -2013,6 +2018,52 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          }
      }
  
@@ -83,7 +83,7 @@ index 1d742e72..d4279695 100644
      private func attemptStartPendingLoad() {
          guard let url = pendingURL else { return }
          // The active display wait will start the latest queued load once safe.
-@@ -1950,6 +2001,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -2024,6 +2075,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
              setupNotifications()
          }
          guard mpv != nil else { return }
@@ -92,7 +92,7 @@ index 1d742e72..d4279695 100644
  #if NUVIO_MPV_MEMORY_WATCHDOG && os(tvOS)
          memoryDiagnosticSessionID = UUID().uuidString
          memoryDiagnosticCacheMode = "pending"
-@@ -2878,6 +2931,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -2999,6 +3052,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          // event pump; the nil assignment above makes all later calls no-op.
          eventQueue.async {
              mpv_terminate_destroy(ctx)
@@ -100,7 +100,7 @@ index 1d742e72..d4279695 100644
          }
      }
  
-@@ -2893,6 +2947,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3015,6 +3069,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
              mpv_set_wakeup_callback(ctx, nil, nil)
              eventQueue.async {
                  mpv_terminate_destroy(ctx)
@@ -108,7 +108,7 @@ index 1d742e72..d4279695 100644
              }
          }
      }
-@@ -2923,6 +2978,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3045,6 +3100,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          let seeking = getFlag("seeking")
          isSeekingForWatchParty = seeking
          let bufferingCache = getFlag("paused-for-cache")
@@ -117,7 +117,7 @@ index 1d742e72..d4279695 100644
  
          isAtEndOfFile = eofReached
  
-@@ -3105,6 +3162,45 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3227,6 +3284,45 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          chapters = PlaybackChapters.chapters(from: items, totalDuration: duration)
      }
  
@@ -163,7 +163,7 @@ index 1d742e72..d4279695 100644
      private func refreshTracks() {
          guard mpv != nil else { return }
          var audio = [PlaybackTrackInfo]()
-@@ -3698,7 +3794,14 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3821,7 +3917,14 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          )
          clearStartupVideoResyncState(clearAnchor: true)
          if shouldPlay {
@@ -178,7 +178,7 @@ index 1d742e72..d4279695 100644
          }
          updateState()
      }
-@@ -3873,6 +3976,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3996,6 +4099,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          markStartupVideoDetachedIfNeeded()
          setStringProperty("vid", "no")
  
@@ -186,7 +186,7 @@ index 1d742e72..d4279695 100644
          manager.preferredDisplayCriteria = AVDisplayCriteria(
              refreshRate: Float(fps),
              formatDescription: formatDescription
-@@ -4070,6 +4174,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -4193,6 +4297,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          }
          isDisplaySwitchInFlight = false
          removeDisplayModeSwitchObservers()
@@ -194,7 +194,7 @@ index 1d742e72..d4279695 100644
          setStringProperty("vid", "auto")
          recordMPVRenderContext(event: "display_mode_settled")
          if pendingURL != nil {
-@@ -4088,6 +4193,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -4211,6 +4316,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          displaySwitchGeneration &+= 1
          isDisplaySwitchInFlight = false
          removeDisplayModeSwitchObservers()
@@ -203,7 +203,7 @@ index 1d742e72..d4279695 100644
          displayCriteriaWindow?.avDisplayManager.preferredDisplayCriteria = nil
          displayCriteriaWindow = nil
          appliedDisplayCriteriaSignature = nil
-@@ -4258,6 +4365,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -4381,6 +4488,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
  #endif
                          self.clearPlaybackError()
                          guard !self.rejectUnsupportedSimulatorCodecIfNeeded() else { return }
@@ -211,7 +211,7 @@ index 1d742e72..d4279695 100644
                          self.isPlayerLoading = false
                          self.attachPendingAudioIfNeeded()
                          self.applyPendingLoadConfiguration()
-@@ -4336,6 +4444,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -4459,6 +4567,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
                          self.memoryWatchdog.record(event: "video_reconfig")
  #endif
                          self.recordMPVRenderContext(event: "video_reconfig")
@@ -220,12 +220,12 @@ index 1d742e72..d4279695 100644
                      }
                  case MPV_EVENT_END_FILE:
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/MPVStreamProtocolBridge.swift b/tvosApp/NuvioTV/Sources/Core/Player/MPVStreamProtocolBridge.swift
-index c91f31a4..215d272d 100644
+index eea08565..d4a1063d 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/MPVStreamProtocolBridge.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/MPVStreamProtocolBridge.swift
-@@ -89,7 +89,14 @@ final class MPVStreamProtocolBridge: @unchecked Sendable {
+@@ -108,7 +108,14 @@ final class MPVStreamProtocolBridge: @unchecked Sendable {
              let bridge = MPVStreamProtocolBridge.shared
-             let config = bridge.currentConfiguration()
+             let config = bridge.configuration(for: url)
  
 -            guard let session = MPVStreamSession(url: url, headers: config.headers, isLiveStream: config.isLiveStream) else {
 +            // Fork: 32 MiB ranges instead of 4 MiB. Each range is one HTTP round
@@ -239,7 +239,7 @@ index c91f31a4..215d272d 100644
                  return MPV_ERROR_LOADING_FAILED.rawValue
              }
  
-@@ -149,6 +156,11 @@ final class MPVStreamSession: NSObject, URLSessionDataDelegate, @unchecked Senda
+@@ -168,6 +175,11 @@ final class MPVStreamSession: NSObject, URLSessionDataDelegate, @unchecked Senda
      private var requestedEnd: Int64?
      private var requestedByteBudget: Int64?
      private var requestMode: RequestMode = .finiteRange
@@ -251,7 +251,7 @@ index c91f31a4..215d272d 100644
      private var responseByteBudget: Int64?
      private var responseBytesReceived: Int64 = 0
      private var responseExpectedContentLength: Int64?
-@@ -353,6 +365,7 @@ final class MPVStreamSession: NSObject, URLSessionDataDelegate, @unchecked Senda
+@@ -372,6 +384,7 @@ final class MPVStreamSession: NSObject, URLSessionDataDelegate, @unchecked Senda
                      taskError = nil
                      requestCompleted = false
                      isEOF = false
@@ -259,7 +259,7 @@ index c91f31a4..215d272d 100644
                      startRangeRequest(from: isLiveStream ? 0 : currentPosition)
                      continue
                  }
-@@ -469,7 +482,9 @@ final class MPVStreamSession: NSObject, URLSessionDataDelegate, @unchecked Senda
+@@ -488,7 +501,9 @@ final class MPVStreamSession: NSObject, URLSessionDataDelegate, @unchecked Senda
          responseExpectedContentLength = nil
          isEOF = false
  
@@ -270,7 +270,7 @@ index c91f31a4..215d272d 100644
          request.httpMethod = "GET"
          for (k, v) in headers {
              request.setValue(v, forHTTPHeaderField: k)
-@@ -674,6 +689,14 @@ final class MPVStreamSession: NSObject, URLSessionDataDelegate, @unchecked Senda
+@@ -693,6 +708,14 @@ final class MPVStreamSession: NSObject, URLSessionDataDelegate, @unchecked Senda
              return
          }
  
@@ -285,7 +285,7 @@ index c91f31a4..215d272d 100644
          if status >= 400 {
              if taskError == nil {
                  taskError = NSError(domain: "HTTPError", code: status, userInfo: [NSLocalizedDescriptionKey: "HTTP \(status)"])
-@@ -686,6 +709,11 @@ final class MPVStreamSession: NSObject, URLSessionDataDelegate, @unchecked Senda
+@@ -705,6 +728,11 @@ final class MPVStreamSession: NSObject, URLSessionDataDelegate, @unchecked Senda
              ? httpResponse.expectedContentLength
              : nil
  
@@ -297,7 +297,7 @@ index c91f31a4..215d272d 100644
          if status == 206 {
              guard let contentRange = httpResponse.value(forHTTPHeaderField: "Content-Range"),
                    let parsedRange = PlaybackStreamCacheContentRange.parse(contentRange),
-@@ -900,6 +928,18 @@ final class MPVStreamSession: NSObject, URLSessionDataDelegate, @unchecked Senda
+@@ -919,6 +947,18 @@ final class MPVStreamSession: NSObject, URLSessionDataDelegate, @unchecked Senda
                      }
                  } else {
                      consecutiveReadFailures = 0
