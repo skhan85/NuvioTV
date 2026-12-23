@@ -182,12 +182,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           WAIT_MINUTES: "12"
-          LAST_ATTEMPT: "7"
+          LAST_ATTEMPT: "16"
+          LAST_MINUTES: "450" # 7.5 hours; runner-retry.yml gives up at 8
         run: |
           set -euo pipefail
           api() { gh api "repos/${GITHUB_REPOSITORY}/$1" "${@:2}"; }
-          if (( GITHUB_RUN_ATTEMPT >= LAST_ATTEMPT )); then
-            echo "Attempt ${GITHUB_RUN_ATTEMPT} is the last one runner-retry.yml makes; leaving it to GitHub."
+          # GitHub can have no Xcode 27 Mac for hours (Dec 22-23: about 23:30-02:00 and 03:00-05:40
+          # UTC). Only the last retry is left to GitHub, so only an outage longer than this ends in
+          # a failure email.
+          created="$(api "actions/runs/${GITHUB_RUN_ID}" --jq .created_at)"
+          age_minutes=$(( ( $(date -u +%s) - $(date -u -d "${created}" +%s) ) / 60 ))
+          if (( GITHUB_RUN_ATTEMPT >= LAST_ATTEMPT || age_minutes >= LAST_MINUTES )); then
+            echo "Attempt ${GITHUB_RUN_ATTEMPT}, ${age_minutes} minutes in: runner-retry.yml will not retry again; leaving it to GitHub."
             exit 0
           fi
           limit=$(( WAIT_MINUTES * 60 ))

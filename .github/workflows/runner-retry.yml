@@ -3,9 +3,11 @@ name: Retry Runner Allocation Timeout
 # Automatically retries the build job when no GitHub Mac took it: either bob-fork-release.yml's
 # mac-watchdog cancelled the run after waiting (a cancelled run sends no failure email), or
 # GitHub dropped the job ("The job was not acquired by Runner of type hosted").
-# Retries up to 6 times with progressive cooldown (2-5 minutes). The watchdog leaves the last
-# attempt (7) to GitHub, so a long Mac outage still ends in one failure email; keep the two
-# numbers in step (LAST_ATTEMPT in bob-fork-release.yml).
+# GitHub can have no Xcode 27 Mac free for hours (Dec 22-23: two outages of about 2.5 hours), so
+# this keeps retrying for up to 8 hours after the run started, up to 15 times, with a cooldown
+# that grows from 2 to 15 minutes. The watchdog leaves the last attempt (16, or the first after
+# 7.5 hours) to GitHub, so only a longer outage ends in a failure email; keep these limits in
+# step with LAST_ATTEMPT and LAST_MINUTES in bob-fork-release.yml.
 
 on:
   workflow_run:
@@ -19,7 +21,7 @@ permissions:
 jobs:
   auto-retry:
     runs-on: ubuntu-latest
-    if: (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'cancelled') && github.event.workflow_run.run_attempt <= 6
+    if: (github.event.workflow_run.conclusion == 'failure' || github.event.workflow_run.conclusion == 'cancelled') && github.event.workflow_run.run_attempt <= 15
     steps:
       - name: Check for runner allocation timeout and retry
         env:
@@ -28,6 +30,8 @@ jobs:
           RUN_ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
           HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          # The first attempt's creation time; it stays the same across reruns.
+          RUN_CREATED: ${{ github.event.workflow_run.created_at }}
         run: |
           set -uo pipefail
           is_superseded() {
@@ -59,9 +63,14 @@ jobs:
             fi
           done
           if [[ "${should_retry}" == "true" ]]; then
+            age_hours=$(( ( $(date -u +%s) - $(date -u -d "${RUN_CREATED}" +%s) ) / 3600 ))
+            if (( age_hours >= 8 )); then
+              echo "::warning::No GitHub Mac for ${age_hours}h over ${RUN_ATTEMPT} attempts; giving up on run ${RUN_ID}. The next scheduled check starts a new run."
+              exit 0
+            fi
             wait_s=$(( 120 * RUN_ATTEMPT ))
-            if (( wait_s > 300 )); then wait_s=300; fi
-            echo "No GitHub Mac took the build (attempt ${RUN_ATTEMPT}/7). Waiting ${wait_s}s before retrying..."
+            if (( wait_s > 900 )); then wait_s=900; fi
+            echo "No GitHub Mac took the build (attempt ${RUN_ATTEMPT}/16, run started ${age_hours}h ago). Waiting ${wait_s}s before retrying..."
             sleep "${wait_s}"
             if is_superseded; then
               exit 0
