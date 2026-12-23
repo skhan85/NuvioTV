@@ -396,10 +396,10 @@ index 00000000..3effecf3
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
 new file mode 100644
-index 00000000..b8846c28
+index 00000000..a0f5a956
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
-@@ -0,0 +1,553 @@
+@@ -0,0 +1,573 @@
 +import SwiftUI
 +
 +// MARK: - Fork: Top 10 numerals
@@ -701,11 +701,31 @@ index 00000000..b8846c28
 +
 +    /// The card's own remaining text plus "N eps left" (fork). `fork_cw_episodes_left` = false hides it.
 +    var forkRemainingText: String {
++        let timeLeft = forkRemainingWithEndTime
 +        guard UserDefaults.standard.object(forKey: "fork_cw_episodes_left") as? Bool ?? true,
-+              let left = forkEpisodesLeft, left > 0 else { return remainingText }
++              let left = forkEpisodesLeft, left > 0 else { return timeLeft }
 +        let eps = left == 1 ? "1 ep left" : "\(left) eps left"
-+        return remainingText.isEmpty ? eps : "\(remainingText) · \(eps)"
++        return timeLeft.isEmpty ? eps : "\(timeLeft) · \(eps)"
 +    }
++
++    /// "34m left · ends 10:42": when the title would finish if resumed now (clock time without
++    /// AM/PM, so the card's text stays short). Left out when the runtime is unknown (the card then
++    /// reads "RESUME").
++    private var forkRemainingWithEndTime: String {
++        guard duration > 0, duration > position else { return remainingText }
++        let end = Date().addingTimeInterval(max(60, duration - position))
++        return "\(remainingText) · ends \(Self.forkEndTimeFormatter.string(from: end))"
++    }
++
++    private static let forkEndTimeFormatter: DateFormatter = {
++        let formatter = DateFormatter()
++        // The locale's hour style (12 or 24 h) without the AM/PM marker.
++        let format = DateFormatter.dateFormat(fromTemplate: "j:mm", options: 0, locale: .current) ?? "h:mm"
++        formatter.dateFormat = format
++            .replacingOccurrences(of: "a", with: "")
++            .trimmingCharacters(in: .whitespaces)
++        return formatter
++    }()
 +}
 +
 +// MARK: - Fork: full stream details
