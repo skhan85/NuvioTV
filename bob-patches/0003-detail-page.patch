@@ -122,7 +122,7 @@ index 43612903..f450cbac 100644
          activeProfileID = currentProfileID
          activeRequestTimedOut = false
 diff --git a/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift b/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
-index 3ffcf02a..ca35f26b 100644
+index 12fe2e47..d1c980fc 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
 @@ -119,6 +119,7 @@ struct DetailsScreen: View {
