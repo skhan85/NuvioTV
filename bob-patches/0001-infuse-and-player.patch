@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift b/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
-index 51e181d8..05d00099 100644
+index 51e181d8f..05d000996 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
 @@ -1463,6 +1463,12 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
@@ -220,7 +220,7 @@ index 51e181d8..05d00099 100644
                      }
                  case MPV_EVENT_END_FILE:
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/MPVStreamProtocolBridge.swift b/tvosApp/NuvioTV/Sources/Core/Player/MPVStreamProtocolBridge.swift
-index eea08565..d4a1063d 100644
+index eea085652..d4a1063d0 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/MPVStreamProtocolBridge.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/MPVStreamProtocolBridge.swift
 @@ -108,7 +108,14 @@ final class MPVStreamProtocolBridge: @unchecked Sendable {
@@ -317,7 +317,7 @@ index eea08565..d4a1063d 100644
              case .sequential where isLiveStream:
                  break
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/PlaybackBackendPolicy.swift b/tvosApp/NuvioTV/Sources/Core/Player/PlaybackBackendPolicy.swift
-index 6cf03afd..64d7c0d8 100644
+index 6cf03afda..64d7c0d8a 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/PlaybackBackendPolicy.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/PlaybackBackendPolicy.swift
 @@ -248,13 +248,14 @@ enum PlaybackBackendPolicy {
@@ -342,7 +342,7 @@ index 6cf03afd..64d7c0d8 100644
              )
          }
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/PlaybackCacheSettings.swift b/tvosApp/NuvioTV/Sources/Core/Player/PlaybackCacheSettings.swift
-index b9bb0fca..b4bf5a6c 100644
+index b9bb0fcad..b4bf5a6c1 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/PlaybackCacheSettings.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/PlaybackCacheSettings.swift
 @@ -101,11 +101,29 @@ struct MPVPlaybackCachePolicy: Equatable {
@@ -406,7 +406,7 @@ index b9bb0fca..b4bf5a6c 100644
  }
  
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticExportServer.swift b/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticExportServer.swift
-index afc9092e..94bb5b93 100644
+index afc9092e5..94bb5b935 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticExportServer.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticExportServer.swift
 @@ -17,7 +17,7 @@ final class PlaybackDiagnosticExportServer: @unchecked Sendable {
@@ -419,7 +419,7 @@ index afc9092e..94bb5b93 100644
                  changed(.failed)
                  return
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticLogStore.swift b/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticLogStore.swift
-index 710e8e73..de13913c 100644
+index 710e8e73b..de13913c2 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticLogStore.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticLogStore.swift
 @@ -170,7 +170,7 @@ struct PlaybackDiagnosticLogEntry: Identifiable, Equatable, Sendable {
@@ -432,7 +432,7 @@ index 710e8e73..de13913c 100644
  
      private let lock = NSLock()
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticTimeline.swift b/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticTimeline.swift
-index 7aae4366..e449bdbc 100644
+index 7aae43666..e449bdbcf 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticTimeline.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/PlaybackDiagnosticTimeline.swift
 @@ -22,6 +22,8 @@ struct PlaybackDiagnosticTimeline: Codable, Sendable, Equatable {
@@ -446,7 +446,7 @@ index 7aae4366..e449bdbc 100644
      enum Engine: String, Codable, Sendable { case aether, mpv }
 diff --git a/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift b/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift
 new file mode 100644
-index 00000000..0e9fe95f
+index 000000000..0e9fe95f1
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift
 @@ -0,0 +1,934 @@
@@ -1386,7 +1386,7 @@ index 00000000..0e9fe95f
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/StillWatchingFork.swift b/tvosApp/NuvioTV/Sources/Fork/StillWatchingFork.swift
 new file mode 100644
-index 00000000..1603ec76
+index 000000000..1603ec76f
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/StillWatchingFork.swift
 @@ -0,0 +1,66 @@
@@ -1457,7 +1457,7 @@ index 00000000..1603ec76
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/UI/Player/PlayerLoadingOverlay.swift b/tvosApp/NuvioTV/Sources/UI/Player/PlayerLoadingOverlay.swift
-index 4a683766..5fa38594 100644
+index 4a683766f..5fa385948 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Player/PlayerLoadingOverlay.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Player/PlayerLoadingOverlay.swift
 @@ -86,20 +86,25 @@ final class PlaybackStartupBenchmark {
@@ -1492,7 +1492,7 @@ index 4a683766..5fa38594 100644
              break
          }
 diff --git a/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+Layers.swift b/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+Layers.swift
-index f6a6acdd..41717623 100644
+index 4d103864e..da047fa71 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+Layers.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+Layers.swift
 @@ -141,6 +141,24 @@ extension PlayerView {
@@ -1537,7 +1537,7 @@ index f6a6acdd..41717623 100644
                  && !isGestureCaptureActive,
                  isNextEpisodeFocused: nextEpisodeFocused,
 diff --git a/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+RemoteCommands.swift b/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+RemoteCommands.swift
-index 3da078a2..e9f05a32 100644
+index 3da078a2d..e9f05a320 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+RemoteCommands.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+RemoteCommands.swift
 @@ -49,6 +49,11 @@ extension PlayerView {
@@ -1553,10 +1553,10 @@ index 3da078a2..e9f05a32 100644
              withAnimation(.easeInOut(duration: 0.2)) {
                  viewModel.closeSceneDetail()
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
-index a82fee5e..413de2ef 100644
+index 89ec603f9..9bfbfb20a 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
-@@ -508,6 +508,10 @@ class PlayerViewModel: ObservableObject {
+@@ -515,6 +515,10 @@ class PlayerViewModel: ObservableObject {
      @Published var nextEpisodeCountdown: Int?
      /// Cancellation applies only to the currently configured episode.
      @Published private(set) var isAutoPlayCancelled = false
@@ -1567,7 +1567,7 @@ index a82fee5e..413de2ef 100644
      /// True while the next episode's stream is being resolved and loaded, so the
      /// card can show a spinner instead of a Play button.
      @Published var isAdvancingEpisode: Bool = false
-@@ -969,7 +973,8 @@ class PlayerViewModel: ObservableObject {
+@@ -981,7 +985,8 @@ class PlayerViewModel: ObservableObject {
      private var loadWatchdogGeneration: UInt64?
      private var loadWatchdogGraceGranted = false
      /// A source that hasn't started within this long is treated as dead.
@@ -1577,7 +1577,7 @@ index a82fee5e..413de2ef 100644
      /// Test hook to override the watchdog window sleep duration without changing reported seconds.
      var loadWatchdogSleepNanosecondsOverride: UInt64?
      /// Upper bound on cumulative startup waiting while an active P2P torrent swarm makes progress.
-@@ -3294,6 +3299,7 @@ class PlayerViewModel: ObservableObject {
+@@ -3422,6 +3427,7 @@ class PlayerViewModel: ObservableObject {
          consecutiveAutoPlayCount = 0
          failedAutoAdvanceEpisodeId = nil
          dismissStillWatchingPrompt(exit: false)
@@ -1585,7 +1585,7 @@ index a82fee5e..413de2ef 100644
          advance()
      }
  
-@@ -3355,6 +3361,20 @@ class PlayerViewModel: ObservableObject {
+@@ -3483,6 +3489,20 @@ class PlayerViewModel: ObservableObject {
          }
      }
  
@@ -1606,7 +1606,7 @@ index a82fee5e..413de2ef 100644
      func cancelAutoPlay() {
          isAutoPlayCancelled = true
          nextEpisodeCountdown = nil
-@@ -3729,7 +3749,29 @@ class PlayerViewModel: ObservableObject {
+@@ -3858,7 +3878,29 @@ class PlayerViewModel: ObservableObject {
                      && vm.activeStreamURL == targetURL
              }
  
@@ -1637,7 +1637,7 @@ index a82fee5e..413de2ef 100644
              guard let self, isStillPending(self) else { return }
              var elapsedTimeout = timeoutSeconds
  
-@@ -3785,7 +3827,7 @@ class PlayerViewModel: ObservableObject {
+@@ -3914,7 +3956,7 @@ class PlayerViewModel: ObservableObject {
                  LastPlaybackStreamStore.remove(metaId: meta.id, season: numbers?.season, episode: numbers?.episode)
              }
              self.attemptFailover(
@@ -1646,7 +1646,7 @@ index a82fee5e..413de2ef 100644
                  toast: nil
              )
          }
-@@ -5071,10 +5113,18 @@ class PlayerViewModel: ObservableObject {
+@@ -5200,10 +5242,18 @@ class PlayerViewModel: ObservableObject {
                  }
                  if autoPlayNextEnabled && !isAutoPlayCancelled,
                     failedAutoAdvanceEpisodeId != nextEpisode?.id {
@@ -1665,7 +1665,7 @@ index a82fee5e..413de2ef 100644
                      if advance() {
                          consecutiveAutoPlayCount += 1
                      }
-@@ -5982,6 +6032,7 @@ class PlayerViewModel: ObservableObject {
+@@ -6111,6 +6161,7 @@ class PlayerViewModel: ObservableObject {
      }
  
      func togglePlayPause() {
@@ -1673,7 +1673,7 @@ index a82fee5e..413de2ef 100644
          recordWatchPartyTransportIntent()
          if isScrubbing {
              transportTrace("source=PlayerViewModel.toggle outcome=scrub-commit-and-play")
-@@ -7439,6 +7490,8 @@ class PlayerViewModel: ObservableObject {
+@@ -7568,6 +7619,8 @@ class PlayerViewModel: ObservableObject {
      }
  
      func dpadSample(x: Double, y: Double) {
@@ -1682,7 +1682,7 @@ index a82fee5e..413de2ef 100644
          for observer in gesturePadObservers.values { observer(x, y) }
          guard !showScenePanel, !isSceneDetailVisible else { return }
          if isScrubbing {
-@@ -7482,6 +7535,8 @@ class PlayerViewModel: ObservableObject {
+@@ -7611,6 +7664,8 @@ class PlayerViewModel: ObservableObject {
      /// Handles GameController buttonA (physical click on Siri Remote touchpad).
      /// On 1st Gen Siri Remotes (black remote), clicks on the left/right sides trigger discrete seek or hold-to-seek.
      func handleGCButtonA(isPressed: Bool, pad: GCMicroGamepad? = nil, touchX: Double? = nil) {
