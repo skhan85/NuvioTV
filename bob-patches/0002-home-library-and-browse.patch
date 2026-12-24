@@ -396,10 +396,10 @@ index 00000000..3effecf3
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
 new file mode 100644
-index 00000000..a0f5a956
+index 00000000..9ba29fe9
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
-@@ -0,0 +1,573 @@
+@@ -0,0 +1,595 @@
 +import SwiftUI
 +
 +// MARK: - Fork: Top 10 numerals
@@ -971,6 +971,28 @@ index 00000000..a0f5a956
 +
 +    nonisolated private static func daysBetween(_ from: Date, _ to: Date) -> Int {
 +        Int((to.timeIntervalSince(from) / 86_400).rounded())
++    }
++}
++
++/// Fork: Continue Watching tidies itself. A show untouched for 60 days leaves the row, and so does
++/// a film stopped in its first 5 minutes once a day has passed. A new episode or season (the
++/// row's own "NEW EPISODE" badge) always stays. It only hides cards, never deletes progress, so
++/// turning `fork_cw_tidy` off (Settings → Layout → Tidy Continue Watching) brings them back.
++enum ForkContinueWatchingTidy {
++    nonisolated static let enabledKey = "fork_cw_tidy"
++    nonisolated static let showIdleDays: Double = 60
++    nonisolated static let filmEarlyStopSeconds: Double = 5 * 60
++    nonisolated static let filmGraceSeconds: Double = 24 * 60 * 60
++
++    nonisolated static func keeps(_ item: ContinueWatchingItem, now: Date = Date()) -> Bool {
++        guard UserDefaults.standard.object(forKey: enabledKey) as? Bool ?? true else { return true }
++        if item.isNewEpisodeDrop { return true }
++        let idle = now.timeIntervalSince(item.lastWatchedAt)
++        let isShow = item.season != nil || item.episode != nil || item.isUpNextEntry
++            || item.meta.type.lowercased() == "series" || item.meta.type.lowercased() == "tv"
++        if isShow { return idle <= showIdleDays * 86_400 }
++        guard idle > filmGraceSeconds else { return true }
++        return item.position >= filmEarlyStopSeconds
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift b/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift
@@ -3124,7 +3146,7 @@ index 00000000..81f6f1f2
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
-index eb2ce249..0f8d5b18 100644
+index eb2ce249..fc8f75ed 100644
 --- a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 +++ b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 @@ -9,6 +9,7 @@ import SwiftUI
@@ -4130,7 +4152,27 @@ index eb2ce249..0f8d5b18 100644
      /// Featured titles for Grid View's automatic hero. Start with one item from
      /// each catalog for variety, then fill any remaining carousel slots from
      /// the catalog order without duplicates.
-@@ -19784,6 +20394,7 @@ final class TVHomeStore: ObservableObject {
+@@ -13905,7 +14515,9 @@ struct TVHomeView: View {
+         let isMetaVisible = isVisible(item.meta)
+         let isAiredAllowed = showUnairedNextUp || !item.isUpNextEntry || item.hasAired || item.isAiringToday
+         let notDismissed = !ContinueWatchingDismissStore.isDismissed(item)
++        // Fork: shows idle 60 days and films stopped early leave the row (ForkContinueWatchingTidy).
+         return isNextUpAllowed && isMetaVisible && isAiredAllowed && notDismissed
++            && ForkContinueWatchingTidy.keeps(item)
+     }
+ 
+     private func requestLoadingFocus() {
+@@ -15158,7 +15770,9 @@ struct TVHomeView: View {
+         let isMetaVisible = !hideUnreleased || !ContentReleasePolicy.isUnreleased(item.meta)
+         let isAiredAllowed = showUnairedNextUp || !item.isUpNextEntry || item.hasAired || item.isAiringToday
+         let notDismissed = !ContinueWatchingDismissStore.isDismissed(item)
++        // Fork: shows idle 60 days and films stopped early leave the row (ForkContinueWatchingTidy).
+         return isNextUpAllowed && isMetaVisible && isAiredAllowed && notDismissed
++            && ForkContinueWatchingTidy.keeps(item)
+     }
+ 
+     nonisolated private static func computeContinueWatchingOrigins(
+@@ -19784,6 +20398,7 @@ final class TVHomeStore: ObservableObject {
          plexCollectionSections: [TVHomeSection] = [],
          resetFocusIfEmpty: Bool
      ) async {
@@ -4138,7 +4180,7 @@ index eb2ce249..0f8d5b18 100644
          pendingDeferredPublicationTask?.cancel()
          pendingDeferredPublicationTask = nil
          pendingMainPublicationTask?.cancel()
-@@ -20207,6 +20818,7 @@ struct TVCollectionFolderHeroView: View, Equatable {
+@@ -20207,6 +20822,7 @@ struct TVCollectionFolderHeroView: View, Equatable {
  }
  
  struct TVHeroView: View {
@@ -4146,7 +4188,7 @@ index eb2ce249..0f8d5b18 100644
      let meta: NuvioMeta
      /// Continue Watching entry for this title, when one exists. Lets the hero
      /// say which episode is in progress, how much is left, and show the
-@@ -20216,6 +20828,8 @@ struct TVHeroView: View {
+@@ -20216,6 +20832,8 @@ struct TVHeroView: View {
      /// Calendar cards intentionally do not carry spoiler reveal evidence.
      var continueIsNextEpisodeSpoilerRevealable: Bool = false
      var leadingPadding: CGFloat = TVLayout.rowLeading
@@ -4155,7 +4197,7 @@ index eb2ce249..0f8d5b18 100644
      let onSelect: () -> Void
      @Environment(\.colorSchemeContrast) private var contrast
      @AppStorage(SettingsKey.homeLayout) private var homeLayout = "Modern"
-@@ -20265,6 +20879,11 @@ struct TVHeroView: View {
+@@ -20265,6 +20883,11 @@ struct TVHeroView: View {
          // up a line, so the name never has to be cut short in the hero's fixed height.
          let nameBelow = meta.logoUrl == nil ? nil : AniListMetaBuilder.nameUnderLogo(meta)
          VStack(alignment: .leading, spacing: 18) {
@@ -4167,7 +4209,7 @@ index eb2ce249..0f8d5b18 100644
              if let logoUrl = meta.logoUrl {
                  CachedHeroLogo(url: logoUrl, title: meta.name, nameBelow: nameBelow, logoMaxHeight: nameBelow == nil ? 136 : 100)
                      .layoutPriority(nameBelow == nil ? 0 : 1)
-@@ -20275,6 +20894,14 @@ struct TVHeroView: View {
+@@ -20275,6 +20898,14 @@ struct TVHeroView: View {
                      .foregroundColor(.white)
              }
  
@@ -4182,7 +4224,7 @@ index eb2ce249..0f8d5b18 100644
              TVHeroMetaLine(meta: meta, episodeLine: episodeLine, continueItem: continueItem)
  
              if let continueItem {
-@@ -20293,6 +20920,8 @@ struct TVHeroView: View {
+@@ -20293,6 +20924,8 @@ struct TVHeroView: View {
                          .lineLimit(nameBelow == nil ? 4 : 3)
                          .frame(maxWidth: 900, alignment: .leading)
                          .padding(.top, 4)
@@ -4191,7 +4233,7 @@ index eb2ce249..0f8d5b18 100644
                  } else {
                      Text(description.wrappedEveryNWords(9))
                          .font(.appFont(size: 24, weight: .regular))
-@@ -20301,6 +20930,8 @@ struct TVHeroView: View {
+@@ -20301,6 +20934,8 @@ struct TVHeroView: View {
                          .lineLimit(nameBelow == nil ? 4 : 3)
                          .frame(maxWidth: 900, alignment: .leading)
                          .padding(.top, 4)
@@ -4200,7 +4242,7 @@ index eb2ce249..0f8d5b18 100644
                  }
              }
          }
-@@ -20362,6 +20993,7 @@ extension TVHeroView: Equatable {
+@@ -20362,6 +20997,7 @@ extension TVHeroView: Equatable {
              && lhs.revealNextEpisodeSpoilers == rhs.revealNextEpisodeSpoilers
              && lhs.hideUnwatchedEpisodeDescriptions == rhs.hideUnwatchedEpisodeDescriptions
              && lhs.hideUnwatchedEpisodeTitles == rhs.hideUnwatchedEpisodeTitles
@@ -4208,7 +4250,7 @@ index eb2ce249..0f8d5b18 100644
      }
  }
  
-@@ -21949,12 +22581,21 @@ struct TVHeroMetaLine: View {
+@@ -21949,12 +22585,21 @@ struct TVHeroMetaLine: View {
      }
  
      var body: some View {
@@ -4236,7 +4278,7 @@ index eb2ce249..0f8d5b18 100644
  
          let badge = meta.statusBadgeLabel
          let isEpisodeMode = episodeRatingsIdentifier != nil
-@@ -22000,7 +22641,7 @@ struct TVHeroMetaLine: View {
+@@ -22000,7 +22645,7 @@ struct TVHeroMetaLine: View {
              if hasPrimary || showSecondLine {
                  VStack(alignment: .leading, spacing: 10) {
                      if hasPrimary {
