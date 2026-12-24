@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift b/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift
-index 95d10bdce..c8bcd876e 100644
+index 95d10bdc..c8bcd876 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift
 @@ -11,10 +11,11 @@ public struct UserProfileView: View {

@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift b/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift
-index 7ed3ac9ad..96672dc8b 100644
+index 2fe0ae43..9fb76d28 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift
 +++ b/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift
 @@ -36,6 +36,19 @@ final class StreamsRepository: ObservableObject {
@@ -123,7 +123,7 @@ index 7ed3ac9ad..96672dc8b 100644
          activeProfileID = currentProfileID
          activeRequestTimedOut = false
 diff --git a/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift b/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
-index b16822324..551dbad67 100644
+index b1682232..551dbad6 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
 @@ -119,6 +119,7 @@ struct DetailsScreen: View {
@@ -1045,7 +1045,7 @@ index b16822324..551dbad67 100644
  
                              if let lastPlayedAt {
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift
-index f7fdcfa8f..c9fd18b20 100644
+index f7fdcfa8..c9fd18b2 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift
 @@ -1536,6 +1536,8 @@ class DetailsViewModel: ObservableObject {
@@ -1058,7 +1058,7 @@ index f7fdcfa8f..c9fd18b20 100644
          let targetId: String = {
              if let episode {
 diff --git a/tvosApp/NuvioTVTests/StreamsDiscoveryTests.swift b/tvosApp/NuvioTVTests/StreamsDiscoveryTests.swift
-index e510c85be..c087c3501 100644
+index b7e9c820..6c3788c3 100644
 --- a/tvosApp/NuvioTVTests/StreamsDiscoveryTests.swift
 +++ b/tvosApp/NuvioTVTests/StreamsDiscoveryTests.swift
 @@ -454,6 +454,14 @@ final class StreamsDiscoveryTests: XCTestCase {
