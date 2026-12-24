@@ -1553,7 +1553,7 @@ index 3da078a2..e9f05a32 100644
              withAnimation(.easeInOut(duration: 0.2)) {
                  viewModel.closeSceneDetail()
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
-index 89ec603f..9bfbfb20 100644
+index 505d9489..21d7d910 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 @@ -515,6 +515,10 @@ class PlayerViewModel: ObservableObject {
