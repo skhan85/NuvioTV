@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Images.xcassets/SplashScreenBackground.colorset/Contents.json b/tvosApp/NuvioTV/Images.xcassets/SplashScreenBackground.colorset/Contents.json
-index dba1090c..122a45bd 100644
+index dba1090cc..122a45bd5 100644
 --- a/tvosApp/NuvioTV/Images.xcassets/SplashScreenBackground.colorset/Contents.json
 +++ b/tvosApp/NuvioTV/Images.xcassets/SplashScreenBackground.colorset/Contents.json
 @@ -4,9 +4,9 @@
@@ -16,7 +16,7 @@ index dba1090c..122a45bd 100644
          "color-space": "srgb"
        },
 diff --git a/tvosApp/NuvioTV/Sources/Core/AppLanguage.swift b/tvosApp/NuvioTV/Sources/Core/AppLanguage.swift
-index 8b5333bf..a51f09cc 100644
+index 8b5333bfd..a51f09cc9 100644
 --- a/tvosApp/NuvioTV/Sources/Core/AppLanguage.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/AppLanguage.swift
 @@ -631,6 +631,7 @@ enum AppFont: String, CaseIterable, Identifiable, Hashable {
@@ -59,7 +59,7 @@ index 8b5333bf..a51f09cc 100644
      }
  
 diff --git a/tvosApp/NuvioTV/SplashScreen.storyboard b/tvosApp/NuvioTV/SplashScreen.storyboard
-index 2c162184..13321b68 100644
+index 2c162184e..13321b681 100644
 --- a/tvosApp/NuvioTV/SplashScreen.storyboard
 +++ b/tvosApp/NuvioTV/SplashScreen.storyboard
 @@ -30,7 +30,7 @@

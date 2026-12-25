@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift b/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift
-index f5a0e955..096149d7 100644
+index 2998c32db..2bc677277 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift
 +++ b/tvosApp/NuvioTV/Sources/Data/Repository/StreamsRepository.swift
 @@ -36,6 +36,19 @@ final class StreamsRepository: ObservableObject {
@@ -103,7 +103,7 @@ index f5a0e955..096149d7 100644
      private init() {
          profileChangeObserver = NotificationCenter.default.addObserver(
              forName: ProfileSettings.activeProfileChangedNotification,
-@@ -441,12 +528,16 @@ final class StreamsRepository: ObservableObject {
+@@ -442,12 +529,16 @@ final class StreamsRepository: ObservableObject {
              activeProfileID: activeProfileID,
              currentProfileID: currentProfileID),
             current.hasResolvedTargets || current.isAnyLoading || current.emptyStateReason != nil {
@@ -123,7 +123,7 @@ index f5a0e955..096149d7 100644
          activeProfileID = currentProfileID
          activeRequestTimedOut = false
 diff --git a/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift b/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
-index b1682232..551dbad6 100644
+index a38a8304e..831273fe0 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
 @@ -119,6 +119,7 @@ struct DetailsScreen: View {
@@ -427,7 +427,7 @@ index b1682232..551dbad6 100644
      }
  
      private func detailsSection(for target: DetailsFocusTarget) -> TvDetailsFocusSection {
-@@ -8130,6 +8263,7 @@ private struct TvDetailsLogo: View {
+@@ -8122,6 +8255,7 @@ private struct TvDetailsLogo: View {
  /// after the async load — see `TvDetailsContent`).
  private enum DetailsActionFocus: Hashable {
      case play, shuffle, party, watchlist, watched, rate, anilist, mal, kitsu, trailer
@@ -435,7 +435,7 @@ index b1682232..551dbad6 100644
  }
  
  private enum DetailsCastHeaderFocus: Hashable {
-@@ -8139,6 +8273,8 @@ private enum DetailsCastHeaderFocus: Hashable {
+@@ -8131,6 +8265,8 @@ private enum DetailsCastHeaderFocus: Hashable {
  private struct TvDetailsActionRow: View {
      let isInWatchlist: Bool
      let isWatched: Bool
@@ -444,7 +444,7 @@ index b1682232..551dbad6 100644
      var playTitle: String = L10n.string("action_play", fallback: "Play")
      var playHint: String = L10n.string("details_play_hint", fallback: "Starts playback or opens stream sources")
      let onPlayClick: () -> Void
-@@ -8258,6 +8394,14 @@ private struct TvDetailsActionRow: View {
+@@ -8250,6 +8386,14 @@ private struct TvDetailsActionRow: View {
                  )
                  .disabled(entryLocked)
  
@@ -459,7 +459,7 @@ index b1682232..551dbad6 100644
                  if let onRateClick {
                      TvDetailsActionButton(
                          title: rateTitle,
-@@ -8277,6 +8421,7 @@ private struct TvDetailsActionRow: View {
+@@ -8269,6 +8413,7 @@ private struct TvDetailsActionRow: View {
                      )
                      .disabled(entryLocked)
                  }
@@ -467,7 +467,7 @@ index b1682232..551dbad6 100644
  
                  if let onAniListClick {
                      TvDetailsActionButton(
-@@ -9001,10 +9146,33 @@ private struct TvDetailsActionButton: View {
+@@ -8993,10 +9138,33 @@ private struct TvDetailsActionButton: View {
      @AppStorage(SettingsKey.detailsFocusedButtonTitle) private var focusedButtonTitle = DetailsActionButtonLook.focusedButtonTitleByDefault
      @State private var didTriggerHold = false
      private var tvAppKind: TVAppHeroButtonLook.Kind { isPrimary ? .main : .round }
@@ -502,7 +502,7 @@ index b1682232..551dbad6 100644
              hasTitle: title != nil,
              isPrimary: isPrimary,
              isWide: isWide,
-@@ -9016,12 +9184,30 @@ private struct TvDetailsActionButton: View {
+@@ -9008,12 +9176,30 @@ private struct TvDetailsActionButton: View {
      }
  
      private var isFilled: Bool {
@@ -534,7 +534,7 @@ index b1682232..551dbad6 100644
          let side: CGFloat = isTVApp ? TVAppHeroButtonLook.side : 98
          let mainMinWidth: CGFloat = isTVApp ? TVAppHeroButtonLook.mainMinWidth : 228
          let symbolSize: CGFloat = isTVApp
-@@ -9033,6 +9219,8 @@ private struct TvDetailsActionButton: View {
+@@ -9025,6 +9211,8 @@ private struct TvDetailsActionButton: View {
          let horizontalPadding: CGFloat = showsTitle
              ? (isPrimary ? (isTVApp ? 30 : 44) : (isTVApp ? 24 : 32))
              : 0
@@ -543,7 +543,7 @@ index b1682232..551dbad6 100644
          Button(action: {
              if didTriggerHold {
                  didTriggerHold = false
-@@ -9070,20 +9258,20 @@ private struct TvDetailsActionButton: View {
+@@ -9062,20 +9250,20 @@ private struct TvDetailsActionButton: View {
                  value: isFilled
              )
              .padding(.horizontal, horizontalPadding)
@@ -571,7 +571,7 @@ index b1682232..551dbad6 100644
                      Capsule()
                          .strokeBorder(Color.white.opacity(isFilled ? 0 : 0.1), lineWidth: 1.5)
                  }
-@@ -9127,6 +9315,62 @@ private struct TvDetailsActionButton: View {
+@@ -9119,6 +9307,62 @@ private struct TvDetailsActionButton: View {
      }
  }
  
@@ -634,7 +634,7 @@ index b1682232..551dbad6 100644
  /// When a Details action button shows its title and is white.
  enum DetailsActionButtonLook {
      /// Settings → Details Page → Focused Button Title starts on.
-@@ -9194,6 +9438,50 @@ struct TvDetailsActionBackground: ViewModifier {
+@@ -9186,6 +9430,50 @@ struct TvDetailsActionBackground: ViewModifier {
      }
  }
  
@@ -685,7 +685,7 @@ index b1682232..551dbad6 100644
  private struct OptionalAccessibilityHint: ViewModifier {
      let hint: String?
  
-@@ -9238,9 +9526,134 @@ private struct TvDetailsSummary: View {
+@@ -9230,9 +9518,134 @@ private struct TvDetailsSummary: View {
          return 1.0
      }
  
@@ -821,7 +821,7 @@ index b1682232..551dbad6 100644
              if let creatorLine {
                  Text(creatorLine)
                      .font(.appFont(size: isTVApp ? 22 : 28, weight: .regular))
-@@ -9370,11 +9783,18 @@ private struct TvDetailsSummary: View {
+@@ -9362,11 +9775,18 @@ private struct TvDetailsSummary: View {
          guard let raw = raw?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
              return nil
          }
@@ -844,7 +844,7 @@ index b1682232..551dbad6 100644
      }
  
      private var releaseDisplay: String? {
-@@ -13000,15 +13420,20 @@ private struct TvDetailsEpisodes: View {
+@@ -12992,15 +13412,20 @@ private struct TvDetailsEpisodes: View {
          let episodeWatchCount = episodeWatchCounts[watchKey]
              ?? (watchedEpisodeKeys.contains(watchKey) ? 1 : 0)
          let canonicalID = meta.canonicalEpisodeStreamId(for: video)
@@ -868,7 +868,7 @@ index b1682232..551dbad6 100644
              isRevealableNextEpisode: watchKey == revealableNextEpisodeKey,
              watchCount: episodeWatchCount,
              isSeasonWatched: isSeasonWatched,
-@@ -14193,6 +14618,38 @@ private struct TvStreamPickerOverlay: View {
+@@ -14210,6 +14635,38 @@ private struct TvStreamPickerOverlay: View {
      /// Whether torrents can be downloaded.
      @State private var hasDebrid = false
  
@@ -907,7 +907,7 @@ index b1682232..551dbad6 100644
  
      private let filterAllKey = "filter::all"
      private let sortKey = "filter::sort"
-@@ -14375,6 +14832,21 @@ private struct TvStreamPickerOverlay: View {
+@@ -14392,6 +14849,21 @@ private struct TvStreamPickerOverlay: View {
              // cards before landing on the next one; re-seeding on that blip
              // snaps focus back to the first stream (the reported bug), so we
              // debounce and bail when focus has already landed somewhere.
@@ -929,7 +929,7 @@ index b1682232..551dbad6 100644
              .onChange(of: focusedItem) { _, newValue in
                  if let newValue, newValue != filterAllKey, !didSeedStreamFocus {
                      didSeedStreamFocus = true
-@@ -14666,7 +15138,8 @@ private struct TvStreamPickerOverlay: View {
+@@ -14683,7 +15155,8 @@ private struct TvStreamPickerOverlay: View {
                  preserveAddonStreams: preserveAddonOrder,
                  includeUnknownCacheStatus: true,
                  episodeTarget: episodeTarget,
@@ -939,7 +939,7 @@ index b1682232..551dbad6 100644
              ),
              playedFirst: key.usenetPlayedFirst
          )
-@@ -15431,6 +15904,20 @@ private struct TvStreamPickerOverlay: View {
+@@ -15448,6 +15921,20 @@ private struct TvStreamPickerOverlay: View {
                                      )
                                      .equatable()
                                  }
@@ -960,7 +960,7 @@ index b1682232..551dbad6 100644
                                  .id(rowFocusID)
                                  .onAppear {
                                      if let index = rowsToShow.firstIndex(where: { $0.id == row.id }),
-@@ -16174,6 +16661,8 @@ struct TvStreamCardPresentation {
+@@ -16191,6 +16678,8 @@ struct TvStreamCardPresentation {
      let badgePlacement: StreamBadgePlacement
      let showAddonLogo: Bool
      let isPending: Bool
@@ -969,7 +969,7 @@ index b1682232..551dbad6 100644
  
      init(stream: NuvioStream, badgeSettings: StreamBadgeSettingsSnapshot) {
          isPending = false
-@@ -16182,6 +16671,7 @@ struct TvStreamCardPresentation {
+@@ -16199,6 +16688,7 @@ struct TvStreamCardPresentation {
              : nil
          badgePlacement = badgeSettings.badgePlacement
          showAddonLogo = badgeSettings.showAddonLogo
@@ -977,7 +977,7 @@ index b1682232..551dbad6 100644
          if badgeSettings.useNuvioBadges {
              nuvioBadges = NuvioStreamBadge.badges(for: stream)
              importedBadges = []
-@@ -16378,6 +16868,7 @@ struct TvStreamCard: View, Equatable {
+@@ -16395,6 +16885,7 @@ struct TvStreamCard: View, Equatable {
      private let style: StreamListStyle
      /// The Stream List preview draws its first card as focused.
      private let previewFocused: Bool
@@ -985,7 +985,7 @@ index b1682232..551dbad6 100644
      let externalFocus: FocusState<String?>.Binding
      let action: () -> Void
      var onSelectPlayer: ((ExternalPlayer) -> Void)? = nil
-@@ -16428,6 +16919,7 @@ struct TvStreamCard: View, Equatable {
+@@ -16445,6 +16936,7 @@ struct TvStreamCard: View, Equatable {
          self.badgePlacement = presentation.badgePlacement
          self.showAddonLogo = presentation.showAddonLogo
          self.isPending = presentation.isPending
@@ -993,7 +993,7 @@ index b1682232..551dbad6 100644
          self.externalFocus = externalFocus
          self.action = action
          self.onSelectPlayer = onSelectPlayer
-@@ -16464,6 +16956,7 @@ struct TvStreamCard: View, Equatable {
+@@ -16481,6 +16973,7 @@ struct TvStreamCard: View, Equatable {
      var body: some View {
          let showImportedBadges = !importedBadges.isEmpty || !nuvioBadges.isEmpty || fileSizeLabel != nil
          let hasMiddleTextContent = primaryName != nil
@@ -1001,7 +1001,7 @@ index b1682232..551dbad6 100644
              || secondaryName != nil
              || (descriptionText.map { !$0.isEmpty } ?? false)
              || lastPlayedAt != nil
-@@ -16488,12 +16981,20 @@ struct TvStreamCard: View, Equatable {
+@@ -16505,12 +16998,20 @@ struct TvStreamCard: View, Equatable {
                  if hasMiddleRow {
                      HStack(alignment: .center, spacing: 34) {
                          VStack(alignment: .leading, spacing: metrics.lineSpacing) {
@@ -1028,7 +1028,7 @@ index b1682232..551dbad6 100644
                              }
  
                              if let secondaryName {
-@@ -16505,12 +17006,9 @@ struct TvStreamCard: View, Equatable {
+@@ -16522,12 +17023,9 @@ struct TvStreamCard: View, Equatable {
                              }
  
                              if let description = descriptionText, !description.isEmpty {
@@ -1045,7 +1045,7 @@ index b1682232..551dbad6 100644
  
                              if let lastPlayedAt {
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift
-index f7fdcfa8..c9fd18b2 100644
+index f7fdcfa8f..c9fd18b20 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift
 @@ -1536,6 +1536,8 @@ class DetailsViewModel: ObservableObject {
@@ -1058,10 +1058,10 @@ index f7fdcfa8..c9fd18b2 100644
          let targetId: String = {
              if let episode {
 diff --git a/tvosApp/NuvioTVTests/StreamsDiscoveryTests.swift b/tvosApp/NuvioTVTests/StreamsDiscoveryTests.swift
-index b7e9c820..6c3788c3 100644
+index ee3374a51..14b251b35 100644
 --- a/tvosApp/NuvioTVTests/StreamsDiscoveryTests.swift
 +++ b/tvosApp/NuvioTVTests/StreamsDiscoveryTests.swift
-@@ -454,6 +454,14 @@ final class StreamsDiscoveryTests: XCTestCase {
+@@ -455,6 +455,14 @@ final class StreamsDiscoveryTests: XCTestCase {
              activeAddonManifestURLs: [], configuredAddonManifestURLs: [providerURL]))
      }
  

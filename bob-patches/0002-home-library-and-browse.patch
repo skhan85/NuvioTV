@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift b/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
-index 6b83f510..ea286605 100644
+index 6b83f510b..ea286605b 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/ASSRenderCoordinator.swift
 @@ -138,6 +138,7 @@ final class ASSRenderCoordinator {
@@ -27,7 +27,7 @@ index 6b83f510..ea286605 100644
          latestRequestedTarget = nil
      }
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift b/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
-index be22cc20..9d19de13 100644
+index be22cc205..9d19de136 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
 +++ b/tvosApp/NuvioTV/Sources/Data/Repository/CatalogRepository.swift
 @@ -2285,7 +2285,8 @@ final class CinemetaCatalogRepository: CatalogRepository {
@@ -100,7 +100,7 @@ index be22cc20..9d19de13 100644
                      guard seen.insert(meta.id).inserted else { continue }
                      cacheCatalogMetadata(meta)
 diff --git a/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift b/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift
-index 95d4ec17..557861ad 100644
+index 95d4ec175..557861add 100644
 --- a/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift
 +++ b/tvosApp/NuvioTV/Sources/Data/Repository/CollectionSourceResolver.swift
 @@ -491,7 +491,7 @@ struct CollectionSourceResolver {
@@ -114,7 +114,7 @@ index 95d4ec17..557861ad 100644
  
 diff --git a/tvosApp/NuvioTV/Sources/Fork/BillboardFork.swift b/tvosApp/NuvioTV/Sources/Fork/BillboardFork.swift
 new file mode 100644
-index 00000000..ce85e7f4
+index 000000000..ce85e7f40
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/BillboardFork.swift
 @@ -0,0 +1,182 @@
@@ -302,7 +302,7 @@ index 00000000..ce85e7f4
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/FeedbackFork.swift b/tvosApp/NuvioTV/Sources/Fork/FeedbackFork.swift
 new file mode 100644
-index 00000000..3effecf3
+index 000000000..3effecf38
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/FeedbackFork.swift
 @@ -0,0 +1,88 @@
@@ -396,7 +396,7 @@ index 00000000..3effecf3
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
 new file mode 100644
-index 00000000..ff39181b
+index 000000000..ff39181b2
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/HomeFork.swift
 @@ -0,0 +1,683 @@
@@ -1085,7 +1085,7 @@ index 00000000..ff39181b
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift b/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift
 new file mode 100644
-index 00000000..f7933e1b
+index 000000000..f7933e1bb
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/InsightsFork.swift
 @@ -0,0 +1,418 @@
@@ -1509,7 +1509,7 @@ index 00000000..f7933e1b
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/KidsFork.swift b/tvosApp/NuvioTV/Sources/Fork/KidsFork.swift
 new file mode 100644
-index 00000000..eae7d8bb
+index 000000000..eae7d8bb1
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/KidsFork.swift
 @@ -0,0 +1,153 @@
@@ -1668,7 +1668,7 @@ index 00000000..eae7d8bb
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/LanguagesFork.swift b/tvosApp/NuvioTV/Sources/Fork/LanguagesFork.swift
 new file mode 100644
-index 00000000..cb3e4bcc
+index 000000000..cb3e4bcc1
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/LanguagesFork.swift
 @@ -0,0 +1,175 @@
@@ -1849,7 +1849,7 @@ index 00000000..cb3e4bcc
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift b/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift
 new file mode 100644
-index 00000000..5ccf8fc0
+index 000000000..5ccf8fc02
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/NetflixUIFork.swift
 @@ -0,0 +1,670 @@
@@ -2525,7 +2525,7 @@ index 00000000..5ccf8fc0
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/PlaySomethingFork.swift b/tvosApp/NuvioTV/Sources/Fork/PlaySomethingFork.swift
 new file mode 100644
-index 00000000..ebcc5202
+index 000000000..ebcc52023
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/PlaySomethingFork.swift
 @@ -0,0 +1,91 @@
@@ -2622,7 +2622,7 @@ index 00000000..ebcc5202
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/SpeedFork.swift b/tvosApp/NuvioTV/Sources/Fork/SpeedFork.swift
 new file mode 100644
-index 00000000..df14cfb1
+index 000000000..df14cfb1d
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/SpeedFork.swift
 @@ -0,0 +1,241 @@
@@ -2869,7 +2869,7 @@ index 00000000..df14cfb1
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Fork/StyleFork.swift b/tvosApp/NuvioTV/Sources/Fork/StyleFork.swift
 new file mode 100644
-index 00000000..30193e4e
+index 000000000..30193e4ed
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/StyleFork.swift
 @@ -0,0 +1,219 @@
@@ -3094,7 +3094,7 @@ index 00000000..30193e4e
 +#endif
 diff --git a/tvosApp/NuvioTV/Sources/Fork/WhatsNewFork.swift b/tvosApp/NuvioTV/Sources/Fork/WhatsNewFork.swift
 new file mode 100644
-index 00000000..81f6f1f2
+index 000000000..81f6f1f24
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/WhatsNewFork.swift
 @@ -0,0 +1,135 @@
@@ -3234,18 +3234,18 @@ index 00000000..81f6f1f2
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
-index fc00c2ec..757a78a8 100644
+index ff6906682..07c012df7 100644
 --- a/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
 +++ b/tvosApp/NuvioTV/Sources/NuvioTVApp.swift
-@@ -9,6 +9,7 @@ import SwiftUI
- import Combine
+@@ -10,6 +10,7 @@ import Combine
+ import Observation
  import Foundation
  import UIKit
 +import AVKit
  import ImageIO
  import OSLog
  import Darwin
-@@ -21,6 +22,7 @@ struct NuvioTVApp: App {
+@@ -22,6 +23,7 @@ struct NuvioTVApp: App {
      init() {
          NuvioBranding.migrateAppIconIfNeeded()
          TVHomeDebugTrace.enabled = ProcessInfo.processInfo.arguments.contains("-TVHomeDebugTrace")
@@ -3253,7 +3253,7 @@ index fc00c2ec..757a78a8 100644
          let totalRam = ProcessInfo.processInfo.physicalMemory
          let isLegacyDevice = totalRam <= 2_500_000_000 // <= 2.5 GB (Apple TV HD)
          let memCapacity = isLegacyDevice ? (12 * 1024 * 1024) : (32 * 1024 * 1024)
-@@ -929,6 +931,10 @@ struct ContentView: View {
+@@ -930,6 +932,10 @@ struct ContentView: View {
      @State private var reopenStreamPickerResumePosition: Double?
      /// Episode to select when Details opens from the calendar.
      @State private var detailsFocusEpisode: DetailsEpisodeFocus?
@@ -3264,7 +3264,7 @@ index fc00c2ec..757a78a8 100644
      /// Title whose liquid-glass quick-actions menu is showing (long-press on a
      /// card). Presented as an overlay over the tab view, like Details/Player.
      @State private var cardMenuMeta: NuvioMeta?
-@@ -992,10 +998,76 @@ struct ContentView: View {
+@@ -993,10 +999,76 @@ struct ContentView: View {
      // then restores the exact card instead of reloading and jumping to the top.
      @StateObject private var homeStore = TVHomeStore()
  
@@ -3342,7 +3342,7 @@ index fc00c2ec..757a78a8 100644
              switch activeScreen {
              case .login:
                  // `.login` is also the value this state starts at, before
-@@ -1152,6 +1224,12 @@ struct ContentView: View {
+@@ -1153,6 +1225,12 @@ struct ContentView: View {
                  .allowsHitTesting(false)
                  .frame(width: 0, height: 0)
          }
@@ -3355,7 +3355,7 @@ index fc00c2ec..757a78a8 100644
          // The card settings, read once here for every card below (inside the
          // profile store that follows).
          .modifier(CardAppearanceProvider())
-@@ -1271,6 +1349,10 @@ struct ContentView: View {
+@@ -1281,6 +1359,10 @@ struct ContentView: View {
          // Deep links, and "Find on AniList / MyAnimeList" from a card's long-press menu, in one
          // modifier: one more step in this chain is more than the type checker manages in time.
          .modifier(AnimeFindOpening(openURL: handleDeepLink, open: openFoundAnimeTitle))
@@ -3366,7 +3366,7 @@ index fc00c2ec..757a78a8 100644
          .onReceive(NotificationCenter.default.publisher(for: UIApplication.willResignActiveNotification)) { _ in
              watchPartyOwner.suspendForInactivity()
          }
-@@ -1355,6 +1437,8 @@ struct ContentView: View {
+@@ -1365,6 +1447,8 @@ struct ContentView: View {
                  syncManager.refreshAccountIfIdle()
                  presentProfileSelectionAfterBackgroundIfNeeded()
                  watchPartyOwner.resumeAfterForeground()
@@ -3375,7 +3375,7 @@ index fc00c2ec..757a78a8 100644
              default:
                  break
              }
-@@ -2522,6 +2606,15 @@ struct ContentView: View {
+@@ -2532,6 +2616,15 @@ struct ContentView: View {
      }
  
      private func handleExternalPlaybackCallback(_ callback: ExternalPlaybackCallback) {
@@ -3391,7 +3391,7 @@ index fc00c2ec..757a78a8 100644
          let profileID = profileViewModel.activeProfile?.id ?? WatchedStore.activeProfileId
          guard let session = ExternalPlaybackSessionStore.consume(id: callback.id, profileID: profileID) else {
              return
-@@ -2545,14 +2638,69 @@ struct ContentView: View {
+@@ -2555,14 +2648,69 @@ struct ContentView: View {
          let completionFraction = usesRemoteProgress && selectedSource == .mdblist
              ? MdbListProgressService.completionPercent / 100
              : WatchProgressLedger.completionFraction
@@ -3464,7 +3464,7 @@ index fc00c2ec..757a78a8 100644
              && callback.progress == nil
              && callback.duration == nil
              ? callback.position
-@@ -2570,6 +2718,19 @@ struct ContentView: View {
+@@ -2580,6 +2728,19 @@ struct ContentView: View {
          let duration = decision.duration
          let position = decision.position
  
@@ -3484,7 +3484,7 @@ index fc00c2ec..757a78a8 100644
          // Plex hears about built-in playback while it plays, and nothing while
          // another app plays. Tell it where that app stopped, so its resume
          // point and watched state match. A player closed before anything
-@@ -2694,6 +2855,131 @@ struct ContentView: View {
+@@ -2704,6 +2865,131 @@ struct ContentView: View {
          }
      }
  
@@ -3616,7 +3616,7 @@ index fc00c2ec..757a78a8 100644
      /// `stremio://…/manifest.json` installs the add-on (same as pasting the URL).
      private func handleStremioInstallDeepLink(_ url: URL) {
          switch activeScreen {
-@@ -2750,6 +3036,7 @@ struct ContentView: View {
+@@ -2760,6 +3046,7 @@ struct ContentView: View {
          profileGateReadiness = .waiting(hasFocusableContent: false, targetSignature: nil)
          isPreparingProfile = true
          profileGateStartedAt = Date()
@@ -3624,7 +3624,7 @@ index fc00c2ec..757a78a8 100644
          let generation = profileGateGeneration
          TVHomeDebugTrace.log("profileGate.begin gen=\(generation) timeout=\(Self.profileGateTimeout)s minDuration=\(Self.profileGateMinimumDuration)s")
          libraryViewModel.loadLibrary()
-@@ -2867,6 +3154,7 @@ struct ContentView: View {
+@@ -2877,6 +3164,7 @@ struct ContentView: View {
              return
          }
          TVHomeDebugTrace.log("profileGate.lift executing (isPreparingProfile was \(isPreparingProfile), gen=\(generation.map { String($0) } ?? "nil"))")
@@ -3632,7 +3632,7 @@ index fc00c2ec..757a78a8 100644
          profileGateTask?.cancel()
          profileGateTask = nil
          profileGateLiftTask?.cancel()
-@@ -3273,6 +3561,15 @@ struct ContentView: View {
+@@ -3283,6 +3571,15 @@ struct ContentView: View {
          }
      }
  
@@ -3648,7 +3648,7 @@ index fc00c2ec..757a78a8 100644
      private func presentPlayback(
          url: URL,
          meta: NuvioMeta,
-@@ -3290,7 +3587,8 @@ struct ContentView: View {
+@@ -3300,7 +3597,8 @@ struct ContentView: View {
          sourceID: String? = nil,
          collectionContext: CollectionPlaybackContext? = nil,
          isActionPlaybackSession: Bool = false,
@@ -3658,7 +3658,7 @@ index fc00c2ec..757a78a8 100644
      ) {
          // Usenet streams arrive as nuvio-usenet:// URLs: start the local
          // engine first, then play its 127.0.0.1 URL like any other stream.
-@@ -3333,13 +3631,47 @@ struct ContentView: View {
+@@ -3343,13 +3641,47 @@ struct ContentView: View {
          let store = ProfileSettings.store(for: profileViewModel.activeProfile?.id)
          let defaultPlayer = ExternalPlayer.from(store.string(forKey: SettingsKey.externalPlayer))
          let player = customPlayer ?? defaultPlayer
@@ -3708,7 +3708,7 @@ index fc00c2ec..757a78a8 100644
                ).compactMap { URL(string: $0.url) }
              : []
  
-@@ -3414,7 +3746,13 @@ struct ContentView: View {
+@@ -3424,7 +3756,13 @@ struct ContentView: View {
          // (`canOpenURL` needs its scheme in LSApplicationQueriesSchemes); if it
          // isn't, fall through to the built-in player instead of a dead launch.
          let episodeTitle = isActionPlaybackSession ? nil : (playbackCurrentEpisode?.title ?? (meta.isSeries ? subtitle : nil))
@@ -3723,7 +3723,7 @@ index fc00c2ec..757a78a8 100644
              meta: meta,
              season: meta.isSeries ? numbers?.season : nil,
              episode: meta.isSeries ? numbers?.episode : nil,
-@@ -3442,15 +3780,47 @@ struct ContentView: View {
+@@ -3452,15 +3790,47 @@ struct ContentView: View {
             UIApplication.shared.canOpenURL(launchURL) {
              IPTVLivePreviewHandoffStore.shared.discard()
              IPTVLivePreviewHandoffStore.shared.endFullscreenSessionWithoutReturn()
@@ -3775,7 +3775,7 @@ index fc00c2ec..757a78a8 100644
              }
              return
          }
-@@ -7807,7 +8177,13 @@ private struct TVMainTabView: View {
+@@ -7818,7 +8188,13 @@ private struct TVMainTabView: View {
                  avatar: profileTabAvatar.image,
                  avatarSymbol: ProfileAvatarCatalog.symbolName(for: displayedProfile?.avatarId),
                  needsReauth: sessionNeedsReauthentication,
@@ -3790,7 +3790,7 @@ index fc00c2ec..757a78a8 100644
              )
          )
          .background(NativeTopBarClock(enabled: useTopNavigation))
-@@ -8407,6 +8783,8 @@ private final class TVHomeFocusWork {
+@@ -8418,6 +8794,8 @@ private final class TVHomeFocusWork {
      /// the hero has focus (`TVHomeStartupFocus.movesToLateHero`).
      var startupFirstFocusCard: String?
      struct VisibleSectionsSignature: Equatable {
@@ -3799,7 +3799,7 @@ index fc00c2ec..757a78a8 100644
          let cwVisible: Bool
          let cwPlaceholder: Bool
          let cwCount: Int
-@@ -8424,6 +8802,17 @@ private final class TVHomeFocusWork {
+@@ -8435,6 +8813,17 @@ private final class TVHomeFocusWork {
          let cwLandscape: Bool
          let landscapePosters: Bool
          let calendarToday: [NuvioMeta]
@@ -3817,7 +3817,7 @@ index fc00c2ec..757a78a8 100644
      }
      struct CachedVisibleSections {
          let signature: VisibleSectionsSignature
-@@ -9246,7 +9635,7 @@ private struct TVHomeSettingsSnapshot: Equatable {
+@@ -9288,7 +9677,7 @@ private struct TVHomeSettingsSnapshot: Equatable {
              plexLocalRowEnabled: bool(SettingsKey.plexLocalRowEnabled, true),
              nativeIPTVEnabled: bool(SettingsKey.nativeIPTVEnabled, false),
              showLiveTVHomeRow: bool(SettingsKey.showLiveTVHomeRow, true),
@@ -3826,7 +3826,7 @@ index fc00c2ec..757a78a8 100644
          )
      }
  }
-@@ -9304,7 +9693,7 @@ private struct TVHomeSettingsObserver: View {
+@@ -9346,7 +9735,7 @@ private struct TVHomeSettingsObserver: View {
      @AppStorage(SettingsKey.plexLocalRowEnabled) private var plexLocalRowEnabled = true
      @AppStorage(SettingsKey.nativeIPTVEnabled) private var nativeIPTVEnabled = false
      @AppStorage(SettingsKey.showLiveTVHomeRow) private var showLiveTVHomeRow = true
@@ -3835,7 +3835,7 @@ index fc00c2ec..757a78a8 100644
  
      private var snapshot: TVHomeSettingsSnapshot {
          TVHomeSettingsSnapshot(
-@@ -9417,6 +9806,19 @@ struct TVHomeView: View {
+@@ -9459,6 +9848,19 @@ struct TVHomeView: View {
      @State private var homeSettingsReadThrough = TVHomeSettingsReadThrough()
      @AppStorage(SettingsKey.ambientMode) private var ambientModeEnabled = false
      @State private var ambientSlides: [AmbientModeOverlay.Slide] = []
@@ -3855,7 +3855,7 @@ index fc00c2ec..757a78a8 100644
      @Environment(\.scenePhase) private var scenePhase
      @Environment(\.cardAppearance) private var cardAppearance
  
-@@ -9517,8 +9919,26 @@ struct TVHomeView: View {
+@@ -9559,8 +9961,26 @@ struct TVHomeView: View {
      @State private var didRemoteContinueWatchingAnswer = false
      @State private var appliedContinueWatchingSort: String?
      @State private var continueWatching: [ContinueWatchingItem] = []
@@ -3882,7 +3882,7 @@ index fc00c2ec..757a78a8 100644
      /// Derived once when Continue Watching changes. Recomputing these from the
      /// entire history inside `body` made every focus update scale with the
      /// number of loaded progress items.
-@@ -9754,6 +10174,51 @@ struct TVHomeView: View {
+@@ -9796,6 +10216,51 @@ struct TVHomeView: View {
      // views, same modifiers, same order, just a `some View` boundary in the middle.
      @ViewBuilder private var homeBodyFirstHalf: some View {
          ZStack(alignment: .topLeading) {
@@ -3934,7 +3934,7 @@ index fc00c2ec..757a78a8 100644
              // Keep TVHomeView mounted in TabView across tab switches so that
              // tab transitions are instantaneous (0ms) and focus/scroll state is preserved.
              // 1 & 2. Crossfading Backdrop + readability gradient scrims
-@@ -9776,6 +10241,17 @@ struct TVHomeView: View {
+@@ -9818,6 +10283,17 @@ struct TVHomeView: View {
                  )
                  .equatable()
              }
@@ -3952,7 +3952,7 @@ index fc00c2ec..757a78a8 100644
  
              // 3. Scrollable catalog rows overlay, with pinned Hero at the top
              VStack(alignment: .leading, spacing: 0) {
-@@ -9818,7 +10294,8 @@ struct TVHomeView: View {
+@@ -9860,7 +10336,8 @@ struct TVHomeView: View {
                                  continueIsNextEpisodeSpoilerRevealable:
                                      (focusedSectionId == TVHomeSection.continueWatchingId
                                          || focusedSectionId == TVHomeSection.upcomingId)
@@ -3962,7 +3962,7 @@ index fc00c2ec..757a78a8 100644
                              ) {
                                  navigateToDetailsFromHome(id: heroMeta.id, type: heroMeta.type)
                              }
-@@ -9883,6 +10360,11 @@ struct TVHomeView: View {
+@@ -9925,6 +10402,11 @@ struct TVHomeView: View {
                                              .padding(.horizontal, horizontalEdgeInset)
                                          }
  
@@ -3974,7 +3974,7 @@ index fc00c2ec..757a78a8 100644
                                          ForEach(Array(sections.enumerated()), id: \.element.id) { index, section in
                                              // A row this run built stays until focus rests (see
                                              // `rowsBuiltDuringRun`); the eight-row bound keeps a long run
-@@ -9961,6 +10443,26 @@ struct TVHomeView: View {
+@@ -10003,6 +10485,26 @@ struct TVHomeView: View {
                                              anchor: .top
                                          )
                                      }
@@ -4001,7 +4001,7 @@ index fc00c2ec..757a78a8 100644
                                      #if os(tvOS)
                                      // Place the configurator inside the scroll content so its
                                      // ancestor is the UIScrollView that owns the row offset.
-@@ -9981,7 +10483,7 @@ struct TVHomeView: View {
+@@ -10023,7 +10525,7 @@ struct TVHomeView: View {
                                              }
                                          )
                                      )
@@ -4010,7 +4010,7 @@ index fc00c2ec..757a78a8 100644
                                      #endif
                                      .onAppear {
                                          prepareInitialFocusViewport(
-@@ -10191,6 +10693,13 @@ struct TVHomeView: View {
+@@ -10233,6 +10735,13 @@ struct TVHomeView: View {
              isActive: isActive && !isFullScreenOverlayPresented,
              row: $calendarToday
          ))
@@ -4024,7 +4024,7 @@ index fc00c2ec..757a78a8 100644
          .onAppear {
  #if NUVIO_SIDEBAR_WATCHDOG
              let operation = TVHomeDebugTrace.beginHomeOperation("home.lifecycle.appear")
-@@ -10814,6 +11323,17 @@ struct TVHomeView: View {
+@@ -10910,6 +11419,17 @@ struct TVHomeView: View {
                      .defaultAppStorage(ProfileSettings.store(for: settingsProfileID))
                      .id(settingsProfileID ?? "none")
              )
@@ -4042,25 +4042,25 @@ index fc00c2ec..757a78a8 100644
      }
  
      /// Settings > Layout > Ambient Mode: backdrops from the rows on Home after a
-@@ -11142,7 +11662,7 @@ struct TVHomeView: View {
-                                 customPosterScreen: isContinueOrUpcoming
-                                     ? .continueWatching
-                                     : (collectionHome == nil ? .home : .collections),
--                                title: section.title,
-+                                title: ForkNetflixUI.rowTitle(section.title),
-                                 addonName: section.addonName,
-                                 showAddonName: catalogAddonNames,
-                                 showsSectionTitle: true,
-@@ -11313,7 +11833,7 @@ struct TVHomeView: View {
-                     heroEnabled && !heroItems.isEmpty ? 0 : TVHomeLayout.rowsTopPadding
-                 )
-                 .padding(.bottom, 80)
+@@ -11264,7 +11784,7 @@ struct TVHomeView: View {
+                         }
+                     }
+                 }
 -                .background(TVTopBarScrollLink(enabled: useTopNavigation && isActive))
 +                .background(TVTopBarScrollLink(enabled: useTopNavigation && isActive && !ForkStyle.current.isStreamLayout))
-                 .onAppear {
-                     prepareInitialFocusViewport(
-                         for: sections,
-@@ -13114,7 +13634,7 @@ struct TVHomeView: View {
+                 .background {
+                     if isTVApp {
+                         #if os(tvOS)
+@@ -11531,7 +12051,7 @@ struct TVHomeView: View {
+                 customPosterScreen: isContinueOrUpcoming
+                     ? .continueWatching
+                     : (collectionHome == nil ? .home : .collections),
+-                title: section.title,
++                title: ForkNetflixUI.rowTitle(section.title),
+                 addonName: section.addonName,
+                 showAddonName: catalogAddonNames,
+                 showsSectionTitle: true,
+@@ -13451,7 +13971,7 @@ struct TVHomeView: View {
          if section.isLoadingPlaceholder {
              TVLoadingCatalogRow(
                  id: section.id,
@@ -4069,7 +4069,7 @@ index fc00c2ec..757a78a8 100644
                  tileShape: effectiveTileShape(for: section),
                  requestsFocus: false,
                  addonName: section.addonName,
-@@ -13269,7 +13789,7 @@ struct TVHomeView: View {
+@@ -13606,7 +14126,7 @@ struct TVHomeView: View {
              TVCatalogRow(
                  id: section.id,
                  customPosterScreen: collectionHome == nil ? .home : .collections,
@@ -4078,7 +4078,7 @@ index fc00c2ec..757a78a8 100644
                  addonName: section.addonName,
                  showAddonName: catalogAddonNames,
                  showsSectionTitle: true,
-@@ -13428,7 +13948,11 @@ struct TVHomeView: View {
+@@ -13765,7 +14285,11 @@ struct TVHomeView: View {
                      onStartContinueWatchingFromBeginning?(item)
                  },
                  onRemoveFromContinueWatching: onRemoveFromContinueWatching,
@@ -4091,8 +4091,8 @@ index fc00c2ec..757a78a8 100644
              )
              .equatable()
              // Outside the row: while focus is put back on a card in another row, this row
-@@ -13732,6 +14256,23 @@ struct TVHomeView: View {
-             : estimatedCollectionRowHeight(for: section)
+@@ -14100,6 +14624,23 @@ struct TVHomeView: View {
+         return usesCatalog ? base : base + TVHomeLayout.stripVerticalPadding
      }
  
 +    /// Fork: resumes something you're watching, or starts an unwatched Library / Top 10 title.
@@ -4115,7 +4115,7 @@ index fc00c2ec..757a78a8 100644
      private func prepareForOverlayPresentation(restoreCardID: String? = nil, fromGridHero: Bool = false) {
          focusWork.defersOverlayPreparation = true
          focusWork.overlayOpenedFromGridHero = fromGridHero
-@@ -13811,6 +14352,15 @@ struct TVHomeView: View {
+@@ -14179,6 +14720,15 @@ struct TVHomeView: View {
          return section.tileShape
      }
  
@@ -4131,7 +4131,7 @@ index fc00c2ec..757a78a8 100644
      private var visibleSections: [TVHomeSection] {
  #if NUVIO_SIDEBAR_WATCHDOG
          let operation = TVHomeDebugTrace.beginHomeOperation("home.sections.visible")
-@@ -13830,6 +14380,8 @@ struct TVHomeView: View {
+@@ -14198,6 +14748,8 @@ struct TVHomeView: View {
              }
              : []
          let signature = TVHomeFocusWork.VisibleSectionsSignature(
@@ -4140,7 +4140,7 @@ index fc00c2ec..757a78a8 100644
              cwVisible: continueWatchingVisible,
              cwPlaceholder: showsResumePlaceholder,
              cwCount: continueWatchingVisible ? continueWatchingMetas.count : 0,
-@@ -13846,7 +14398,13 @@ struct TVHomeView: View {
+@@ -14214,7 +14766,13 @@ struct TVHomeView: View {
              hideUnreleased: hideUnreleased,
              cwLandscape: continueWatchingLandscape,
              landscapePosters: landscapePosters,
@@ -4155,7 +4155,7 @@ index fc00c2ec..757a78a8 100644
          )
  
          if let cached = focusWork.cachedVisibleSections, cached.signature == signature {
-@@ -13855,7 +14413,9 @@ struct TVHomeView: View {
+@@ -14223,7 +14781,9 @@ struct TVHomeView: View {
  
          let resumeSection = TVHomeSection(
              id: TVHomeSection.continueWatchingId,
@@ -4166,7 +4166,7 @@ index fc00c2ec..757a78a8 100644
              items: continueWatchingMetas,
              posterShape: continueWatchingLandscape ? "landscape" : "poster",
              isLoadingPlaceholder: showsResumePlaceholder
-@@ -13876,14 +14436,30 @@ struct TVHomeView: View {
+@@ -14244,14 +14804,30 @@ struct TVHomeView: View {
          let pinnedSections = (showsResumeSection ? [resumeSection] : [])
              + ((upcomingMetas.isEmpty || !continueWatchingVisible) ? [] : [upcomingSection])
              + ((resolvedCalendarTodayMetas.isEmpty || !homeCalendarToday) ? [] : [calendarTodaySection])
@@ -4198,7 +4198,7 @@ index fc00c2ec..757a78a8 100644
              : store.sections
  
          let result: [TVHomeSection]
-@@ -13896,6 +14472,7 @@ struct TVHomeView: View {
+@@ -14264,6 +14840,7 @@ struct TVHomeView: View {
                  if !section.collectionFolders.isEmpty
                      || section.id == TVHomeSection.localTitlesId
                      || section.id == TVHomeSection.jellyfinId
@@ -4206,7 +4206,7 @@ index fc00c2ec..757a78a8 100644
                      || section.id.hasPrefix(TVHomeSection.jellyfinLibraryIdPrefix)
                      || section.id.hasPrefix(TVHomeSection.plexLibraryIdPrefix)
                      || section.id.hasPrefix(TVHomeSection.plexCollectionIdPrefix)
-@@ -13906,12 +14483,34 @@ struct TVHomeView: View {
+@@ -14274,12 +14851,34 @@ struct TVHomeView: View {
                  var copy = section
                  copy.setPreFilteredUniqueItems(section.items.filter {
                      !ContentReleasePolicy.isUnreleased($0, today: today)
@@ -4242,7 +4242,7 @@ index fc00c2ec..757a78a8 100644
          focusWork.cachedVisibleSections = TVHomeFocusWork.CachedVisibleSections(
              signature: signature,
              sections: contentSections
-@@ -13983,11 +14582,52 @@ struct TVHomeView: View {
+@@ -14351,11 +14950,52 @@ struct TVHomeView: View {
      /// Inside a collection the store's rows are the collection's own, so they always show.
      private var showsAddonCatalogRows: Bool { collectionHome != nil || homeAddonCatalogsVisible }
  
@@ -4295,7 +4295,7 @@ index fc00c2ec..757a78a8 100644
      /// Featured titles for Grid View's automatic hero. Start with one item from
      /// each catalog for variety, then fill any remaining carousel slots from
      /// the catalog order without duplicates.
-@@ -14109,7 +14749,9 @@ struct TVHomeView: View {
+@@ -14477,7 +15117,9 @@ struct TVHomeView: View {
          let isMetaVisible = isVisible(item.meta)
          let isAiredAllowed = showUnairedNextUp || !item.isUpNextEntry || item.hasAired || item.isAiringToday
          let notDismissed = !ContinueWatchingDismissStore.isDismissed(item)
@@ -4305,7 +4305,7 @@ index fc00c2ec..757a78a8 100644
      }
  
      private func requestLoadingFocus() {
-@@ -15362,7 +16004,9 @@ struct TVHomeView: View {
+@@ -15730,7 +16372,9 @@ struct TVHomeView: View {
          let isMetaVisible = !hideUnreleased || !ContentReleasePolicy.isUnreleased(item.meta)
          let isAiredAllowed = showUnairedNextUp || !item.isUpNextEntry || item.hasAired || item.isAiringToday
          let notDismissed = !ContinueWatchingDismissStore.isDismissed(item)
@@ -4315,7 +4315,7 @@ index fc00c2ec..757a78a8 100644
      }
  
      nonisolated private static func computeContinueWatchingOrigins(
-@@ -20020,6 +20664,7 @@ final class TVHomeStore: ObservableObject {
+@@ -20392,6 +21036,7 @@ final class TVHomeStore: ObservableObject {
          plexCollectionSections: [TVHomeSection] = [],
          resetFocusIfEmpty: Bool
      ) async {
@@ -4323,7 +4323,7 @@ index fc00c2ec..757a78a8 100644
          pendingDeferredPublicationTask?.cancel()
          pendingDeferredPublicationTask = nil
          pendingMainPublicationTask?.cancel()
-@@ -20443,6 +21088,7 @@ struct TVCollectionFolderHeroView: View, Equatable {
+@@ -20815,6 +21460,7 @@ struct TVCollectionFolderHeroView: View, Equatable {
  }
  
  struct TVHeroView: View {
@@ -4331,7 +4331,7 @@ index fc00c2ec..757a78a8 100644
      let meta: NuvioMeta
      /// Continue Watching entry for this title, when one exists. Lets the hero
      /// say which episode is in progress, how much is left, and show the
-@@ -20452,6 +21098,8 @@ struct TVHeroView: View {
+@@ -20824,6 +21470,8 @@ struct TVHeroView: View {
      /// Calendar cards intentionally do not carry spoiler reveal evidence.
      var continueIsNextEpisodeSpoilerRevealable: Bool = false
      var leadingPadding: CGFloat = TVLayout.rowLeading
@@ -4340,7 +4340,7 @@ index fc00c2ec..757a78a8 100644
      let onSelect: () -> Void
      @Environment(\.colorSchemeContrast) private var contrast
      @AppStorage(SettingsKey.homeLayout) private var homeLayout = "Modern"
-@@ -20501,6 +21149,11 @@ struct TVHeroView: View {
+@@ -20873,6 +21521,11 @@ struct TVHeroView: View {
          // up a line, so the name never has to be cut short in the hero's fixed height.
          let nameBelow = meta.logoUrl == nil ? nil : AniListMetaBuilder.nameUnderLogo(meta)
          VStack(alignment: .leading, spacing: 18) {
@@ -4352,7 +4352,7 @@ index fc00c2ec..757a78a8 100644
              if let logoUrl = meta.logoUrl {
                  CachedHeroLogo(url: logoUrl, title: meta.name, nameBelow: nameBelow, logoMaxHeight: nameBelow == nil ? 136 : 100)
                      .layoutPriority(nameBelow == nil ? 0 : 1)
-@@ -20511,6 +21164,14 @@ struct TVHeroView: View {
+@@ -20883,6 +21536,14 @@ struct TVHeroView: View {
                      .foregroundColor(.white)
              }
  
@@ -4367,7 +4367,7 @@ index fc00c2ec..757a78a8 100644
              TVHeroMetaLine(meta: meta, episodeLine: episodeLine, continueItem: continueItem)
  
              if let continueItem {
-@@ -20529,6 +21190,8 @@ struct TVHeroView: View {
+@@ -20901,6 +21562,8 @@ struct TVHeroView: View {
                          .lineLimit(nameBelow == nil ? 4 : 3)
                          .frame(maxWidth: 900, alignment: .leading)
                          .padding(.top, 4)
@@ -4376,7 +4376,7 @@ index fc00c2ec..757a78a8 100644
                  } else {
                      Text(description.wrappedEveryNWords(9))
                          .font(.appFont(size: 24, weight: .regular))
-@@ -20537,6 +21200,8 @@ struct TVHeroView: View {
+@@ -20909,6 +21572,8 @@ struct TVHeroView: View {
                          .lineLimit(nameBelow == nil ? 4 : 3)
                          .frame(maxWidth: 900, alignment: .leading)
                          .padding(.top, 4)
@@ -4385,7 +4385,7 @@ index fc00c2ec..757a78a8 100644
                  }
              }
          }
-@@ -20603,6 +21268,7 @@ extension TVHeroView: Equatable {
+@@ -20975,6 +21640,7 @@ extension TVHeroView: Equatable {
              && lhs.revealNextEpisodeSpoilers == rhs.revealNextEpisodeSpoilers
              && lhs.hideUnwatchedEpisodeDescriptions == rhs.hideUnwatchedEpisodeDescriptions
              && lhs.hideUnwatchedEpisodeTitles == rhs.hideUnwatchedEpisodeTitles
@@ -4393,7 +4393,7 @@ index fc00c2ec..757a78a8 100644
      }
  
      private static func effectiveEpisodeRating(for view: TVHeroView) -> Double? {
-@@ -22219,12 +22885,21 @@ struct TVHeroMetaLine: View {
+@@ -22711,12 +23377,21 @@ struct TVHeroMetaLine: View {
      }
  
      var body: some View {
@@ -4421,7 +4421,7 @@ index fc00c2ec..757a78a8 100644
  
          let badge = meta.statusBadgeLabel
          let isEpisodeMode = episodeRatingsIdentifier != nil
-@@ -22270,7 +22945,7 @@ struct TVHeroMetaLine: View {
+@@ -22762,7 +23437,7 @@ struct TVHeroMetaLine: View {
              if hasPrimary || showSecondLine {
                  VStack(alignment: .leading, spacing: 10) {
                      if hasPrimary {
@@ -4431,7 +4431,7 @@ index fc00c2ec..757a78a8 100644
                              .foregroundColor(.white.opacity(contrast.secondaryTextOpacity(0.66)))
                              .lineLimit(1)
 diff --git a/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift b/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
-index 1d9b2110..1c2fd763 100644
+index 1d9b2110c..1c2fd763d 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Components/NativeTopBarClock.swift
 @@ -20,7 +20,9 @@ struct NativeTopBarClock: View {
@@ -4590,7 +4590,7 @@ index 1d9b2110..1c2fd763 100644
                          container.trailingAnchor.constraint(lessThanOrEqualTo: target.trailingAnchor)
                      ]
 diff --git a/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift b/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
-index 64b11a46..93414efe 100644
+index 64b11a461..93414efe6 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
 @@ -270,6 +270,9 @@ struct PosterCard: View {
@@ -4992,7 +4992,7 @@ index 64b11a46..93414efe 100644
              }
          }
 diff --git a/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift b/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
-index e685e471..74f598f4 100644
+index e685e4714..74f598f49 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Discover/DiscoverView.swift
 @@ -55,6 +55,7 @@ struct DiscoverSection: View {
@@ -5016,7 +5016,7 @@ index e685e471..74f598f4 100644
  
      @ViewBuilder
 diff --git a/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift b/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
-index 7e8bae77..ea9ac8fb 100644
+index 7e8bae773..ea9ac8fb1 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Home/CollectionFolderBrowseView.swift
 @@ -39,6 +39,8 @@ struct CollectionFolderBrowseView: View {
@@ -5101,10 +5101,10 @@ index 7e8bae77..ea9ac8fb 100644
                  }
                  .frame(
 diff --git a/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift b/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
-index 22a9a4c7..addf7624 100644
+index 27787c190..686fc6dbd 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Home/TVCatalogRow.swift
-@@ -1159,6 +1159,8 @@ struct TVCatalogRow: View {
+@@ -1242,6 +1242,8 @@ struct TVCatalogRow: View {
      var onRemoveFromContinueWatching: ((ContinueWatchingItem) -> Void)? = nil
      var onRefreshCatalog: (() -> Void)? = nil
      var onMove: ((MoveCommandDirection) -> Void)? = nil
@@ -5113,7 +5113,7 @@ index 22a9a4c7..addf7624 100644
  
      @State private var scrollIndex: Int?
      @FocusState private var ownCardFocus: String?
-@@ -1494,10 +1496,19 @@ struct TVCatalogRow: View {
+@@ -1577,10 +1579,19 @@ struct TVCatalogRow: View {
                  suppressFocusAnimations: suppressFocusAnimations
              ),
              onMove: onMove,
@@ -5134,7 +5134,7 @@ index 22a9a4c7..addf7624 100644
      }
  
      /// The row as a system scroll view. tvOS scrolls it as focus moves (outside the main
-@@ -1728,7 +1739,7 @@ enum TVContinueWatchingCardLabels {
+@@ -1811,7 +1822,7 @@ enum TVContinueWatchingCardLabels {
  
          init(_ item: ContinueWatchingItem) {
              badge = item.upNextBadgeText
@@ -5143,7 +5143,7 @@ index 22a9a4c7..addf7624 100644
          }
      }
  
-@@ -2017,7 +2028,7 @@ struct TVHomeCatalogGridSection: View {
+@@ -2100,7 +2111,7 @@ struct TVHomeCatalogGridSection: View {
      var body: some View {
          VStack(alignment: .leading, spacing: 18) {
              HStack(alignment: .center, spacing: 14) {
@@ -5152,7 +5152,7 @@ index 22a9a4c7..addf7624 100644
                      .font(.appFont(size: 30, weight: TVAppHome.rowTitleWeight(lightPage: tvAppLightPage)))
                      .foregroundColor(TVAppHome.rowTitleColor(lightPage: tvAppLightPage, onArt: titleOnArt))
  
-@@ -2045,7 +2056,7 @@ struct TVHomeCatalogGridSection: View {
+@@ -2128,7 +2139,7 @@ struct TVHomeCatalogGridSection: View {
                              ForEach(previewItems, id: \.homeTitleIdentity) { posterCard(for: $0) }
  
                              TVHomeSeeAllCard(
@@ -5161,7 +5161,7 @@ index 22a9a4c7..addf7624 100644
                                  externalFocus: externalFocus,
                                  externalFocusValue: seeAllKey,
                                  retainFocusAppearance: (retainFocusAppearanceForCardKey ?? restrictFocusToCardKey) == seeAllKey,
-@@ -2232,7 +2243,7 @@ struct TVHomeCatalogBrowseView: View {
+@@ -2315,7 +2326,7 @@ struct TVHomeCatalogBrowseView: View {
  
              VStack(alignment: .leading, spacing: 20) {
                  VStack(alignment: .leading, spacing: 6) {
@@ -5170,7 +5170,7 @@ index 22a9a4c7..addf7624 100644
                          .font(.system(size: 42, weight: .bold))
                          .foregroundColor(.white)
                          .lineLimit(1)
-@@ -3153,7 +3164,13 @@ struct TVCollectionFolderCard: View {
+@@ -3236,7 +3247,13 @@ struct TVCollectionFolderCard: View {
  
      @ViewBuilder
      private var artTile: some View {
@@ -5186,7 +5186,7 @@ index 22a9a4c7..addf7624 100644
          } else if usesEmojiCover {
              emojiGlassCover
 diff --git a/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift b/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift
-index b6b585db..9fa4788c 100644
+index b6b585dbc..9fa4788cc 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Library/LibraryView.swift
 @@ -270,6 +270,8 @@ public struct LibraryView: View {
