@@ -1553,7 +1553,7 @@ index 3da078a2..e9f05a32 100644
              withAnimation(.easeInOut(duration: 0.2)) {
                  viewModel.closeSceneDetail()
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
-index 505d9489..21d7d910 100644
+index 80f4c127..9af97be2 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 @@ -515,6 +515,10 @@ class PlayerViewModel: ObservableObject {
@@ -1567,7 +1567,7 @@ index 505d9489..21d7d910 100644
      /// True while the next episode's stream is being resolved and loaded, so the
      /// card can show a spinner instead of a Play button.
      @Published var isAdvancingEpisode: Bool = false
-@@ -981,7 +985,8 @@ class PlayerViewModel: ObservableObject {
+@@ -1009,7 +1013,8 @@ class PlayerViewModel: ObservableObject {
      private var loadWatchdogGeneration: UInt64?
      private var loadWatchdogGraceGranted = false
      /// A source that hasn't started within this long is treated as dead.
@@ -1577,7 +1577,7 @@ index 505d9489..21d7d910 100644
      /// Test hook to override the watchdog window sleep duration without changing reported seconds.
      var loadWatchdogSleepNanosecondsOverride: UInt64?
      /// Upper bound on cumulative startup waiting while an active P2P torrent swarm makes progress.
-@@ -3422,6 +3427,7 @@ class PlayerViewModel: ObservableObject {
+@@ -3507,6 +3512,7 @@ class PlayerViewModel: ObservableObject {
          consecutiveAutoPlayCount = 0
          failedAutoAdvanceEpisodeId = nil
          dismissStillWatchingPrompt(exit: false)
@@ -1585,7 +1585,7 @@ index 505d9489..21d7d910 100644
          advance()
      }
  
-@@ -3483,6 +3489,20 @@ class PlayerViewModel: ObservableObject {
+@@ -3568,6 +3574,20 @@ class PlayerViewModel: ObservableObject {
          }
      }
  
@@ -1606,7 +1606,7 @@ index 505d9489..21d7d910 100644
      func cancelAutoPlay() {
          isAutoPlayCancelled = true
          nextEpisodeCountdown = nil
-@@ -3858,7 +3878,29 @@ class PlayerViewModel: ObservableObject {
+@@ -3943,7 +3963,29 @@ class PlayerViewModel: ObservableObject {
                      && vm.activeStreamURL == targetURL
              }
  
@@ -1637,7 +1637,7 @@ index 505d9489..21d7d910 100644
              guard let self, isStillPending(self) else { return }
              var elapsedTimeout = timeoutSeconds
  
-@@ -3914,7 +3956,7 @@ class PlayerViewModel: ObservableObject {
+@@ -3999,7 +4041,7 @@ class PlayerViewModel: ObservableObject {
                  LastPlaybackStreamStore.remove(metaId: meta.id, season: numbers?.season, episode: numbers?.episode)
              }
              self.attemptFailover(
@@ -1646,7 +1646,7 @@ index 505d9489..21d7d910 100644
                  toast: nil
              )
          }
-@@ -5200,10 +5242,18 @@ class PlayerViewModel: ObservableObject {
+@@ -5286,10 +5328,18 @@ class PlayerViewModel: ObservableObject {
                  }
                  if autoPlayNextEnabled && !isAutoPlayCancelled,
                     failedAutoAdvanceEpisodeId != nextEpisode?.id {
@@ -1665,7 +1665,7 @@ index 505d9489..21d7d910 100644
                      if advance() {
                          consecutiveAutoPlayCount += 1
                      }
-@@ -6111,6 +6161,7 @@ class PlayerViewModel: ObservableObject {
+@@ -6200,6 +6250,7 @@ class PlayerViewModel: ObservableObject {
      }
  
      func togglePlayPause() {
@@ -1673,7 +1673,7 @@ index 505d9489..21d7d910 100644
          recordWatchPartyTransportIntent()
          if isScrubbing {
              transportTrace("source=PlayerViewModel.toggle outcome=scrub-commit-and-play")
-@@ -7568,6 +7619,8 @@ class PlayerViewModel: ObservableObject {
+@@ -7665,6 +7716,8 @@ class PlayerViewModel: ObservableObject {
      }
  
      func dpadSample(x: Double, y: Double) {
@@ -1682,7 +1682,7 @@ index 505d9489..21d7d910 100644
          for observer in gesturePadObservers.values { observer(x, y) }
          guard !showScenePanel, !isSceneDetailVisible else { return }
          if isScrubbing {
-@@ -7611,6 +7664,8 @@ class PlayerViewModel: ObservableObject {
+@@ -7708,6 +7761,8 @@ class PlayerViewModel: ObservableObject {
      /// Handles GameController buttonA (physical click on Siri Remote touchpad).
      /// On 1st Gen Siri Remotes (black remote), clicks on the left/right sides trigger discrete seek or hold-to-seek.
      func handleGCButtonA(isPressed: Bool, pad: GCMicroGamepad? = nil, touchX: Double? = nil) {
