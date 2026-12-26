@@ -1,3 +1,75 @@
+diff --git a/tvosApp/NuvioTV/Sources/DomainModels.swift b/tvosApp/NuvioTV/Sources/DomainModels.swift
+index 8344e4daf..cb8dc971f 100644
+--- a/tvosApp/NuvioTV/Sources/DomainModels.swift
++++ b/tvosApp/NuvioTV/Sources/DomainModels.swift
+@@ -1239,3 +1239,10 @@ public class StremioService {
+         return []
+     }
+ }
++
++extension ProfileViewModel {
++    /// Fork: profiles saved on this Apple TV, for Copy Settings / Copy API Keys (after Newvio).
++    static func savedProfiles() -> [Profile] {
++        (try? makeDefaultProfileManager().getProfiles()) ?? []
++    }
++}
+diff --git a/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift b/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
+index f7272d69e..cd0269975 100644
+--- a/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
++++ b/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
+@@ -14328,6 +14328,52 @@ enum ProfileSettings {
+ 
+     private static var profileLocalTraktKeys: Set<String> { profileLocalIntegrationKeys }
+ 
++    /// Fork: Copy Settings (after Newvio). Replaces the active profile's preferences with another
++    /// profile's. Name, avatar, theme, keys, sign-ins and anything kept on this Apple TV only stay
++    /// as they are.
++    static func copySettings(from sourceID: String) {
++        guard let target = activeProfileID, target != sourceID else { return }
++        let source = ProfileSettingsSnapshot.capture(for: sourceID)
++        guard !source.isEmpty else { return }
++        for key in SettingsKey.all {
++            guard key != SettingsKey.profileName,
++                  key != SettingsKey.accountSyncWatchState,
++                  key != SettingsKey.streamBadgeRules,
++                  !profileLocalIntegrationKeys.contains(key),
++                  !SettingsKey.deviceLocal.contains(key),
++                  !SettingsKey.syncedViaAddonRPC.contains(key),
++                  key != SettingsKey.theme,
++                  !["apikey", "token", "secret", "password"].contains(where: key.lowercased().contains) else { continue }
++            if let value = source[key] {
++                current.set(value, forKey: key)
++            } else {
++                current.removeObject(forKey: key)
++            }
++        }
++        notifySettingsChanged()
++    }
++
++    /// Fork: Copy API Keys (after Newvio). Copies only API keys, including the Gemini key.
++    static func copyAPIKeys(from sourceID: String) {
++        guard let target = activeProfileID, target != sourceID else { return }
++        let source = store(for: sourceID)
++        for key in ProviderCredentialStore.keys {
++            if let value = ProviderCredentialStore.string(forKey: key, in: source, profileScope: sourceID),
++               !value.isEmpty {
++                _ = ProviderCredentialStore.set(value, forKey: key, in: current, profileScope: target)
++            }
++        }
++        for key in SettingsKey.all where key.lowercased().contains("apikey") {
++            if let value = source.object(forKey: key) { current.set(value, forKey: key) }
++        }
++        let gemini = AISubtitleKeyStore.migrateLegacyKey(from: source, profileScope: sourceID)
++        if !gemini.isEmpty {
++            _ = AISubtitleKeyStore.save(gemini, for: .gemini, profileScope: target)
++        }
++        NotificationCenter.default.post(name: ProviderCredentialStore.changedNotification, object: nil)
++        notifySettingsChanged()
++    }
++
+     static func notifySettingsChanged() {
+         if Thread.isMainThread {
+             NotificationCenter.default.post(name: settingsChangedNotification, object: nil)
 diff --git a/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift b/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift
 index 95d10bdce..c8bcd876e 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift
