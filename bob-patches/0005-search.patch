@@ -78,7 +78,7 @@ index 16d8e3449..bc566fff3 100644
  
      private var isShowingBlockingLoading: Bool {
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift
-index ee281e932..da8d817ed 100644
+index aad1853e5..e1b8da686 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift
 @@ -64,7 +64,7 @@ class NetflixSearchViewModel: ObservableObject {
@@ -91,7 +91,7 @@ index ee281e932..da8d817ed 100644
                  self?.performSearch(query: text)
              }
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift
-index 66aae47a2..1a13e24c7 100644
+index 67fbd8c85..a0c39298c 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift
 @@ -85,7 +85,7 @@ class SearchViewModel: ObservableObject {
