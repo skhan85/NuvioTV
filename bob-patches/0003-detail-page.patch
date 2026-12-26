@@ -123,7 +123,7 @@ index ae1161887..e4373c2bb 100644
          activeProfileID = currentProfileID
          activeRequestTimedOut = false
 diff --git a/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift b/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
-index 0a63a131d..b077ae381 100644
+index 7d2a9bf47..42379fc0e 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
 @@ -130,6 +130,7 @@ struct DetailsScreen: View {
@@ -869,7 +869,7 @@ index 0a63a131d..b077ae381 100644
      }
  
      private var releaseDisplay: String? {
-@@ -13404,15 +13835,20 @@ private struct TvDetailsEpisodes: View {
+@@ -13405,15 +13836,20 @@ private struct TvDetailsEpisodes: View {
          let episodeWatchCount = episodeWatchCounts[watchKey]
              ?? (watchedEpisodeKeys.contains(watchKey) ? 1 : 0)
          let canonicalID = meta.canonicalEpisodeStreamId(for: video)
@@ -893,9 +893,9 @@ index 0a63a131d..b077ae381 100644
              isRevealableNextEpisode: watchKey == revealableNextEpisodeKey,
              watchCount: episodeWatchCount,
              isSeasonWatched: isSeasonWatched,
-@@ -14628,6 +15064,38 @@ private struct TvStreamPickerOverlay: View {
-     /// Whether torrents can be downloaded.
+@@ -14632,6 +15068,38 @@ private struct TvStreamPickerOverlay: View {
      @State private var hasDebrid = false
+     @State private var hasP2P = false
  
 +    /// Fork: link warm-up and dead-link marks for this picker.
 +    @ObservedObject private var warmup = ForkStreamWarmup.shared
@@ -932,7 +932,7 @@ index 0a63a131d..b077ae381 100644
  
      private let filterAllKey = "filter::all"
      private let sortKey = "filter::sort"
-@@ -14810,6 +15278,21 @@ private struct TvStreamPickerOverlay: View {
+@@ -14815,6 +15283,21 @@ private struct TvStreamPickerOverlay: View {
              // cards before landing on the next one; re-seeding on that blip
              // snaps focus back to the first stream (the reported bug), so we
              // debounce and bail when focus has already landed somewhere.
@@ -954,7 +954,7 @@ index 0a63a131d..b077ae381 100644
              .onChange(of: focusedItem) { _, newValue in
                  if let newValue, newValue != filterAllKey, !didSeedStreamFocus {
                      didSeedStreamFocus = true
-@@ -15103,7 +15586,8 @@ private struct TvStreamPickerOverlay: View {
+@@ -15113,7 +15596,8 @@ private struct TvStreamPickerOverlay: View {
                  preserveAddonStreams: preserveAddonOrder,
                  includeUnknownCacheStatus: true,
                  episodeTarget: episodeTarget,
@@ -964,7 +964,7 @@ index 0a63a131d..b077ae381 100644
              ),
              playedFirst: key.usenetPlayedFirst
          )
-@@ -15868,6 +16352,20 @@ private struct TvStreamPickerOverlay: View {
+@@ -15882,6 +16366,20 @@ private struct TvStreamPickerOverlay: View {
                                      )
                                      .equatable()
                                  }
@@ -985,7 +985,7 @@ index 0a63a131d..b077ae381 100644
                                  .id(rowFocusID)
                                  .onAppear {
                                      if let index = rowsToShow.firstIndex(where: { $0.id == row.id }),
-@@ -16611,6 +17109,8 @@ struct TvStreamCardPresentation {
+@@ -16625,6 +17123,8 @@ struct TvStreamCardPresentation {
      let badgePlacement: StreamBadgePlacement
      let showAddonLogo: Bool
      let isPending: Bool
@@ -994,7 +994,7 @@ index 0a63a131d..b077ae381 100644
  
      init(stream: NuvioStream, badgeSettings: StreamBadgeSettingsSnapshot) {
          isPending = false
-@@ -16619,6 +17119,7 @@ struct TvStreamCardPresentation {
+@@ -16633,6 +17133,7 @@ struct TvStreamCardPresentation {
              : nil
          badgePlacement = badgeSettings.badgePlacement
          showAddonLogo = badgeSettings.showAddonLogo
@@ -1002,7 +1002,7 @@ index 0a63a131d..b077ae381 100644
          if badgeSettings.useNuvioBadges {
              nuvioBadges = NuvioStreamBadge.badges(for: stream)
              importedBadges = []
-@@ -16818,6 +17319,7 @@ struct TvStreamCard: View, Equatable {
+@@ -16863,6 +17364,7 @@ struct TvStreamCard: View, Equatable {
      private let style: StreamListStyle
      /// The Stream List preview draws its first card as focused.
      private let previewFocused: Bool
@@ -1010,7 +1010,7 @@ index 0a63a131d..b077ae381 100644
      let externalFocus: FocusState<String?>.Binding
      let action: () -> Void
      var onSelectPlayer: ((ExternalPlayer) -> Void)? = nil
-@@ -16868,6 +17370,7 @@ struct TvStreamCard: View, Equatable {
+@@ -16916,6 +17418,7 @@ struct TvStreamCard: View, Equatable {
          self.badgePlacement = presentation.badgePlacement
          self.showAddonLogo = presentation.showAddonLogo
          self.isPending = presentation.isPending
@@ -1018,7 +1018,7 @@ index 0a63a131d..b077ae381 100644
          self.externalFocus = externalFocus
          self.action = action
          self.onSelectPlayer = onSelectPlayer
-@@ -16907,6 +17410,7 @@ struct TvStreamCard: View, Equatable {
+@@ -16956,6 +17459,7 @@ struct TvStreamCard: View, Equatable {
      var body: some View {
          let showImportedBadges = !importedBadges.isEmpty || !nuvioBadges.isEmpty || fileSizeLabel != nil
          let hasMiddleTextContent = primaryName != nil
@@ -1026,7 +1026,7 @@ index 0a63a131d..b077ae381 100644
              || secondaryName != nil
              || (descriptionText.map { !$0.isEmpty } ?? false)
              || lastPlayedAt != nil
-@@ -16931,12 +17435,20 @@ struct TvStreamCard: View, Equatable {
+@@ -16980,12 +17484,20 @@ struct TvStreamCard: View, Equatable {
                  if hasMiddleRow {
                      HStack(alignment: .center, spacing: 34) {
                          VStack(alignment: .leading, spacing: metrics.lineSpacing) {
@@ -1053,7 +1053,7 @@ index 0a63a131d..b077ae381 100644
                              }
  
                              if let secondaryName {
-@@ -16948,12 +17460,9 @@ struct TvStreamCard: View, Equatable {
+@@ -16997,12 +17509,9 @@ struct TvStreamCard: View, Equatable {
                              }
  
                              if let description = descriptionText, !description.isEmpty {
@@ -1070,10 +1070,10 @@ index 0a63a131d..b077ae381 100644
  
                              if let lastPlayedAt {
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift
-index 710fae98f..109be0f1c 100644
+index 0a5b4fac7..7704371e5 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift
-@@ -1538,6 +1538,8 @@ class DetailsViewModel: ObservableObject {
+@@ -1549,6 +1549,8 @@ class DetailsViewModel: ObservableObject {
          isBackgroundPrefetch: Bool = false
      ) {
          streamObserveTask?.cancel()

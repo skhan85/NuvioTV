@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/DomainModels.swift b/tvosApp/NuvioTV/Sources/DomainModels.swift
-index 8344e4daf..cb8dc971f 100644
+index fa0510a52..8eb3418cc 100644
 --- a/tvosApp/NuvioTV/Sources/DomainModels.swift
 +++ b/tvosApp/NuvioTV/Sources/DomainModels.swift
 @@ -1239,3 +1239,10 @@ public class StremioService {
@@ -14,10 +14,10 @@ index 8344e4daf..cb8dc971f 100644
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift b/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
-index f7272d69e..cd0269975 100644
+index 6a9006fd5..6aa341a09 100644
 --- a/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
 +++ b/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
-@@ -14328,6 +14328,52 @@ enum ProfileSettings {
+@@ -14373,6 +14373,52 @@ enum ProfileSettings {
  
      private static var profileLocalTraktKeys: Set<String> { profileLocalIntegrationKeys }
  
