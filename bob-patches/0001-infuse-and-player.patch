@@ -1,8 +1,8 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift b/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
-index 49eaeb7d8..195f2a0e6 100644
+index 729cb315f..bb6c0d260 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
-@@ -1463,6 +1463,12 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -1465,6 +1465,12 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          checkError(mpv_set_option_string(mpv, "gpu-api", "vulkan"))
          checkError(mpv_set_option_string(mpv, "gpu-context", "moltenvk"))
          checkError(mpv_set_option_string(mpv, "hwdec", "videotoolbox"))
@@ -15,7 +15,7 @@ index 49eaeb7d8..195f2a0e6 100644
          checkError(mpv_set_option_string(mpv, "ao", Self.defaultAudioOutput))
          // AVSampleBufferAudioRenderer follows tvOS's active output route without
          // using the failing RemoteIO callback from MPV's AudioUnit backend.
-@@ -1559,11 +1565,10 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -1561,11 +1567,10 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          checkError(mpv_set_option_string(mpv, "keep-open", "yes"))
          checkError(mpv_set_option_string(mpv, "target-colorspace-hint", "yes"))
          checkError(mpv_set_option_string(mpv, "tone-mapping", "auto"))
@@ -30,7 +30,7 @@ index 49eaeb7d8..195f2a0e6 100644
          checkError(mpv_set_option_string(mpv, "target-prim", "auto"))
          checkError(mpv_set_option_string(mpv, "target-trc", "auto"))
  
-@@ -2031,6 +2036,52 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -2033,6 +2038,52 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          }
      }
  
@@ -83,7 +83,7 @@ index 49eaeb7d8..195f2a0e6 100644
      private func attemptStartPendingLoad() {
          guard let url = pendingURL else { return }
          // The active display wait will start the latest queued load once safe.
-@@ -2042,6 +2093,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -2044,6 +2095,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
              setupNotifications()
          }
          guard mpv != nil else { return }
@@ -92,7 +92,7 @@ index 49eaeb7d8..195f2a0e6 100644
  #if NUVIO_MPV_MEMORY_WATCHDOG && os(tvOS)
          memoryDiagnosticSessionID = UUID().uuidString
          memoryDiagnosticCacheMode = "pending"
-@@ -3031,6 +3084,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3040,6 +3093,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          // event pump; the nil assignment above makes all later calls no-op.
          eventQueue.async {
              mpv_terminate_destroy(ctx)
@@ -100,7 +100,7 @@ index 49eaeb7d8..195f2a0e6 100644
          }
      }
  
-@@ -3047,6 +3101,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3056,6 +3110,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
              mpv_set_wakeup_callback(ctx, nil, nil)
              eventQueue.async {
                  mpv_terminate_destroy(ctx)
@@ -108,7 +108,7 @@ index 49eaeb7d8..195f2a0e6 100644
              }
          }
      }
-@@ -3077,6 +3132,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3086,6 +3141,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          let seeking = getFlag("seeking")
          isSeekingForWatchParty = seeking
          let bufferingCache = getFlag("paused-for-cache")
@@ -117,7 +117,7 @@ index 49eaeb7d8..195f2a0e6 100644
  
          isAtEndOfFile = eofReached
  
-@@ -3259,6 +3316,45 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3268,6 +3325,45 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          chapters = PlaybackChapters.chapters(from: items, totalDuration: duration)
      }
  
@@ -163,7 +163,7 @@ index 49eaeb7d8..195f2a0e6 100644
      private func refreshTracks() {
          guard mpv != nil else { return }
          var audio = [PlaybackTrackInfo]()
-@@ -3853,7 +3949,14 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -3862,7 +3958,14 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          )
          clearStartupVideoResyncState(clearAnchor: true)
          if shouldPlay {
@@ -178,7 +178,7 @@ index 49eaeb7d8..195f2a0e6 100644
          }
          updateState()
      }
-@@ -4028,6 +4131,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -4037,6 +4140,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          markStartupVideoDetachedIfNeeded()
          setStringProperty("vid", "no")
  
@@ -186,7 +186,7 @@ index 49eaeb7d8..195f2a0e6 100644
          manager.preferredDisplayCriteria = AVDisplayCriteria(
              refreshRate: Float(fps),
              formatDescription: formatDescription
-@@ -4225,6 +4329,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -4234,6 +4338,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          }
          isDisplaySwitchInFlight = false
          removeDisplayModeSwitchObservers()
@@ -194,7 +194,7 @@ index 49eaeb7d8..195f2a0e6 100644
          setStringProperty("vid", "auto")
          recordMPVRenderContext(event: "display_mode_settled")
          if pendingURL != nil {
-@@ -4243,6 +4348,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -4252,6 +4357,8 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
          displaySwitchGeneration &+= 1
          isDisplaySwitchInFlight = false
          removeDisplayModeSwitchObservers()
@@ -203,7 +203,7 @@ index 49eaeb7d8..195f2a0e6 100644
          displayCriteriaWindow?.avDisplayManager.preferredDisplayCriteria = nil
          displayCriteriaWindow = nil
          appliedDisplayCriteriaSignature = nil
-@@ -4413,6 +4520,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -4422,6 +4529,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
  #endif
                          self.clearPlaybackError()
                          guard !self.rejectUnsupportedSimulatorCodecIfNeeded() else { return }
@@ -211,7 +211,7 @@ index 49eaeb7d8..195f2a0e6 100644
                          self.isPlayerLoading = false
                          self.attachPendingAudioIfNeeded()
                          self.applyPendingLoadConfiguration()
-@@ -4491,6 +4599,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+@@ -4500,6 +4608,7 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
                          self.memoryWatchdog.record(event: "video_reconfig")
  #endif
                          self.recordMPVRenderContext(event: "video_reconfig")
@@ -1553,7 +1553,7 @@ index 8ac273fda..0a6c3861e 100644
              withAnimation(.easeInOut(duration: 0.2)) {
                  viewModel.closeSceneDetail()
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
-index 38a54cd39..cadcd29fa 100644
+index c23f992b8..f7230ed31 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 @@ -518,6 +518,10 @@ class PlayerViewModel: ObservableObject {
@@ -1567,7 +1567,7 @@ index 38a54cd39..cadcd29fa 100644
      /// True while the next episode's stream is being resolved and loaded, so the
      /// card can show a spinner instead of a Play button.
      @Published var isAdvancingEpisode: Bool = false
-@@ -1064,8 +1068,9 @@ class PlayerViewModel: ObservableObject {
+@@ -1071,8 +1075,9 @@ class PlayerViewModel: ObservableObject {
      private var loadWatchdogGraceGranted = false
      /// A source that hasn't started within this long is treated as dead.
      /// Settings → Stream Selection → Time for a source to start.
@@ -1578,7 +1578,7 @@ index 38a54cd39..cadcd29fa 100644
          return UInt64(min(max(stored, 5), 45))
      }
      /// Test hook to override the watchdog window sleep duration without changing reported seconds.
-@@ -3656,6 +3661,7 @@ class PlayerViewModel: ObservableObject {
+@@ -3669,6 +3674,7 @@ class PlayerViewModel: ObservableObject {
          consecutiveAutoPlayCount = 0
          failedAutoAdvanceEpisodeId = nil
          dismissStillWatchingPrompt(exit: false)
@@ -1586,7 +1586,7 @@ index 38a54cd39..cadcd29fa 100644
          advance()
      }
  
-@@ -3717,6 +3723,20 @@ class PlayerViewModel: ObservableObject {
+@@ -3730,6 +3736,20 @@ class PlayerViewModel: ObservableObject {
          }
      }
  
@@ -1607,7 +1607,7 @@ index 38a54cd39..cadcd29fa 100644
      func cancelAutoPlay() {
          isAutoPlayCancelled = true
          nextEpisodeCountdown = nil
-@@ -4098,7 +4118,29 @@ class PlayerViewModel: ObservableObject {
+@@ -4111,7 +4131,29 @@ class PlayerViewModel: ObservableObject {
                      && vm.activeStreamURL == targetURL
              }
  
@@ -1638,7 +1638,7 @@ index 38a54cd39..cadcd29fa 100644
              guard let self, isStillPending(self) else { return }
              var elapsedTimeout = timeoutSeconds
  
-@@ -4161,7 +4203,7 @@ class PlayerViewModel: ObservableObject {
+@@ -4174,7 +4216,7 @@ class PlayerViewModel: ObservableObject {
                  LastPlaybackStreamStore.remove(metaId: meta.id, season: numbers?.season, episode: numbers?.episode)
              }
              self.attemptFailover(
@@ -1647,7 +1647,7 @@ index 38a54cd39..cadcd29fa 100644
                  toast: nil
              )
          }
-@@ -5455,10 +5497,18 @@ class PlayerViewModel: ObservableObject {
+@@ -5468,10 +5510,18 @@ class PlayerViewModel: ObservableObject {
                  }
                  if autoPlayNextEnabled && !isAutoPlayCancelled,
                     failedAutoAdvanceEpisodeId != nextEpisode?.id {
@@ -1666,7 +1666,7 @@ index 38a54cd39..cadcd29fa 100644
                      if advance() {
                          consecutiveAutoPlayCount += 1
                      }
-@@ -6386,6 +6436,7 @@ class PlayerViewModel: ObservableObject {
+@@ -6402,6 +6452,7 @@ class PlayerViewModel: ObservableObject {
      }
  
      func togglePlayPause() {
@@ -1674,7 +1674,7 @@ index 38a54cd39..cadcd29fa 100644
          recordWatchPartyTransportIntent()
          if isScrubbing {
              transportTrace("source=PlayerViewModel.toggle outcome=scrub-commit-and-play")
-@@ -7856,6 +7907,8 @@ class PlayerViewModel: ObservableObject {
+@@ -7872,6 +7923,8 @@ class PlayerViewModel: ObservableObject {
      }
  
      func dpadSample(x: Double, y: Double) {
@@ -1683,7 +1683,7 @@ index 38a54cd39..cadcd29fa 100644
          for observer in gesturePadObservers.values { observer(x, y) }
          guard !showScenePanel, !isSceneDetailVisible else { return }
          if isScrubbing {
-@@ -7899,6 +7952,8 @@ class PlayerViewModel: ObservableObject {
+@@ -7915,6 +7968,8 @@ class PlayerViewModel: ObservableObject {
      /// Handles GameController buttonA (physical click on Siri Remote touchpad).
      /// On 1st Gen Siri Remotes (black remote), clicks on the left/right sides trigger discrete seek or hold-to-seek.
      func handleGCButtonA(isPressed: Bool, pad: GCMicroGamepad? = nil, touchX: Double? = nil) {
