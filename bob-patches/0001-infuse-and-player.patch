@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift b/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
-index 729cb315f..bb6c0d260 100644
+index 729cb315f..df2c8c76c 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/Player/MPVPlaybackController.swift
 @@ -1465,6 +1465,12 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
@@ -219,6 +219,48 @@ index 729cb315f..bb6c0d260 100644
                          self.scheduleDisplayCriteriaProbe()
                      }
                  case MPV_EVENT_END_FILE:
+@@ -4736,6 +4845,20 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+         return value
+     }
+ 
++    private func readOptionalFlagProperty(_ name: String) -> Bool? {
++        guard mpv != nil else { return nil }
++        var value = Int64()
++        guard mpv_get_property(mpv, name, MPV_FORMAT_FLAG, &value) >= 0 else { return nil }
++        return value > 0
++    }
++
++    private func readOptionalStringProperty(_ name: String) -> String? {
++        guard mpv != nil, let value = mpv_get_property_string(mpv, name) else { return nil }
++        defer { mpv_free(value) }
++        let result = String(cString: value)
++        return result.isEmpty ? nil : result
++    }
++
+ #if NUVIO_MPV_MEMORY_WATCHDOG && os(tvOS)
+     private func refreshMemoryWatchdogEngineSnapshotIfDue() {
+         guard Thread.isMainThread, mpv != nil else { return }
+@@ -4767,20 +4890,6 @@ final class MPVPlayerViewController: UIViewController, PlaybackEngineControlling
+             localOrDiskCache: isLocalOrDiskCacheStream
+         ))
+     }
+-
+-    private func readOptionalFlagProperty(_ name: String) -> Bool? {
+-        guard mpv != nil else { return nil }
+-        var value = Int64()
+-        guard mpv_get_property(mpv, name, MPV_FORMAT_FLAG, &value) >= 0 else { return nil }
+-        return value > 0
+-    }
+-
+-    private func readOptionalStringProperty(_ name: String) -> String? {
+-        guard mpv != nil, let value = mpv_get_property_string(mpv, name) else { return nil }
+-        defer { mpv_free(value) }
+-        let result = String(cString: value)
+-        return result.isEmpty ? nil : result
+-    }
+ #endif
+ 
+     private func getDouble(_ name: String) -> Double {
 diff --git a/tvosApp/NuvioTV/Sources/Core/Player/MPVStreamProtocolBridge.swift b/tvosApp/NuvioTV/Sources/Core/Player/MPVStreamProtocolBridge.swift
 index d4b94a102..8d2bdef09 100644
 --- a/tvosApp/NuvioTV/Sources/Core/Player/MPVStreamProtocolBridge.swift
