@@ -186,11 +186,21 @@ jobs:
           LAST_MINUTES: "450" # 7.5 hours; runner-retry.yml gives up at 8
         run: |
           set -euo pipefail
-          api() { gh api "repos/${GITHUB_REPOSITORY}/$1" "${@:2}"; }
+          # GitHub's API sometimes answers 502 for a moment (Dec 27); try a few times so a passing
+          # hiccup doesn't fail this job, and with it the whole run and a failure email.
+          api() {
+            local out t
+            for t in 1 2 3 4; do
+              if out="$(gh api "repos/${GITHUB_REPOSITORY}/$1" "${@:2}")"; then printf '%s' "${out}"; return 0; fi
+              echo "GitHub API error on $1 (try ${t} of 4); trying again in 15 seconds." >&2
+              sleep 15
+            done
+            return 1
+          }
           # GitHub can have no Xcode 27 Mac for hours (Dec 22-23: about 23:30-02:00 and 03:00-05:40
           # UTC). Only the last retry is left to GitHub, so only an outage longer than this ends in
           # a failure email.
-          created="$(api "actions/runs/${GITHUB_RUN_ID}" --jq .created_at)"
+          created="$(api "actions/runs/${GITHUB_RUN_ID}" --jq .created_at)" || created="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
           age_minutes=$(( ( $(date -u +%s) - $(date -u -d "${created}" +%s) ) / 60 ))
           if (( GITHUB_RUN_ATTEMPT >= LAST_ATTEMPT || age_minutes >= LAST_MINUTES )); then
             echo "Attempt ${GITHUB_RUN_ATTEMPT}, ${age_minutes} minutes in: runner-retry.yml will not retry again; leaving it to GitHub."
@@ -202,7 +212,7 @@ jobs:
           jq_wait='[.jobs[] | select(any(.labels[]; test("^(macos|xcode)-"))) | select(.status == "queued" or .status == "waiting" or .status == "pending") | (now - (.created_at | fromdateiso8601))] | max // -1 | floor'
           jq_count='[.jobs[] | select(any(.labels[]; test("^(macos|xcode)-")))] | length'
           for (( i = 0; i < 36; i++ )); do
-            jobs="$(api "actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}/jobs?per_page=100")"
+            jobs="$(api "actions/runs/${GITHUB_RUN_ID}/attempts/${GITHUB_RUN_ATTEMPT}/jobs?per_page=100")" || { sleep 30; continue; }
             waited="$(jq "${jq_wait}" <<<"${jobs}")"
             count="$(jq "${jq_count}" <<<"${jobs}")"
             if (( count > 0 && waited < 0 )); then
