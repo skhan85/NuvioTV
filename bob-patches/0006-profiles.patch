@@ -1,8 +1,8 @@
 diff --git a/tvosApp/NuvioTV/Sources/DomainModels.swift b/tvosApp/NuvioTV/Sources/DomainModels.swift
-index fa0510a52..8eb3418cc 100644
+index 783a0f754..ca25f5827 100644
 --- a/tvosApp/NuvioTV/Sources/DomainModels.swift
 +++ b/tvosApp/NuvioTV/Sources/DomainModels.swift
-@@ -1239,3 +1239,10 @@ public class StremioService {
+@@ -1244,3 +1244,10 @@ public class StremioService {
          return []
      }
  }
@@ -14,10 +14,10 @@ index fa0510a52..8eb3418cc 100644
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift b/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
-index e98cd0b29..f13e910cb 100644
+index 89e535a1c..a29cc1bf6 100644
 --- a/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
 +++ b/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
-@@ -14395,6 +14395,52 @@ enum ProfileSettings {
+@@ -14397,6 +14397,52 @@ enum ProfileSettings {
  
      private static var profileLocalTraktKeys: Set<String> { profileLocalIntegrationKeys }
  
@@ -71,7 +71,7 @@ index e98cd0b29..f13e910cb 100644
          if Thread.isMainThread {
              NotificationCenter.default.post(name: settingsChangedNotification, object: nil)
 diff --git a/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift b/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift
-index 95d10bdce..c8bcd876e 100644
+index 621c37f89..e35b3e29a 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Profile/UserProfileView.swift
 @@ -11,10 +11,11 @@ public struct UserProfileView: View {
@@ -239,7 +239,7 @@ index 95d10bdce..c8bcd876e 100644
      var body: some View {
          Button(action: action) {
              VStack(spacing: 18) {
-@@ -1793,3 +1844,44 @@ private struct ProfileBackgroundGridCell<Content: View>: View {
+@@ -1807,3 +1858,44 @@ private struct ProfileBackgroundGridCell<Content: View>: View {
          .focusEffectDisabledIfAvailable()
      }
  }
