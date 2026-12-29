@@ -14,10 +14,10 @@ index 783a0f754..ca25f5827 100644
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift b/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
-index 89e535a1c..a29cc1bf6 100644
+index cb7d4b574..7397ff906 100644
 --- a/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
 +++ b/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
-@@ -14397,6 +14397,52 @@ enum ProfileSettings {
+@@ -14402,6 +14402,52 @@ enum ProfileSettings {
  
      private static var profileLocalTraktKeys: Set<String> { profileLocalIntegrationKeys }
  

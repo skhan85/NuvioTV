@@ -1,5 +1,5 @@
 diff --git a/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift b/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
-index c50ccc416..f983e3948 100644
+index acd4a1ad6..123950a46 100644
 --- a/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
 +++ b/tvosApp/NuvioTV/Sources/Core/TMDB/TmdbDetailsService.swift
 @@ -120,6 +120,7 @@ struct RelatedTitle: Identifiable, Equatable {
@@ -553,7 +553,7 @@ index c50ccc416..f983e3948 100644
      /// Fetches full season and episode listings from TMDB, enabling unreleased/TBD episodes
      /// and accurate episode thumbnails/titles for ongoing and announced TV series.
      static func fetchEpisodes(for meta: NuvioMeta) async -> [NuvioVideo]? {
-@@ -1389,7 +1866,8 @@ enum TmdbDetailsService {
+@@ -1548,7 +2025,8 @@ enum TmdbDetailsService {
              : (item.mediaType?.lowercased() == "movie") ? "movie"
              : (defaultType == "series" ? "tv" : "movie")
          let nuvioType = mediaType == "tv" ? "series" : "movie"
@@ -563,7 +563,7 @@ index c50ccc416..f983e3948 100644
          let poster = imageURL(item.posterPath, size: "w500")
              ?? imageURL(item.backdropPath, size: "w780")
  
-@@ -1401,7 +1879,8 @@ enum TmdbDetailsService {
+@@ -1560,7 +2038,8 @@ enum TmdbDetailsService {
              year: year,
              rating: item.voteAverage.flatMap { $0 > 0 ? $0 : nil },
              overview: item.overview?.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -573,11 +573,10 @@ index c50ccc416..f983e3948 100644
          )
      }
  
-@@ -3032,3 +3511,25 @@ private struct TmdbVideoResult: Decodable {
+@@ -3252,3 +3731,24 @@ private struct TmdbPersonSearchItem: Decodable {
      }
  }
  
-+
 +// MARK: - Fork: recommendations with genres
 +
 +extension TmdbDetailsService {

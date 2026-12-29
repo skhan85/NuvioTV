@@ -1,8 +1,8 @@
 diff --git a/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift b/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift
-index d9452b52d..a690104a0 100644
+index 291d0bd6c..0dceae931 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Search/NativeSearchView.swift
-@@ -288,6 +288,7 @@ struct NativeSearchView: View {
+@@ -289,6 +289,7 @@ struct NativeSearchView: View {
      @AppStorage(SettingsKey.amoled) private var amoled = false
      @AppStorage(SettingsKey.bodyColor) private var bodyColor = SettingsBackground.charcoal.rawValue
      @AppStorage(SettingsKey.hideUnreleased) private var hideUnreleased = false
@@ -10,7 +10,7 @@ index d9452b52d..a690104a0 100644
  
      var effectiveLayoutMode: TVOSKeyboardLayoutMode {
          if let forced = forcedLayoutMode {
-@@ -948,12 +949,16 @@ struct NativeSearchView: View {
+@@ -961,12 +962,16 @@ struct NativeSearchView: View {
  
      private var visibleResults: [NuvioMeta] {
          resultsMemo.update(viewModel.results, revision: viewModel.resultsRevision, hideUnreleased: hideUnreleased)
@@ -28,12 +28,12 @@ index d9452b52d..a690104a0 100644
 +        return visibleResults.map(\.id) // Fork: matches the cinema-only filter above.
      }
  
-     private var isShowingBlockingLoading: Bool {
+     private var shouldShowStrongPeopleRow: Bool {
 diff --git a/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift b/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift
-index 63e0f3354..da1638eb9 100644
+index 70f77e542..11395d1ef 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Search/NetflixSearchView.swift
-@@ -137,6 +137,7 @@ struct NetflixSearchView: View {
+@@ -138,6 +138,7 @@ struct NetflixSearchView: View {
      @AppStorage(SettingsKey.amoled) private var amoled = false
      @AppStorage(SettingsKey.bodyColor) private var bodyColor = SettingsBackground.charcoal.rawValue
      @AppStorage(SettingsKey.hideUnreleased) private var hideUnreleased = false
@@ -41,7 +41,7 @@ index 63e0f3354..da1638eb9 100644
  
      @AppStorage("nuvio.keyboard.detectedLayout") private var detectedKeyboardMode: TVOSKeyboardLayoutMode = .linear
      @AppStorage(SettingsKey.useTopNavigation) private var useTopNavigation = false
-@@ -941,7 +942,10 @@ struct NetflixSearchView: View {
+@@ -954,7 +955,10 @@ struct NetflixSearchView: View {
  
      private var visibleResults: [NuvioMeta] {
          resultsMemo.update(viewModel.results, revision: viewModel.resultsRevision, hideUnreleased: hideUnreleased)
@@ -52,8 +52,8 @@ index 63e0f3354..da1638eb9 100644
 +        return resultsMemo.titles.filter { !cinemaOnly.isCinemaOnly($0, today: today) }
      }
  
-     private var isShowingBlockingLoading: Bool {
-@@ -950,7 +954,8 @@ struct NetflixSearchView: View {
+     private var shouldShowStrongPeopleRow: Bool {
+@@ -980,7 +984,8 @@ struct NetflixSearchView: View {
  
      private var visibleResultIDs: [String] {
          resultsMemo.update(viewModel.results, revision: viewModel.resultsRevision, hideUnreleased: hideUnreleased)
@@ -64,10 +64,10 @@ index 63e0f3354..da1638eb9 100644
  
      private var resultsCountLabel: String {
 diff --git a/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift b/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift
-index 16d8e3449..bc566fff3 100644
+index 7928e71ec..d9bd498b8 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Search/SearchView.swift
-@@ -55,6 +55,7 @@ struct SearchView: View {
+@@ -56,6 +56,7 @@ struct SearchView: View {
      @AppStorage(SettingsKey.amoled) private var amoled = false
      @AppStorage(SettingsKey.bodyColor) private var bodyColor = SettingsBackground.charcoal.rawValue
      @AppStorage(SettingsKey.hideUnreleased) private var hideUnreleased = false
@@ -75,7 +75,7 @@ index 16d8e3449..bc566fff3 100644
  
      init(
          viewModel: SearchViewModel,
-@@ -324,7 +325,10 @@ struct SearchView: View {
+@@ -327,7 +328,10 @@ struct SearchView: View {
  
      private var visibleResults: [NuvioMeta] {
          guard hideUnreleased else { return viewModel.results }
@@ -86,12 +86,12 @@ index 16d8e3449..bc566fff3 100644
 +        }
      }
  
-     private var isShowingBlockingLoading: Bool {
+     private var shouldShowStrongPeopleRow: Bool {
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift
-index e7e91875e..f0ae98b99 100644
+index 9d73ed9ee..21e11f8b9 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/NetflixSearchViewModel.swift
-@@ -68,7 +68,7 @@ class NetflixSearchViewModel: ObservableObject {
+@@ -93,7 +93,7 @@ class NetflixSearchViewModel: ObservableObject {
          $searchText
              .dropFirst()
              .removeDuplicates()
@@ -101,10 +101,10 @@ index e7e91875e..f0ae98b99 100644
                  self?.performSearch(query: text)
              }
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift
-index 5c464fddd..7b48b5015 100644
+index 0c670ca6d..bde6fd012 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/SearchViewModel.swift
-@@ -85,7 +85,7 @@ class SearchViewModel: ObservableObject {
+@@ -112,7 +112,7 @@ class SearchViewModel: ObservableObject {
          $searchText
              .dropFirst()
              .removeDuplicates()
