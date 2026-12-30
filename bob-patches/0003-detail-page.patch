@@ -137,7 +137,7 @@ index 246c0c909..2c7364fa9 100644
          activeProfileID = currentProfileID
          activeRequestTimedOut = false
 diff --git a/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift b/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
-index b461fd81b..710cd7885 100644
+index b461fd81b..73c139cf8 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
 @@ -133,6 +133,7 @@ struct DetailsScreen: View {
@@ -1083,6 +1083,16 @@ index b461fd81b..710cd7885 100644
                              }
  
                              if let lastPlayedAt {
+@@ -18286,6 +18795,9 @@ enum DetailsSynopsis {
+             return base
+         case .system:
+             return UIFont.systemFont(ofSize: size, weight: .regular)
++        case .avenir: // Fork: the fork's Avenir Next typeface
++            return UIFont(name: "AvenirNext-Regular", size: size)
++                ?? UIFont.systemFont(ofSize: size, weight: .regular)
+         }
+     }
+ }
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift
 index f1ae8d55b..7b47ff641 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/DetailsViewModel.swift
