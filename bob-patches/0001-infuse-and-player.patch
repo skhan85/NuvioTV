@@ -1595,7 +1595,7 @@ index 526ec2d5c..cc7cfab06 100644
              withAnimation(.easeInOut(duration: 0.2)) {
                  viewModel.closeSceneDetail()
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
-index 5019e9063..03e24e072 100644
+index 56c6b65fb..d34c28a09 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 @@ -576,6 +576,10 @@ class PlayerViewModel: ObservableObject {
@@ -1689,7 +1689,7 @@ index 5019e9063..03e24e072 100644
                  toast: nil
              )
          }
-@@ -5573,10 +5615,18 @@ class PlayerViewModel: ObservableObject {
+@@ -5580,10 +5622,18 @@ class PlayerViewModel: ObservableObject {
                  }
                  if autoPlayNextEnabled && !isAutoPlayCancelled,
                     failedAutoAdvanceEpisodeId != nextEpisode?.id {
@@ -1708,7 +1708,7 @@ index 5019e9063..03e24e072 100644
                      if advance() {
                          consecutiveAutoPlayCount += 1
                      }
-@@ -6507,6 +6557,7 @@ class PlayerViewModel: ObservableObject {
+@@ -6514,6 +6564,7 @@ class PlayerViewModel: ObservableObject {
      }
  
      func togglePlayPause() {
@@ -1716,7 +1716,7 @@ index 5019e9063..03e24e072 100644
          recordWatchPartyTransportIntent()
          if isScrubbing {
              transportTrace("source=PlayerViewModel.toggle outcome=scrub-commit-and-play")
-@@ -7975,6 +8026,8 @@ class PlayerViewModel: ObservableObject {
+@@ -7982,6 +8033,8 @@ class PlayerViewModel: ObservableObject {
      }
  
      func dpadSample(x: Double, y: Double) {
@@ -1725,7 +1725,7 @@ index 5019e9063..03e24e072 100644
          for observer in gesturePadObservers.values { observer(x, y) }
          guard !showScenePanel, !isSceneDetailVisible else { return }
          if isScrubbing {
-@@ -8018,6 +8071,8 @@ class PlayerViewModel: ObservableObject {
+@@ -8025,6 +8078,8 @@ class PlayerViewModel: ObservableObject {
      /// Handles GameController buttonA (physical click on Siri Remote touchpad).
      /// On 1st Gen Siri Remotes (black remote), clicks on the left/right sides trigger discrete seek or hold-to-seek.
      func handleGCButtonA(isPressed: Bool, pad: GCMicroGamepad? = nil, touchX: Double? = nil) {
