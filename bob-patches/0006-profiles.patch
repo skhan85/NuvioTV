@@ -14,7 +14,7 @@ index 783a0f754..ca25f5827 100644
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift b/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
-index cb7d4b574..7397ff906 100644
+index 33152e4eb..8b4afb48a 100644
 --- a/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
 +++ b/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
 @@ -14402,6 +14402,52 @@ enum ProfileSettings {
