@@ -488,10 +488,10 @@ index 3a348ef0d..71c3024d5 100644
      enum Engine: String, Codable, Sendable { case aether, mpv }
 diff --git a/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift b/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift
 new file mode 100644
-index 000000000..0e9fe95f1
+index 000000000..0d8135d08
 --- /dev/null
 +++ b/tvosApp/NuvioTV/Sources/Fork/InfuseFork.swift
-@@ -0,0 +1,934 @@
+@@ -0,0 +1,949 @@
 +import Foundation
 +import SwiftUI
 +
@@ -1351,11 +1351,15 @@ index 000000000..0e9fe95f1
 +
 +    @Published private(set) var shown: Shown?
 +    private var hideTask: Task<Void, Never>?
++    /// Fork: Back during the hold (or Details closing) cancels the hand-off, so Infuse never
++    /// opens behind a screen the viewer has left.
++    private(set) var holdCancelled = false
 +
 +    /// Shows the card; true when the launch should wait `holdSeconds` for it.
 +    func show(player: String, filename: String?, videoSize: Int64?) -> Bool {
 +        guard UserDefaults.standard.object(forKey: Self.enabledKey) as? Bool ?? true,
 +              let summary = Self.summary(filename: filename, videoSize: videoSize) else { return false }
++        holdCancelled = false
 +        shown = Shown(player: player, summary: summary)
 +        hideTask?.cancel()
 +        hideTask = Task { @MainActor [weak self] in
@@ -1363,6 +1367,17 @@ index 000000000..0e9fe95f1
 +            guard !Task.isCancelled else { return }
 +            self?.shown = nil
 +        }
++        return true
++    }
++
++    /// Fork: cancels a hand-off still waiting on the card. True when there was one (the Back
++    /// press is then used up).
++    @discardableResult
++    func cancelHold() -> Bool {
++        guard shown != nil, !holdCancelled else { return false }
++        holdCancelled = true
++        hideTask?.cancel()
++        shown = nil
 +        return true
 +    }
 +
