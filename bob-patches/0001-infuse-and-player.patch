@@ -1549,10 +1549,10 @@ index 0d602df35..53c4ab72b 100644
              break
          }
 diff --git a/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+Layers.swift b/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+Layers.swift
-index 0368d9a30..7f7dcf926 100644
+index be681cbb9..e99ccb31d 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+Layers.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+Layers.swift
-@@ -141,6 +141,24 @@ extension PlayerView {
+@@ -142,6 +142,24 @@ extension PlayerView {
              settingsPanelLayer
              sidePanelLayer
              debugOverlayLayer
@@ -1577,7 +1577,7 @@ index 0368d9a30..7f7dcf926 100644
          }
      }
  
-@@ -352,6 +370,7 @@ extension PlayerView {
+@@ -353,6 +371,7 @@ extension PlayerView {
                      && !viewModel.isSceneDetailVisible
                      && viewModel.sidePanel == nil
                      && !viewModel.postPlayState.isVisible
@@ -1585,7 +1585,7 @@ index 0368d9a30..7f7dcf926 100644
                      && !viewModel.isHoldingSeek
                      && viewModel.pendingSeekDelta == 0
                      && (!viewModel.showControls || viewModel.isScrubbing || viewModel.isTimelineFocused)
-@@ -395,6 +414,7 @@ extension PlayerView {
+@@ -396,6 +415,7 @@ extension PlayerView {
                  && viewModel.sidePanel == nil
                  && !viewModel.isScrubbing
                  && !viewModel.postPlayState.isVisible
@@ -1594,13 +1594,13 @@ index 0368d9a30..7f7dcf926 100644
                  && !isGestureCaptureActive,
                  isNextEpisodeFocused: nextEpisodeFocused,
 diff --git a/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+RemoteCommands.swift b/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+RemoteCommands.swift
-index 526ec2d5c..cc7cfab06 100644
+index abc9ccf2d..5f262eb3e 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+RemoteCommands.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Player/PlayerView+RemoteCommands.swift
-@@ -58,6 +58,11 @@ extension PlayerView {
-         viewModel.lastRemoteBackHandledAt = now
- 
-         PlaybackTimelineRecorder.record(.backPressed, engine: viewModel.activeEngineKind)
+@@ -63,6 +63,11 @@ extension PlayerView {
+             viewModel.markingBack()
+             return
+         }
 +        if viewModel.forkStillWatchingVisible { // Fork: Back on the prompt leaves the player
 +            viewModel.forkDismissStillWatching()
 +            onBack()
@@ -1610,7 +1610,7 @@ index 526ec2d5c..cc7cfab06 100644
              withAnimation(.easeInOut(duration: 0.2)) {
                  viewModel.closeSceneDetail()
 diff --git a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
-index 0b14f54c8..632e30e95 100644
+index defb5cae2..4a4e1ecee 100644
 --- a/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 +++ b/tvosApp/NuvioTV/Sources/ViewModels/PlayerViewModel.swift
 @@ -576,6 +576,10 @@ class PlayerViewModel: ObservableObject {
@@ -1624,7 +1624,7 @@ index 0b14f54c8..632e30e95 100644
      /// True while the next episode's stream is being resolved and loaded, so the
      /// card can show a spinner instead of a Play button.
      @Published var isAdvancingEpisode: Bool = false
-@@ -1143,8 +1147,9 @@ class PlayerViewModel: ObservableObject {
+@@ -1205,8 +1209,9 @@ class PlayerViewModel: ObservableObject {
      private var loadWatchdogGraceGranted = false
      /// A source that hasn't started within this long is treated as dead.
      /// Settings → Stream Selection → Time for a source to start.
@@ -1635,7 +1635,7 @@ index 0b14f54c8..632e30e95 100644
          return UInt64(min(max(stored, 5), 45))
      }
      /// Test hook to override the watchdog window sleep duration without changing reported seconds.
-@@ -3767,6 +3772,7 @@ class PlayerViewModel: ObservableObject {
+@@ -3893,6 +3898,7 @@ class PlayerViewModel: ObservableObject {
          consecutiveAutoPlayCount = 0
          failedAutoAdvanceEpisodeId = nil
          dismissStillWatchingPrompt(exit: false)
@@ -1643,7 +1643,7 @@ index 0b14f54c8..632e30e95 100644
          advance()
      }
  
-@@ -3828,6 +3834,20 @@ class PlayerViewModel: ObservableObject {
+@@ -3954,6 +3960,20 @@ class PlayerViewModel: ObservableObject {
          }
      }
  
@@ -1664,7 +1664,7 @@ index 0b14f54c8..632e30e95 100644
      func cancelAutoPlay() {
          isAutoPlayCancelled = true
          nextEpisodeCountdown = nil
-@@ -4219,7 +4239,29 @@ class PlayerViewModel: ObservableObject {
+@@ -4345,7 +4365,29 @@ class PlayerViewModel: ObservableObject {
                      && vm.activeStreamURL == targetURL
              }
  
@@ -1695,7 +1695,7 @@ index 0b14f54c8..632e30e95 100644
              guard let self, isStillPending(self) else { return }
              var elapsedTimeout = timeoutSeconds
  
-@@ -4282,7 +4324,7 @@ class PlayerViewModel: ObservableObject {
+@@ -4408,7 +4450,7 @@ class PlayerViewModel: ObservableObject {
                  LastPlaybackStreamStore.remove(metaId: meta.id, season: numbers?.season, episode: numbers?.episode)
              }
              self.attemptFailover(
@@ -1704,7 +1704,7 @@ index 0b14f54c8..632e30e95 100644
                  toast: nil
              )
          }
-@@ -5585,10 +5627,18 @@ class PlayerViewModel: ObservableObject {
+@@ -5715,10 +5757,18 @@ class PlayerViewModel: ObservableObject {
                  }
                  if autoPlayNextEnabled && !isAutoPlayCancelled,
                     failedAutoAdvanceEpisodeId != nextEpisode?.id {
@@ -1723,7 +1723,7 @@ index 0b14f54c8..632e30e95 100644
                      if advance() {
                          consecutiveAutoPlayCount += 1
                      }
-@@ -6527,6 +6577,7 @@ class PlayerViewModel: ObservableObject {
+@@ -6660,6 +6710,7 @@ class PlayerViewModel: ObservableObject {
      }
  
      func togglePlayPause() {
@@ -1731,7 +1731,7 @@ index 0b14f54c8..632e30e95 100644
          recordWatchPartyTransportIntent()
          if isScrubbing {
              transportTrace("source=PlayerViewModel.toggle outcome=scrub-commit-and-play")
-@@ -8000,6 +8051,8 @@ class PlayerViewModel: ObservableObject {
+@@ -8133,6 +8184,8 @@ class PlayerViewModel: ObservableObject {
      }
  
      func dpadSample(x: Double, y: Double) {
@@ -1740,7 +1740,7 @@ index 0b14f54c8..632e30e95 100644
          for observer in gesturePadObservers.values { observer(x, y) }
          guard !showScenePanel, !isSceneDetailVisible else { return }
          if isScrubbing {
-@@ -8043,6 +8096,8 @@ class PlayerViewModel: ObservableObject {
+@@ -8176,6 +8229,8 @@ class PlayerViewModel: ObservableObject {
      /// Handles GameController buttonA (physical click on Siri Remote touchpad).
      /// On 1st Gen Siri Remotes (black remote), clicks on the left/right sides trigger discrete seek or hold-to-seek.
      func handleGCButtonA(isPressed: Bool, pad: GCMicroGamepad? = nil, touchX: Double? = nil) {

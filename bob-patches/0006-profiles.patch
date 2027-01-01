@@ -14,13 +14,13 @@ index 783a0f754..ca25f5827 100644
 +    }
 +}
 diff --git a/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift b/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
-index 33152e4eb..8b4afb48a 100644
+index 7ed44f076..ce27e8313 100644
 --- a/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
 +++ b/tvosApp/NuvioTV/Sources/Models/CatalogModels.swift
-@@ -14402,6 +14402,52 @@ enum ProfileSettings {
- 
-     private static var profileLocalTraktKeys: Set<String> { profileLocalIntegrationKeys }
- 
+@@ -14417,7 +14417,51 @@ enum ProfileSettings {
+         guard current.data(forKey: ownKey) == nil else { return }
+         current.set(current.data(forKey: key) ?? Data("[]".utf8), forKey: ownKey)
+     }
 +    /// Fork: Copy Settings (after Newvio). Replaces the active profile's preferences with another
 +    /// profile's. Name, avatar, theme, keys, sign-ins and anything kept on this Apple TV only stay
 +    /// as they are.
@@ -45,7 +45,7 @@ index 33152e4eb..8b4afb48a 100644
 +        }
 +        notifySettingsChanged()
 +    }
-+
+ 
 +    /// Fork: Copy API Keys (after Newvio). Copies only API keys, including the Gemini key.
 +    static func copyAPIKeys(from sourceID: String) {
 +        guard let target = activeProfileID, target != sourceID else { return }
@@ -66,7 +66,6 @@ index 33152e4eb..8b4afb48a 100644
 +        NotificationCenter.default.post(name: ProviderCredentialStore.changedNotification, object: nil)
 +        notifySettingsChanged()
 +    }
-+
      static func notifySettingsChanged() {
          if Thread.isMainThread {
              NotificationCenter.default.post(name: settingsChangedNotification, object: nil)
