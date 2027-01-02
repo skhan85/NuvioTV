@@ -25,7 +25,8 @@ Dec 2026; they are in the git history.)
 
 ## Workflows (`.github/workflows/`)
 
-- `bob-fork-release.yml` (06:41 and 18:41 UTC, on push, and from Saad's Raspberry Pi): a Linux
+- `bob-fork-release.yml` (06:41 and 18:41 UTC, on push, and from Saad's Raspberry Pi) builds bobsupra's newest
+  commit that is at least `SOAK_HOURS` (24) old, never older than BASE (input `newest` skips the wait): a Linux
   `verify` job checks the patches and the rebrand, then the `xcode-27` macOS job builds the
   unsigned IPA and publishes `tvos-bob-v<version>-fork.<upstream sha7>.<fork hash>`. atvloadly
   installs new releases between 3 and 6 AM.

@@ -13,6 +13,10 @@ on:
         description: Build even if a release for this source/fork commit already exists
         type: boolean
         default: false
+      newest:
+        description: Build bobsupra's newest commit now, skipping the 24-hour wait
+        type: boolean
+        default: false
   schedule:
     # Run twice daily (06:41 and 18:41 UTC) to check for new upstream bobsupra commits and build updated releases
     - cron: "41 6,18 * * *"
@@ -33,6 +37,10 @@ concurrency:
 env:
   SOURCE_REPO: bobsupra/NuvioTVOS
   SOURCE_BRANCH: main
+  # Fork (Jan 2027, Saad's call for stability): build bobsupra's newest commit that has been out
+  # for at least this many hours, so a bad upstream change usually has its fix before it reaches
+  # the Apple TV. Skipped by hand with the "newest" input.
+  SOAK_HOURS: "24"
   # Same bundle ID as the earlier NuvioTV fork, so the Apple TV updates the installed app in place
   # (no extra App ID against the free-account quota).
   BUNDLE_ID: com.nuvio.media.NuvioTV
@@ -71,16 +79,30 @@ jobs:
           repository: ${{ env.SOURCE_REPO }}
           ref: ${{ env.SOURCE_BRANCH }}
           path: src
+          fetch-depth: 300
           sparse-checkout: tvosApp/Project.swift
           sparse-checkout-cone-mode: false
 
       - name: Decide whether to build
         id: decide
         run: |
-          version="$(sed -n 's/^let marketingVersion = "\(.*\)"/\1/p' src/tvosApp/Project.swift)"
+          # Fork: the newest upstream commit at least SOAK_HOURS old (see SOAK_HOURS above).
           source_sha="$(git -C src rev-parse HEAD)"
+          if [[ "${{ inputs.newest }}" != "true" ]]; then
+            soaked="$(git -C src log -1 --format=%H --before="${SOAK_HOURS} hours ago" HEAD)"
+            # Never older than bob-patches/BASE: the patches can't be rebased backwards.
+            base="$(cat bob-patches/BASE)"
+            if [[ -n "${soaked}" ]] && git -C src merge-base --is-ancestor "${soaked}" "${base}" 2>/dev/null; then
+              soaked="${base}"
+            fi
+            if [[ -n "${soaked}" && "${soaked}" != "${source_sha}" ]]; then
+              echo "Newest upstream $(git -C src rev-parse --short=7 HEAD) is under ${SOAK_HOURS} h old; building $(git -C src rev-parse --short=7 "${soaked}") instead."
+              source_sha="${soaked}"
+            fi
+          fi
+          version="$(git -C src show "${source_sha}:tvosApp/Project.swift" | sed -n 's/^let marketingVersion = "\(.*\)"/\1/p')"
           fork_hash="$(cat bob-patches/*.patch bob-patches/BASE $(find branding -type f | sort) .github/workflows/bob-fork-release.yml | sha256sum | cut -c1-7)"
-          tag="tvos-bob-v${version}-fork.$(git -C src rev-parse --short=7 HEAD).${fork_hash}"
+          tag="tvos-bob-v${version}-fork.$(git -C src rev-parse --short=7 "${source_sha}").${fork_hash}"
           echo "version=${version}" >> "$GITHUB_OUTPUT"
           echo "source_sha=${source_sha}" >> "$GITHUB_OUTPUT"
           echo "tag=${tag}" >> "$GITHUB_OUTPUT"
