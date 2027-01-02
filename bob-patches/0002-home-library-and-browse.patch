@@ -4752,7 +4752,7 @@ index ea2cf508a..aa7acdcd2 100644
                          container.trailingAnchor.constraint(lessThanOrEqualTo: target.trailingAnchor)
                      ]
 diff --git a/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift b/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
-index cfd175ec3..63f010420 100644
+index a406ad2bb..f6d13fac4 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Components/PosterCard.swift
 @@ -271,6 +271,9 @@ struct PosterCard: View {
@@ -5130,7 +5130,7 @@ index cfd175ec3..63f010420 100644
              && (lhs.onOpenDetails != nil) == (rhs.onOpenDetails != nil)
              && (lhs.onPlayManually != nil) == (rhs.onPlayManually != nil)
              && (lhs.onStartFromBeginning != nil) == (rhs.onStartFromBeginning != nil)
-@@ -5820,6 +5988,9 @@ struct TitleActionsMenuContent: View {
+@@ -5827,6 +5995,9 @@ struct TitleActionsMenuContent: View {
              let isItemWatched = libraryWatchedContext == nil
                  ? WatchedStore.contains(meta: meta)
                  : isLibraryWatched
@@ -5140,7 +5140,7 @@ index cfd175ec3..63f010420 100644
  
              Button {
                  scheduleOpenDetails()
-@@ -5830,7 +6001,7 @@ struct TitleActionsMenuContent: View {
+@@ -5837,7 +6008,7 @@ struct TitleActionsMenuContent: View {
              animeFindButtons
  
              episodeNoticesButton
@@ -5149,7 +5149,7 @@ index cfd175ec3..63f010420 100644
              Button {
                  scheduleWatchedToggle(desiredIsWatched: !isItemWatched)
              } label: {
-@@ -5842,6 +6013,7 @@ struct TitleActionsMenuContent: View {
+@@ -5849,6 +6020,7 @@ struct TitleActionsMenuContent: View {
                  )
              }
              .disabled(isLibraryWatchedResolutionPending)
@@ -5157,7 +5157,7 @@ index cfd175ec3..63f010420 100644
  
              if let onRefreshCatalog {
                  Button {
-@@ -5859,7 +6031,11 @@ struct TitleActionsMenuContent: View {
+@@ -5866,7 +6038,11 @@ struct TitleActionsMenuContent: View {
                          TitleActions.setInLibrary(false, meta)
                      }
                  } label: {
@@ -5170,7 +5170,7 @@ index cfd175ec3..63f010420 100644
                  }
              } else {
                  Button {
-@@ -5867,7 +6043,11 @@ struct TitleActionsMenuContent: View {
+@@ -5874,7 +6050,11 @@ struct TitleActionsMenuContent: View {
                          TitleActions.setInLibrary(true, meta)
                      }
                  } label: {
