@@ -137,7 +137,7 @@ index ee8baa11d..ff31343cc 100644
          activeProfileID = currentProfileID
          activeRequestTimedOut = false
 diff --git a/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift b/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
-index 9ec1b7f0c..5bc89e1fb 100644
+index 9ec1b7f0c..a6fbadd28 100644
 --- a/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
 +++ b/tvosApp/NuvioTV/Sources/UI/Details/DetailsScreen.swift
 @@ -136,6 +136,7 @@ struct DetailsScreen: View {
@@ -196,7 +196,7 @@ index 9ec1b7f0c..5bc89e1fb 100644
          // Playback is starting: no more links are prepared for this page.
          prepareDebridLinksTask?.cancel()
          prepareDebridLinksTask = nil
-+        if effectivePlayer(for: player) != .builtIn {
++        if effectivePlayer(for: player, meta: meta, url: URL(string: streamUrl)) != .builtIn {
 +            forkExternalPlaybackHandoffCount &+= 1
 +        }
          _ = playbackPrewarmer.handOff(
@@ -207,7 +207,7 @@ index 9ec1b7f0c..5bc89e1fb 100644
          }
          if let url = stream.directURL, !url.isEmpty {
 +            // Fork: verify HTTP(S) stream health with a 1-byte ranged GET before launching Infuse.
-+            if effectivePlayer(for: player) != .builtIn,
++            if effectivePlayer(for: player, meta: meta, url: URL(string: url)) != .builtIn,
 +               !stream.isNotPlayable,
 +               url.hasPrefix("http://") || url.hasPrefix("https://") {
 +                if case .dead(let code) = StreamsRepository.shared.streamHealth(for: url) {
@@ -240,7 +240,7 @@ index 9ec1b7f0c..5bc89e1fb 100644
 +                            isStreamPickerPresented = true
 +                            return
 +                        }
-+                        if !stream.isNotPlayable { armExternalPlayerTimeoutIfNeeded(player: player) }
++                        if !stream.isNotPlayable { armExternalPlayerTimeoutIfNeeded(player: player, meta: meta, url: URL(string: url)) }
 +                        if self.startupBenchmarkToken == startupToken {
 +                            self.startupBenchmarkToken = nil
 +                        }
